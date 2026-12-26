@@ -1,0 +1,190 @@
+{
+  "generatedAtUtc": "2026-12-26T22:35:41.091800+00:00",
+  "thresholds": {
+    "pisteEndpointGapM": 25.0,
+    "liftToPisteGapM": 50.0
+  },
+  "summary": {
+    "disconnectedDownhillEndpoints": 7,
+    "liftStationsFarFromDownhillPiste": 7
+  },
+  "pisteEndpointGaps": [
+    {
+      "kind": "piste_endpoint_gap",
+      "osmId": "way/480724019",
+      "name": "23 Aminona inferieure",
+      "difficulty": "red",
+      "role": "end",
+      "nearestFeatureDistM": 315.4,
+      "posLocal": [
+        2737.93,
+        13.59,
+        -180.5
+      ]
+    },
+    {
+      "kind": "piste_endpoint_gap",
+      "osmId": "way/201900442",
+      "name": "23b Arbiche inferieure",
+      "difficulty": "yellow_itinerary",
+      "role": "end",
+      "nearestFeatureDistM": 253.2,
+      "posLocal": [
+        2839.45,
+        135.04,
+        -479.08
+      ]
+    },
+    {
+      "kind": "piste_endpoint_gap",
+      "osmId": "way/151884791",
+      "name": null,
+      "difficulty": "yellow_itinerary",
+      "role": "end",
+      "nearestFeatureDistM": 131.6,
+      "posLocal": [
+        1971.57,
+        254.05,
+        -450.86
+      ]
+    },
+    {
+      "kind": "piste_endpoint_gap",
+      "osmId": "way/52469382",
+      "name": "Ploumachit",
+      "difficulty": "red",
+      "role": "end",
+      "nearestFeatureDistM": 118.9,
+      "posLocal": [
+        1773.7,
+        239.67,
+        -337.72
+      ]
+    },
+    {
+      "kind": "piste_endpoint_gap",
+      "osmId": "way/1551971452",
+      "name": null,
+      "difficulty": "blue",
+      "role": "end",
+      "nearestFeatureDistM": 110.4,
+      "posLocal": [
+        164.87,
+        1309.13,
+        -4647.46
+      ]
+    },
+    {
+      "kind": "piste_endpoint_gap",
+      "osmId": "way/151884791",
+      "name": null,
+      "difficulty": "yellow_itinerary",
+      "role": "start",
+      "nearestFeatureDistM": 39.8,
+      "posLocal": [
+        1724.7,
+        280.99,
+        -462.96
+      ]
+    },
+    {
+      "kind": "piste_endpoint_gap",
+      "osmId": "way/263072066",
+      "name": "Dahu",
+      "difficulty": "blue",
+      "role": "start",
+      "nearestFeatureDistM": 31.5,
+      "posLocal": [
+        1420.1,
+        857.52,
+        -2396.75
+      ]
+    }
+  ],
+  "liftToPisteGaps": [
+    {
+      "kind": "lift_to_piste_gap",
+      "osmId": "way/333360508",
+      "name": null,
+      "role": "base",
+      "nearestPisteDistM": 1050.9,
+      "posLocal": [
+        -2280.92,
+        -72.76,
+        3373.17
+      ]
+    },
+    {
+      "kind": "lift_to_piste_gap",
+      "osmId": "way/333360508",
+      "name": null,
+      "role": "top",
+      "nearestPisteDistM": 795.9,
+      "posLocal": [
+        -2160.71,
+        -41.4,
+        3148.18
+      ]
+    },
+    {
+      "kind": "lift_to_piste_gap",
+      "osmId": "way/893956542",
+      "name": null,
+      "role": "base",
+      "nearestPisteDistM": 759.1,
+      "posLocal": [
+        -2181.39,
+        -43.59,
+        3095.81
+      ]
+    },
+    {
+      "kind": "lift_to_piste_gap",
+      "osmId": "way/893956542",
+      "name": null,
+      "role": "top",
+      "nearestPisteDistM": 560.8,
+      "posLocal": [
+        -1992.77,
+        -30.9,
+        2963.51
+      ]
+    },
+    {
+      "kind": "lift_to_piste_gap",
+      "osmId": "way/764453528",
+      "name": null,
+      "role": "top",
+      "nearestPisteDistM": 87.5,
+      "posLocal": [
+        -1085.77,
+        218.68,
+        1294.4
+      ]
+    },
+    {
+      "kind": "lift_to_piste_gap",
+      "osmId": "way/737003769",
+      "name": null,
+      "role": "top",
+      "nearestPisteDistM": 62.3,
+      "posLocal": [
+        -1031.21,
+        222.95,
+        1273.32
+      ]
+    },
+    {
+      "kind": "lift_to_piste_gap",
+      "osmId": "way/737003771",
+      "name": null,
+      "role": "base",
+      "nearestPisteDistM": 57.2,
+      "posLocal": [
+        -1019.76,
+        221.85,
+        1282.96
+      ]
+    }
+  ]
+}

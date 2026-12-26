@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0.0",
+  "status": "frozen",
+  "resort": "Crans-Montana",
+  "sourceCRS": {
+    "horizontal": "EPSG:2056",
+    "vertical": "EPSG:5728",
+    "name": "Swiss LV95 / LN02"
+  },
+  "originLV95": {
+    "E0": 2604000.0,
+    "N0": 1131000.0,
+    "Z0": 1500.0,
+    "note": "Exact integer LV95 grid intersection near central resort (east of Cry d'Er / north of Vermala). Z0=1500 m matches village plateau elevation."
+  },
+  "localWorldSpace": {
+    "units": "meters",
+    "handedness": "right-handed",
+    "upAxis": "+Y",
+    "eastAxis": "+X",
+    "northAxis": "-Z",
+    "southAxis": "+Z",
+    "verticalScale": 1.0
+  },
+  "formulas": {
+    "lv95_to_local": {
+      "x": "E - E0",
+      "y": "(Z - Z0) * verticalScale",
+      "z": "-(N - N0)"
+    },
+    "local_to_lv95": {
+      "E": "E0 + x",
+      "N": "N0 - z",
+      "Z": "Z0 + (y / verticalScale)"
+    }
+  },
+  "tier1BoundsLV95": {
+    "minE": 2600000.0,
+    "maxE": 2609000.0,
+    "minN": 1126000.0,
+    "maxN": 1137000.0,
+    "widthM": 9000.0,
+    "depthM": 11000.0
+  }
+}

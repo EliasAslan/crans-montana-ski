@@ -1,0 +1,34 @@
+{
+  "generated_at_utc": "2026-12-26T20:30:15.489193+00:00",
+  "passed": true,
+  "checks": {
+    "coord_roundtrip_max_err_m": 0.0,
+    "shared_boundary_pairs_checked": 712,
+    "max_height_seam_delta_m": 0.0,
+    "max_normal_seam_delta_i8": 0,
+    "max_lod_nesting_delta_m": 0.0,
+    "dem_sample_check_count": 625,
+    "dem_sample_mean_err_m": 7e-06,
+    "dem_sample_max_err_m": 6.1e-05,
+    "bad_or_nodata_vertices": 0,
+    "terrain_dimensions_m": [
+      9000.0,
+      11000.0
+    ],
+    "vertical_scale": 1.0
+  },
+  "storage": {
+    "totalBytes": 60986772,
+    "totalMB": 58.16,
+    "byLodMB": {
+      "lod0": 43.65,
+      "lod1": 11.0,
+      "lod2": 2.79,
+      "lod3": 0.72
+    }
+  },
+  "outputs": {
+    "manifest_json": "data\\processed\\tier1\\terrain\\manifest.json",
+    "qa_chunks_png": "data\\processed\\tier1\\terrain\\crans_montana_m4a_chunks_qa.png"
+  }
+}

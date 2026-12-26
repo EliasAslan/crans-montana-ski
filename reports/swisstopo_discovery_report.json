@@ -1,0 +1,422 @@
+{
+  "generated_at_utc": "2026-12-26T20:05:24.134995+00:00",
+  "boundary_bbox_wgs84": {
+    "minLon": 7.447296,
+    "minLat": 46.29109,
+    "maxLon": 7.555208,
+    "maxLat": 46.38108
+  },
+  "boundary_bbox_lv95": {
+    "minE": 2600666.4,
+    "minN": 1126630.9,
+    "maxE": 2608974.9,
+    "maxN": 1136635.7
+  },
+  "stac_endpoint": "https://data.geo.admin.ch/api/stac/v1",
+  "discovered_building_collections": [
+    "ch.swisstopo.swissbuildings3d_2",
+    "ch.swisstopo.swissbuildings3d_3_0"
+  ],
+  "collections": {
+    "ch.swisstopo.swissalti3d": {
+      "collection_id": "ch.swisstopo.swissalti3d",
+      "available": true,
+      "title": "swissALTI3D",
+      "license": "proprietary",
+      "item_count_intersecting_bbox": 211,
+      "years": {
+        "2019": 99,
+        "2024": 99,
+        "2025": 13
+      },
+      "media_types": {
+        "image/tiff; application=geotiff; profile=cloud-optimized": 422,
+        "application/x.ascii-xyz+zip": 422
+      },
+      "gsd_counts": {},
+      "variant_estimates": [
+        {
+          "variant": "application/x.ascii-xyz+zip|gsd=None",
+          "asset_count": 422,
+          "sampled_count": 3,
+          "avg_size_mb": 14.38,
+          "estimated_total_mb": 6069.9,
+          "sample_href": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2019_2600-1126/swissalti3d_2019_2600-1126_0.5_2056_5728.xyz.zip",
+          "sample_item_id": "swissalti3d_2019_2600-1126"
+        },
+        {
+          "variant": "image/tiff; application=geotiff; profile=cloud-optimized|gsd=None",
+          "asset_count": 422,
+          "sampled_count": 3,
+          "avg_size_mb": 11.61,
+          "estimated_total_mb": 4898.8,
+          "sample_href": "https://data.geo.admin.ch/ch.swisstopo.swissalti3d/swissalti3d_2019_2600-1126/swissalti3d_2019_2600-1126_0.5_2056_5728.tif",
+          "sample_item_id": "swissalti3d_2019_2600-1126"
+        }
+      ],
+      "stac_url": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissalti3d"
+    },
+    "ch.swisstopo.swissimage-dop10": {
+      "collection_id": "ch.swisstopo.swissimage-dop10",
+      "available": true,
+      "title": "SWISSIMAGE 10 cm, digital orthophotomosaic of Switzerland",
+      "license": "proprietary",
+      "item_count_intersecting_bbox": 309,
+      "years": {
+        "2017": 87,
+        "2018": 12,
+        "2020": 99,
+        "2021": 12,
+        "2023": 99
+      },
+      "media_types": {
+        "image/tiff; application=geotiff; profile=cloud-optimized": 618
+      },
+      "gsd_counts": {},
+      "variant_estimates": [
+        {
+          "variant": "image/tiff; application=geotiff; profile=cloud-optimized|gsd=None",
+          "asset_count": 618,
+          "sampled_count": 3,
+          "avg_size_mb": 27.03,
+          "estimated_total_mb": 16704.8,
+          "sample_href": "https://data.geo.admin.ch/ch.swisstopo.swissimage-dop10/swissimage-dop10_2017_2600-1126/swissimage-dop10_2017_2600-1126_0.1_2056.tif",
+          "sample_item_id": "swissimage-dop10_2017_2600-1126"
+        }
+      ],
+      "stac_url": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissimage-dop10"
+    },
+    "ch.swisstopo.swisstlm3d": {
+      "collection_id": "ch.swisstopo.swisstlm3d",
+      "available": true,
+      "title": "swissTLM3D",
+      "license": "proprietary",
+      "item_count_intersecting_bbox": 7,
+      "years": {
+        "2020": 1,
+        "2021": 1,
+        "2022": 1,
+        "2023": 1,
+        "2024": 1,
+        "2025": 1,
+        "2026": 1
+      },
+      "media_types": {
+        "application/x.filegdb+zip": 7,
+        "application/x.shapefile+zip": 7,
+        "application/x.interlis+zip; version=2.3": 7,
+        "application/x.geopackage+zip": 4
+      },
+      "gsd_counts": {},
+      "variant_estimates": [
+        {
+          "variant": "application/x.filegdb+zip|gsd=None",
+          "asset_count": 7,
+          "sampled_count": 3,
+          "avg_size_mb": 2369.99,
+          "estimated_total_mb": 16589.9,
+          "sample_href": "https://data.geo.admin.ch/ch.swisstopo.swisstlm3d/swisstlm3d_2020-03/swisstlm3d_2020-03_2056_5728.gdb.zip",
+          "sample_item_id": "swisstlm3d_2020-03"
+        },
+        {
+          "variant": "application/x.geopackage+zip|gsd=None",
+          "asset_count": 4,
+          "sampled_count": 3,
+          "avg_size_mb": 4369.78,
+          "estimated_total_mb": 17479.1,
+          "sample_href": "https://data.geo.admin.ch/ch.swisstopo.swisstlm3d/swisstlm3d_2023-03/swisstlm3d_2023-03_2056_5728.gpkg.zip",
+          "sample_item_id": "swisstlm3d_2023-03"
+        },
+        {
+          "variant": "application/x.interlis+zip; version=2.3|gsd=None",
+          "asset_count": 7,
+          "sampled_count": 3,
+          "avg_size_mb": 3121.02,
+          "estimated_total_mb": 21847.2,
+          "sample_href": "https://data.geo.admin.ch/ch.swisstopo.swisstlm3d/swisstlm3d_2020-03/swisstlm3d_2020-03_2056_5728.xtf.zip",
+          "sample_item_id": "swisstlm3d_2020-03"
+        },
+        {
+          "variant": "application/x.shapefile+zip|gsd=None",
+          "asset_count": 7,
+          "sampled_count": 3,
+          "avg_size_mb": 2980.0,
+          "estimated_total_mb": 20860.0,
+          "sample_href": "https://data.geo.admin.ch/ch.swisstopo.swisstlm3d/swisstlm3d_2020-03/swisstlm3d_2020-03_2056_5728.shp.zip",
+          "sample_item_id": "swisstlm3d_2020-03"
+        }
+      ],
+      "stac_url": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swisstlm3d"
+    },
+    "ch.swisstopo.swisssurface3d-raster": {
+      "collection_id": "ch.swisstopo.swisssurface3d-raster",
+      "available": true,
+      "title": "swissSURFACE3D Raster",
+      "license": "proprietary",
+      "item_count_intersecting_bbox": 112,
+      "years": {
+        "2021": 56,
+        "2022": 56
+      },
+      "media_types": {
+        "image/tiff; application=geotiff; profile=cloud-optimized": 112,
+        "application/x.ascii-xyz+zip": 112
+      },
+      "gsd_counts": {},
+      "variant_estimates": [
+        {
+          "variant": "application/x.ascii-xyz+zip|gsd=None",
+          "asset_count": 112,
+          "sampled_count": 3,
+          "avg_size_mb": 20.49,
+          "estimated_total_mb": 2294.6,
+          "sample_href": "https://data.geo.admin.ch/ch.swisstopo.swisssurface3d-raster/swisssurface3d-raster_2021_2600-1132/swisssurface3d-raster_2021_2600-1132_0.5_2056_5728.xyz.zip",
+          "sample_item_id": "swisssurface3d-raster_2021_2600-1132"
+        },
+        {
+          "variant": "image/tiff; application=geotiff; profile=cloud-optimized|gsd=None",
+          "asset_count": 112,
+          "sampled_count": 3,
+          "avg_size_mb": 14.75,
+          "estimated_total_mb": 1652.1,
+          "sample_href": "https://data.geo.admin.ch/ch.swisstopo.swisssurface3d-raster/swisssurface3d-raster_2021_2600-1132/swisssurface3d-raster_2021_2600-1132_0.5_2056_5728.tif",
+          "sample_item_id": "swisssurface3d-raster_2021_2600-1132"
+        }
+      ],
+      "stac_url": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swisssurface3d-raster"
+    },
+    "ch.swisstopo.swissbuildings3d_2": {
+      "collection_id": "ch.swisstopo.swissbuildings3d_2",
+      "available": true,
+      "title": "swissBUILDINGS3D 2.0",
+      "license": "proprietary",
+      "item_count_intersecting_bbox": 41,
+      "years": {
+        "2018": 9,
+        "2020": 4,
+        "2021": 14,
+        "2022": 2,
+        "2023": 2,
+        "2024": 10
+      },
+      "media_types": {
+        "application/x.dxf+zip": 21,
+        "application/x.filegdb+zip": 8
+      },
+      "gsd_counts": {},
+      "variant_estimates": [
+        {
+          "variant": "application/x.dxf+zip|gsd=None",
+          "asset_count": 21,
+          "sampled_count": 3,
+          "avg_size_mb": 1.23,
+          "estimated_total_mb": 25.8,
+          "sample_href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_2/swissbuildings3d_2_2018-07_1286-22/swissbuildings3d_2_2018-07_1286-22_2056_5728.dxf.zip",
+          "sample_item_id": "swissbuildings3d_2_2018-07_1286-22"
+        },
+        {
+          "variant": "application/x.filegdb+zip|gsd=None",
+          "asset_count": 8,
+          "sampled_count": 3,
+          "avg_size_mb": 3481.92,
+          "estimated_total_mb": 27855.3,
+          "sample_href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_2/swissbuildings3d_2_2020-10/swissbuildings3d_2_2020-10_2056_5728.gdb.zip",
+          "sample_item_id": "swissbuildings3d_2_2020-10"
+        }
+      ],
+      "stac_url": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissbuildings3d_2"
+    }
+  },
+  "bav_cableways": {
+    "layer_id": "ch.bav.seilbahnen-bundeskonzession",
+    "available": true,
+    "feature_count": 148,
+    "line_feature_count": 13,
+    "point_feature_count": 135,
+    "sample_attribute_keys": [
+      "anlagename",
+      "anlagenr",
+      "bauwerkstyp",
+      "betreiber_tuabkuerzung",
+      "label"
+    ],
+    "line_features": [
+      {
+        "id": 102,
+        "attributes": {
+          "anlagenr": "61.042",
+          "anlagename": "Sierre - Montana-Crans",
+          "betreiber_tuabkuerzung": "SMC",
+          "bauwerkstyp": "Tunnel",
+          "label": "Sierre - Montana-Crans"
+        },
+        "geometry_type": "LineString"
+      },
+      {
+        "id": 124,
+        "attributes": {
+          "anlagenr": "61.042",
+          "anlagename": "Sierre - Montana-Crans",
+          "betreiber_tuabkuerzung": "SMC",
+          "bauwerkstyp": "Tunnel",
+          "label": "Sierre - Montana-Crans"
+        },
+        "geometry_type": "LineString"
+      },
+      {
+        "id": 855,
+        "attributes": {
+          "anlagenr": "73.088",
+          "anlagename": "La Tsât - Grand Bonvin",
+          "betreiber_tuabkuerzung": "CMA",
+          "bahntyp": "Luftseilbahn",
+          "fahrzeugtyp": "Sessel",
+          "hoehendifferenz": 332,
+          "laengeschief": 1205,
+          "label": "La Tsât - Grand Bonvin"
+        },
+        "geometry_type": "LineString"
+      },
+      {
+        "id": 890,
+        "attributes": {
+          "anlagenr": "75.010",
+          "anlagename": "Cab.Violettes - Pte-de-la-Plaine-Morte",
+          "betreiber_tuabkuerzung": "CMA",
+          "bahntyp": "Luftseilbahn",
+          "fahrzeugtyp": "Kabine",
+          "hoehendifferenz": 656,
+          "laengeschief": 3211,
+          "label": "Cab.Violettes - Pte-de-la-Plaine-Morte"
+        },
+        "geometry_type": "LineString"
+      },
+      {
+        "id": 961,
+        "attributes": {
+          "anlagenr": "73.030",
+          "anlagename": "La Toula-Les Taules-Mt. Bonvin",
+          "betreiber_tuabkuerzung": "CMA",
+          "bahntyp": "Luftseilbahn",
+          "fahrzeugtyp": "Sessel",
+          "hoehendifferenz": 563,
+          "laengeschief": 1467,
+          "label": "La Toula-Les Taules-Mt. Bonvin"
+        },
+        "geometry_type": "LineString"
+      },
+      {
+        "id": 1027,
+        "attributes": {
+          "anlagenr": "73.264",
+          "anlagename": "Bovèrèche – Cabane des Violettes",
+          "betreiber_tuabkuerzung": "CMA",
+          "bahntyp": "Luftseilbahn",
+          "fahrzeugtyp": "Sessel",
+          "hoehendifferenz": null,
+          "laengeschief": null,
+          "label": "Bovèrèche – Cabane des Violettes"
+        },
+        "geometry_type": "LineString"
+      },
+      {
+        "id": 1047,
+        "attributes": {
+          "anlagenr": "73.214",
+          "anlagename": "Marolires - Houlès - Cry d'Er",
+          "betreiber_tuabkuerzung": "CMA",
+          "bahntyp": "Luftseilbahn",
+          "fahrzeugtyp": "Sessel",
+          "hoehendifferenz": 624,
+          "laengeschief": 1922,
+          "label": "Marolires - Houlès - Cry d'Er"
+        },
+        "geometry_type": "LineString"
+      },
+      {
+        "id": 1078,
+        "attributes": {
+          "anlagenr": "72.008",
+          "anlagename": "Crans - Cry-d'Er",
+          "betreiber_tuabkuerzung": "CMA",
+          "bahntyp": "Luftseilbahn",
+          "fahrzeugtyp": "Kabine",
+          "hoehendifferenz": null,
+          "laengeschief": 3138,
+          "label": "Crans - Cry-d'Er"
+        },
+        "geometry_type": "LineString"
+      },
+      {
+        "id": 1124,
+        "attributes": {
+          "anlagenr": "73.240",
+          "anlagename": "Cry-d'Er - Bellalui",
+          "betreiber_tuabkuerzung": "CMA",
+          "bahntyp": "Luftseilbahn",
+          "fahrzeugtyp": "Sessel",
+          "hoehendifferenz": 361,
+          "laengeschief": 1513,
+          "label": "Cry-d'Er - Bellalui"
+        },
+        "geometry_type": "LineString"
+      },
+      {
+        "id": 1258,
+        "attributes": {
+          "anlagenr": "72.039",
+          "anlagename": "Montana-Vermala - Cabane-des-Violettes",
+          "betreiber_tuabkuerzung": "CMA",
+          "bahntyp": "Luftseilbahn",
+          "fahrzeugtyp": "Kabine",
+          "hoehendifferenz": 717,
+          "laengeschief": 2561,
+          "label": "Montana-Vermala - Cabane-des-Violettes"
+        },
+        "geometry_type": "LineString"
+      },
+      {
+        "id": 1260,
+        "attributes": {
+          "anlagenr": "73.269",
+          "anlagename": "Arnouva – Cry d’Er",
+          "betreiber_tuabkuerzung": "CMA",
+          "bahntyp": "Luftseilbahn",
+          "fahrzeugtyp": "Sessel",
+          "hoehendifferenz": 533,
+          "laengeschief": 1834,
+          "label": "Arnouva – Cry d’Er"
+        },
+        "geometry_type": "LineString"
+      },
+      {
+        "id": 1262,
+        "attributes": {
+          "anlagenr": "72.145",
+          "anlagename": "Montana - Arnouva",
+          "betreiber_tuabkuerzung": "CMA",
+          "bahntyp": "Luftseilbahn",
+          "fahrzeugtyp": "Kabine",
+          "hoehendifferenz": 187,
+          "laengeschief": 554,
+          "label": "Montana - Arnouva"
+        },
+        "geometry_type": "LineString"
+      },
+      {
+        "id": 1265,
+        "attributes": {
+          "anlagenr": "61.042",
+          "anlagename": "Sierre - Montana-Crans",
+          "betreiber_tuabkuerzung": "SMC",
+          "bahntyp": "Standseilbahn",
+          "fahrzeugtyp": "Kabine",
+          "hoehendifferenz": 928,
+          "laengeschief": 4191,
+          "label": "Sierre - Montana-Crans"
+        },
+        "geometry_type": "LineString"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Raw downloaded geospatial data (immutable, large, keep out of Git)
+data/raw/
+data/processed/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Node / Viewer
+viewer/node_modules/
+viewer/dist/

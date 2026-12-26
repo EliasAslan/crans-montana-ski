@@ -1,0 +1,350 @@
+{
+  "generated_at_utc": "2026-12-26T20:05:25.658391+00:00",
+  "match_threshold_m": 50.0,
+  "summary": {
+    "osm_lift_ways": 25,
+    "bav_line_features": 13,
+    "bav_point_features_ignored": 135,
+    "osm_lifts_matched_to_bav": 18,
+    "osm_lifts_without_bav_match": 7,
+    "bav_lines_unmatched_to_osm": 3
+  },
+  "osm_vs_bav": [
+    {
+      "osm_id": "way/29727631",
+      "osm_name": "Crans-Merbé-Cry d'Er",
+      "aerialway": "gondola",
+      "length_2d_m": 3020.8,
+      "nearest_bav_id": 1078,
+      "nearest_bav_anlagenr": "72.008",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.0,
+      "nearest_bav_name": "Crans - Cry-d'Er",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/29901683",
+      "osm_name": "Chetseron",
+      "aerialway": "platter",
+      "length_2d_m": 1233.0,
+      "nearest_bav_id": 1078,
+      "nearest_bav_anlagenr": "72.008",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 51.8,
+      "nearest_bav_name": "Crans - Cry-d'Er",
+      "matched_within_50m": false
+    },
+    {
+      "osm_id": "way/29901685",
+      "osm_name": "Mérignou",
+      "aerialway": "platter",
+      "length_2d_m": 648.5,
+      "nearest_bav_id": 1078,
+      "nearest_bav_anlagenr": "72.008",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 31.6,
+      "nearest_bav_name": "Crans - Cry-d'Er",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/29910152",
+      "osm_name": "Arnouva - Cry d'Er",
+      "aerialway": "chair_lift",
+      "length_2d_m": 1778.7,
+      "nearest_bav_id": 1260,
+      "nearest_bav_anlagenr": "73.269",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.0,
+      "nearest_bav_name": "Arnouva – Cry d’Er",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/29919592",
+      "osm_name": "Marolires - Violettes (Violettes Express)",
+      "aerialway": "gondola",
+      "length_2d_m": 1848.7,
+      "nearest_bav_id": 1047,
+      "nearest_bav_anlagenr": "73.214",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.0,
+      "nearest_bav_name": "Marolires - Houlès - Cry d'Er",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/29919593",
+      "osm_name": "Funitel Violettes-Plaine Morte",
+      "aerialway": "gondola",
+      "length_2d_m": 3126.5,
+      "nearest_bav_id": 890,
+      "nearest_bav_anlagenr": "75.010",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.0,
+      "nearest_bav_name": "Cab.Violettes - Pte-de-la-Plaine-Morte",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/29919595",
+      "osm_name": "Zabona",
+      "aerialway": "platter",
+      "length_2d_m": 528.8,
+      "nearest_bav_id": 1124,
+      "nearest_bav_anlagenr": "73.240",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 257.1,
+      "nearest_bav_name": "Cry-d'Er - Bellalui",
+      "matched_within_50m": false
+    },
+    {
+      "osm_id": "way/29919602",
+      "osm_name": "Nationale Express",
+      "aerialway": "chair_lift",
+      "length_2d_m": 1835.6,
+      "nearest_bav_id": 1047,
+      "nearest_bav_anlagenr": "73.214",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.0,
+      "nearest_bav_name": "Marolires - Houlès - Cry d'Er",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/31677466",
+      "osm_name": "Lac",
+      "aerialway": "t-bar",
+      "length_2d_m": 373.8,
+      "nearest_bav_id": 890,
+      "nearest_bav_anlagenr": "75.010",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 43.0,
+      "nearest_bav_name": "Cab.Violettes - Pte-de-la-Plaine-Morte",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/31692592",
+      "osm_name": "Cabane de bois",
+      "aerialway": "chair_lift",
+      "length_2d_m": 1184.8,
+      "nearest_bav_id": 1027,
+      "nearest_bav_anlagenr": "73.264",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.0,
+      "nearest_bav_name": "Bovèrèche – Cabane des Violettes",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/31748633",
+      "osm_name": "Cry-d'Er",
+      "aerialway": "platter",
+      "length_2d_m": 298.5,
+      "nearest_bav_id": 1124,
+      "nearest_bav_anlagenr": "73.240",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 26.2,
+      "nearest_bav_name": "Cry-d'Er - Bellalui",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/31792227",
+      "osm_name": "Tsa",
+      "aerialway": "chair_lift",
+      "length_2d_m": 1144.1,
+      "nearest_bav_id": 855,
+      "nearest_bav_anlagenr": "73.088",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.0,
+      "nearest_bav_name": "La Tsât - Grand Bonvin",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/31822717",
+      "osm_name": "Verdets",
+      "aerialway": "platter",
+      "length_2d_m": 691.0,
+      "nearest_bav_id": 1260,
+      "nearest_bav_anlagenr": "73.269",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.0,
+      "nearest_bav_name": "Arnouva – Cry d’Er",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/52469394",
+      "osm_name": "Petit Mont Bonvin",
+      "aerialway": "platter",
+      "length_2d_m": 384.5,
+      "nearest_bav_id": 855,
+      "nearest_bav_anlagenr": "73.088",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.0,
+      "nearest_bav_name": "La Tsât - Grand Bonvin",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/98707751",
+      "osm_name": "Bellalui",
+      "aerialway": "chair_lift",
+      "length_2d_m": 1458.4,
+      "nearest_bav_id": 1124,
+      "nearest_bav_anlagenr": "73.240",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.0,
+      "nearest_bav_name": "Cry-d'Er - Bellalui",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/259033516",
+      "osm_name": "Toula",
+      "aerialway": "chair_lift",
+      "length_2d_m": 1344.3,
+      "nearest_bav_id": 961,
+      "nearest_bav_anlagenr": "73.030",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.3,
+      "nearest_bav_name": "La Toula-Les Taules-Mt. Bonvin",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/333360508",
+      "osm_name": null,
+      "aerialway": "platter",
+      "length_2d_m": 255.1,
+      "nearest_bav_id": 1078,
+      "nearest_bav_anlagenr": "72.008",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 811.7,
+      "nearest_bav_name": "Crans - Cry-d'Er",
+      "matched_within_50m": false
+    },
+    {
+      "osm_id": "way/436389224",
+      "osm_name": "Montana - Arnouvaz",
+      "aerialway": "gondola",
+      "length_2d_m": 553.2,
+      "nearest_bav_id": 1262,
+      "nearest_bav_anlagenr": "72.145",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.0,
+      "nearest_bav_name": "Montana - Arnouva",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/462136142",
+      "osm_name": "Snowpark",
+      "aerialway": "platter",
+      "length_2d_m": 507.1,
+      "nearest_bav_id": 1078,
+      "nearest_bav_anlagenr": "72.008",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 23.8,
+      "nearest_bav_name": "Crans - Cry-d'Er",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/470376135",
+      "osm_name": null,
+      "aerialway": "magic_carpet",
+      "length_2d_m": 102.0,
+      "nearest_bav_id": 1260,
+      "nearest_bav_anlagenr": "73.269",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 24.3,
+      "nearest_bav_name": "Arnouva – Cry d’Er",
+      "matched_within_50m": true
+    },
+    {
+      "osm_id": "way/737003769",
+      "osm_name": null,
+      "aerialway": "magic_carpet",
+      "length_2d_m": 70.0,
+      "nearest_bav_id": 1262,
+      "nearest_bav_anlagenr": "72.145",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 96.8,
+      "nearest_bav_name": "Montana - Arnouva",
+      "matched_within_50m": false
+    },
+    {
+      "osm_id": "way/737003771",
+      "osm_name": null,
+      "aerialway": "magic_carpet",
+      "length_2d_m": 53.9,
+      "nearest_bav_id": 1260,
+      "nearest_bav_anlagenr": "73.269",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 85.8,
+      "nearest_bav_name": "Arnouva – Cry d’Er",
+      "matched_within_50m": false
+    },
+    {
+      "osm_id": "way/764453528",
+      "osm_name": null,
+      "aerialway": "magic_carpet",
+      "length_2d_m": 41.0,
+      "nearest_bav_id": 1262,
+      "nearest_bav_anlagenr": "72.145",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 104.1,
+      "nearest_bav_name": "Montana - Arnouva",
+      "matched_within_50m": false
+    },
+    {
+      "osm_id": "way/893956542",
+      "osm_name": null,
+      "aerialway": "platter",
+      "length_2d_m": 230.4,
+      "nearest_bav_id": 1078,
+      "nearest_bav_anlagenr": "72.008",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 574.7,
+      "nearest_bav_name": "Crans - Cry-d'Er",
+      "matched_within_50m": false
+    },
+    {
+      "osm_id": "way/1549239745",
+      "osm_name": "Barzettes - Marolires (Violettes Express)",
+      "aerialway": "gondola",
+      "length_2d_m": 636.1,
+      "nearest_bav_id": 1258,
+      "nearest_bav_anlagenr": "72.039",
+      "nearest_bav_operator": "CMA",
+      "nearest_bav_distance_m": 0.0,
+      "nearest_bav_name": "Montana-Vermala - Cabane-des-Violettes",
+      "matched_within_50m": true
+    }
+  ],
+  "unmatched_bav_lines": [
+    {
+      "bav_id": 102,
+      "attributes": {
+        "anlagenr": "61.042",
+        "anlagename": "Sierre - Montana-Crans",
+        "betreiber_tuabkuerzung": "SMC",
+        "bauwerkstyp": "Tunnel",
+        "label": "Sierre - Montana-Crans"
+      }
+    },
+    {
+      "bav_id": 124,
+      "attributes": {
+        "anlagenr": "61.042",
+        "anlagename": "Sierre - Montana-Crans",
+        "betreiber_tuabkuerzung": "SMC",
+        "bauwerkstyp": "Tunnel",
+        "label": "Sierre - Montana-Crans"
+      }
+    },
+    {
+      "bav_id": 1265,
+      "attributes": {
+        "anlagenr": "61.042",
+        "anlagename": "Sierre - Montana-Crans",
+        "betreiber_tuabkuerzung": "SMC",
+        "bahntyp": "Standseilbahn",
+        "fahrzeugtyp": "Kabine",
+        "hoehendifferenz": 928,
+        "laengeschief": 4191,
+        "label": "Sierre - Montana-Crans"
+      }
+    }
+  ],
+  "note": "Surface lifts (drag_lift, t-bar, platter, magic_carpet) are typically under cantonal jurisdiction and are expected NOT to appear in ch.bav.seilbahnen-bundeskonzession."
+}

@@ -1,0 +1,426 @@
+{
+  "generated_at_utc": "2026-12-26T20:05:08.195813+00:00",
+  "boundary_file": "config/tier1_boundary.geojson",
+  "boundary_properties": {
+    "id": "crans_montana_tier1",
+    "name": "Crans-Montana Tier 1 Boundary (Discovery Draft)",
+    "status": "draft_evidence_based",
+    "method": "Convex hull of OSM Crans-Montana core downhill pistes and lifts in EPSG:2056 plus 1000 m buffer, simplified to 25 m.",
+    "buffer_m": 1000.0,
+    "anchor_feature_count": 162,
+    "area_km2": 49.11,
+    "bbox_lv95": {
+      "minE": 2600666.4,
+      "minN": 1126630.9,
+      "maxE": 2608974.9,
+      "maxN": 1136635.7
+    },
+    "bbox_wgs84": {
+      "minLon": 7.447296,
+      "minLat": 46.29109,
+      "maxLon": 7.555208,
+      "maxLat": 46.38108
+    },
+    "bbox_dimensions_km": {
+      "east_west": 8.31,
+      "north_south": 10.0
+    },
+    "generated_at_utc": "2026-12-26T20:05:08.178897+00:00",
+    "editable": true
+  },
+  "search_bbox_wgs84_swne": [
+    46.27,
+    7.4,
+    46.43,
+    7.6
+  ],
+  "raw_counts_in_search_box": {
+    "total_piste_and_lift_ways": 352,
+    "site_relation_3162703_way_members": 178,
+    "core_cluster_ways": 177,
+    "excluded_distant_ways": 175,
+    "excluded_sample_names": [
+      "1 - Leiterli Stoss",
+      "6a",
+      "Audey",
+      "Chemin Bisse de Sion",
+      "Chemin d'Audey d'en Haut",
+      "Chemin de Probon",
+      "Col de la Chaux noire",
+      "Col de la Chaux rouge",
+      "Combe d'Hérémence",
+      "FlyPark",
+      "Grillesses - Conches",
+      "Grillesses bleu",
+      "Heremence",
+      "Iffigenalp-Rawil-Weisshorn",
+      "La Chaux",
+      "La Combe",
+      "Le Luché",
+      "Leiterli",
+      "Leiterli-Stoss",
+      "Les Chardons",
+      "Les Grillesse rouge",
+      "Les Grillesses - Le Bâté \"Malo Express\"",
+      "Les Grillesses bleu",
+      "Les Grillesses rouge",
+      "Les Luys"
+    ]
+  },
+  "pistes_inside_boundary": {
+    "total_ways": 154,
+    "total_length_2d_km": 109.15,
+    "by_piste_type": {
+      "downhill": 137,
+      "yes": 13,
+      "nordic": 1,
+      "snow_park": 1,
+      "hike": 2
+    },
+    "downhill_ways": 137,
+    "downhill_length_2d_km": 77.91,
+    "downhill_by_difficulty": {
+      "easy": 26,
+      "intermediate": 86,
+      "freeride": 7,
+      "advanced": 17,
+      "novice": 1
+    },
+    "downhill_missing_name": 117,
+    "downhill_missing_piste_name": 79,
+    "downhill_missing_any_name": 66,
+    "downhill_missing_ref": 76,
+    "downhill_missing_difficulty": 0,
+    "downhill_sample_named": [
+      "21",
+      "23 Aminona inferieure",
+      "23 Aminona superieure",
+      "23a B2",
+      "23b Arbiche inferieure",
+      "Ancienne Nationale",
+      "Barmaz",
+      "Bellalui",
+      "Boulevard",
+      "Brigitte",
+      "Cabane de Bois",
+      "Charly",
+      "Chemin de Montana",
+      "Chemin des Amoureux",
+      "Chemin des Dames",
+      "Chemin des Jeep",
+      "Chetseron",
+      "Col du Pochet",
+      "Colorado",
+      "Cry d'Er",
+      "Dahu",
+      "Dérupe",
+      "Gina",
+      "Kandahar",
+      "L'Arbiche",
+      "La Noire",
+      "La Rouge",
+      "La Tsa",
+      "Le Geiger",
+      "Le Plat",
+      "Les Bosses",
+      "Les Caves",
+      "Les Planches",
+      "Marmottes",
+      "Merbé",
+      "Merignou",
+      "Mont Lachaux",
+      "Pas du Loup",
+      "Petit Mont Bonvin",
+      "Piste Nationale"
+    ]
+  },
+  "lifts_inside_boundary": {
+    "total_ways": 25,
+    "total_length_2d_km": 23.35,
+    "by_aerialway_type": {
+      "gondola": 5,
+      "platter": 9,
+      "chair_lift": 6,
+      "t-bar": 1,
+      "magic_carpet": 4
+    },
+    "missing_name": 6,
+    "missing_capacity": 14,
+    "missing_occupancy": 14,
+    "station_nodes": 35,
+    "station_nodes_with_ele": 21,
+    "pylon_nodes": 134,
+    "lifts_list": [
+      {
+        "osm_id": "way/29910152",
+        "name": "Arnouva - Cry d'Er",
+        "aerialway": "chair_lift",
+        "length_2d_m": 1778.7,
+        "ref": "H",
+        "operator": null
+      },
+      {
+        "osm_id": "way/98707751",
+        "name": "Bellalui",
+        "aerialway": "chair_lift",
+        "length_2d_m": 1458.4,
+        "ref": "B",
+        "operator": null
+      },
+      {
+        "osm_id": "way/31692592",
+        "name": "Cabane de bois",
+        "aerialway": "chair_lift",
+        "length_2d_m": 1184.8,
+        "ref": "M",
+        "operator": null
+      },
+      {
+        "osm_id": "way/29919602",
+        "name": "Nationale Express",
+        "aerialway": "chair_lift",
+        "length_2d_m": 1835.6,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/259033516",
+        "name": "Toula",
+        "aerialway": "chair_lift",
+        "length_2d_m": 1344.3,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/31792227",
+        "name": "Tsa",
+        "aerialway": "chair_lift",
+        "length_2d_m": 1144.1,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/1549239745",
+        "name": "Barzettes - Marolires (Violettes Express)",
+        "aerialway": "gondola",
+        "length_2d_m": 636.1,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/29727631",
+        "name": "Crans-Merbé-Cry d'Er",
+        "aerialway": "gondola",
+        "length_2d_m": 3020.8,
+        "ref": "A",
+        "operator": null
+      },
+      {
+        "osm_id": "way/29919593",
+        "name": "Funitel Violettes-Plaine Morte",
+        "aerialway": "gondola",
+        "length_2d_m": 3126.5,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/29919592",
+        "name": "Marolires - Violettes (Violettes Express)",
+        "aerialway": "gondola",
+        "length_2d_m": 1848.7,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/436389224",
+        "name": "Montana - Arnouvaz",
+        "aerialway": "gondola",
+        "length_2d_m": 553.2,
+        "ref": "G",
+        "operator": null
+      },
+      {
+        "osm_id": "way/470376135",
+        "name": null,
+        "aerialway": "magic_carpet",
+        "length_2d_m": 102.0,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/737003769",
+        "name": null,
+        "aerialway": "magic_carpet",
+        "length_2d_m": 70.0,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/737003771",
+        "name": null,
+        "aerialway": "magic_carpet",
+        "length_2d_m": 53.9,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/764453528",
+        "name": null,
+        "aerialway": "magic_carpet",
+        "length_2d_m": 41.0,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/333360508",
+        "name": null,
+        "aerialway": "platter",
+        "length_2d_m": 255.1,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/893956542",
+        "name": null,
+        "aerialway": "platter",
+        "length_2d_m": 230.4,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/29901683",
+        "name": "Chetseron",
+        "aerialway": "platter",
+        "length_2d_m": 1233.0,
+        "ref": "C",
+        "operator": null
+      },
+      {
+        "osm_id": "way/31748633",
+        "name": "Cry-d'Er",
+        "aerialway": "platter",
+        "length_2d_m": 298.5,
+        "ref": "D",
+        "operator": null
+      },
+      {
+        "osm_id": "way/29901685",
+        "name": "Mérignou",
+        "aerialway": "platter",
+        "length_2d_m": 648.5,
+        "ref": "E",
+        "operator": null
+      },
+      {
+        "osm_id": "way/52469394",
+        "name": "Petit Mont Bonvin",
+        "aerialway": "platter",
+        "length_2d_m": 384.5,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/462136142",
+        "name": "Snowpark",
+        "aerialway": "platter",
+        "length_2d_m": 507.1,
+        "ref": "F",
+        "operator": null
+      },
+      {
+        "osm_id": "way/31822717",
+        "name": "Verdets",
+        "aerialway": "platter",
+        "length_2d_m": 691.0,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/29919595",
+        "name": "Zabona",
+        "aerialway": "platter",
+        "length_2d_m": 528.8,
+        "ref": null,
+        "operator": null
+      },
+      {
+        "osm_id": "way/31677466",
+        "name": "Lac",
+        "aerialway": "t-bar",
+        "length_2d_m": 373.8,
+        "ref": null,
+        "operator": null
+      }
+    ]
+  },
+  "relations_inside_boundary": {
+    "total_relations": 5,
+    "by_type": {
+      "site": 1,
+      "route": 4
+    },
+    "relations_sample": [
+      {
+        "osm_id": "relation/3162703",
+        "type": "site",
+        "piste:type": null,
+        "piste:difficulty": null,
+        "name": "Crans-Montana",
+        "ref": null,
+        "piste:ref": null,
+        "member_count": 196,
+        "matching_way_members": 129
+      },
+      {
+        "osm_id": "relation/7076912",
+        "type": "route",
+        "piste:type": "downhill",
+        "piste:difficulty": "freeride",
+        "name": "La Forêt",
+        "ref": "26a",
+        "piste:ref": null,
+        "member_count": 2,
+        "matching_way_members": 1
+      },
+      {
+        "osm_id": "relation/7076939",
+        "type": "route",
+        "piste:type": "downhill",
+        "piste:difficulty": "intermediate",
+        "name": "Colombyre",
+        "ref": "27",
+        "piste:ref": null,
+        "member_count": 10,
+        "matching_way_members": 1
+      },
+      {
+        "osm_id": "relation/7077113",
+        "type": "route",
+        "piste:type": "downhill",
+        "piste:difficulty": "intermediate",
+        "name": "Aprili",
+        "ref": "23b",
+        "piste:ref": null,
+        "member_count": 1,
+        "matching_way_members": 1
+      },
+      {
+        "osm_id": "relation/7077114",
+        "type": "route",
+        "piste:type": "downhill",
+        "piste:difficulty": "intermediate",
+        "name": "L'Arbiche",
+        "ref": "23",
+        "piste:ref": null,
+        "member_count": 6,
+        "matching_way_members": 5
+      }
+    ]
+  },
+  "caveats": [
+    "All lengths are 2D planar lengths in EPSG:2056 (3D slope lengths over swissALTI3D will be longer).",
+    "OSM piste ways often split a single named run into multiple segments; way counts exceed official run counts.",
+    "Official resort statistics (~140 km, ~61 runs) may include variants or differ from community-mapped OSM geometry.",
+    "Cross-check against official Crans-Montana map references is still required in M3."
+  ]
+}

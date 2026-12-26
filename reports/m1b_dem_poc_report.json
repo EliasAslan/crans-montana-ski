@@ -1,0 +1,288 @@
+{
+  "generated_at_utc": "2026-12-26T20:15:08.675473+00:00",
+  "tile_block_lv95": {
+    "minE": 2602000,
+    "maxE": 2605000,
+    "minN": 1130000,
+    "maxN": 1133000,
+    "dimensions_km": [
+      3.0,
+      3.0
+    ]
+  },
+  "tile_count": 9,
+  "total_raw_download_mb": 9.79,
+  "mosaic": {
+    "path": "data\\processed\\m1b\\cry_der_m1b_dem_2m.tif",
+    "crs": "EPSG:2056",
+    "width_px": 1500,
+    "height_px": 1500,
+    "resolution_m": 2.0,
+    "min_elevation_m": 1451.0,
+    "max_elevation_m": 2543.31,
+    "elevation_range_m": 1092.31,
+    "mean_slope_deg": 26.27,
+    "p95_slope_deg": 49.05,
+    "max_adjacent_edge_step_m": 36.202,
+    "total_nodata_pixels": 0
+  },
+  "outputs": {
+    "dem_geotiff": "data\\processed\\m1b\\cry_der_m1b_dem_2m.tif",
+    "heightmap_16bit_png": "data\\processed\\m1b\\cry_der_m1b_heightmap_16bit.png",
+    "hillshade_preview_png": "data\\processed\\m1b\\cry_der_m1b_preview_hillshade.png",
+    "slope_preview_png": "data\\processed\\m1b\\cry_der_m1b_slope_preview.png",
+    "heightmap_unpack": {
+      "formula": "elevation_m = min_z + (pixel_u16 / 65535.0) * (max_z - min_z)",
+      "min_z_m": 1450.9996,
+      "max_z_m": 2543.3052,
+      "precision_m_per_step": 0.01667
+    }
+  },
+  "tile_checks": [
+    {
+      "tile_key": "2602-1130",
+      "filename": "swissalti3d_2024_2602-1130_2_2056_5728.tif",
+      "vintage_year": 2024,
+      "size_kb": 1078.8,
+      "crs": "EPSG:2056",
+      "width": 500,
+      "height": 500,
+      "res": [
+        2.0,
+        2.0
+      ],
+      "nodata_count": 0,
+      "min_m": 1782.39,
+      "max_m": 2179.41
+    },
+    {
+      "tile_key": "2602-1131",
+      "filename": "swissalti3d_2024_2602-1131_2_2056_5728.tif",
+      "vintage_year": 2024,
+      "size_kb": 1157.7,
+      "crs": "EPSG:2056",
+      "width": 500,
+      "height": 500,
+      "res": [
+        2.0,
+        2.0
+      ],
+      "nodata_count": 0,
+      "min_m": 1559.5,
+      "max_m": 2258.28
+    },
+    {
+      "tile_key": "2602-1132",
+      "filename": "swissalti3d_2024_2602-1132_2_2056_5728.tif",
+      "vintage_year": 2024,
+      "size_kb": 1175.0,
+      "crs": "EPSG:2056",
+      "width": 500,
+      "height": 500,
+      "res": [
+        2.0,
+        2.0
+      ],
+      "nodata_count": 0,
+      "min_m": 1711.36,
+      "max_m": 2276.45
+    },
+    {
+      "tile_key": "2603-1130",
+      "filename": "swissalti3d_2024_2603-1130_2_2056_5728.tif",
+      "vintage_year": 2024,
+      "size_kb": 1111.0,
+      "crs": "EPSG:2056",
+      "width": 500,
+      "height": 500,
+      "res": [
+        2.0,
+        2.0
+      ],
+      "nodata_count": 0,
+      "min_m": 1703.49,
+      "max_m": 2175.85
+    },
+    {
+      "tile_key": "2603-1131",
+      "filename": "swissalti3d_2024_2603-1131_2_2056_5728.tif",
+      "vintage_year": 2024,
+      "size_kb": 1088.8,
+      "crs": "EPSG:2056",
+      "width": 500,
+      "height": 500,
+      "res": [
+        2.0,
+        2.0
+      ],
+      "nodata_count": 0,
+      "min_m": 1859.8,
+      "max_m": 2329.81
+    },
+    {
+      "tile_key": "2603-1132",
+      "filename": "swissalti3d_2024_2603-1132_2_2056_5728.tif",
+      "vintage_year": 2024,
+      "size_kb": 1126.7,
+      "crs": "EPSG:2056",
+      "width": 500,
+      "height": 500,
+      "res": [
+        2.0,
+        2.0
+      ],
+      "nodata_count": 0,
+      "min_m": 1978.63,
+      "max_m": 2543.31
+    },
+    {
+      "tile_key": "2604-1130",
+      "filename": "swissalti3d_2024_2604-1130_2_2056_5728.tif",
+      "vintage_year": 2024,
+      "size_kb": 1123.5,
+      "crs": "EPSG:2056",
+      "width": 500,
+      "height": 500,
+      "res": [
+        2.0,
+        2.0
+      ],
+      "nodata_count": 0,
+      "min_m": 1451.0,
+      "max_m": 1857.42
+    },
+    {
+      "tile_key": "2604-1131",
+      "filename": "swissalti3d_2024_2604-1131_2_2056_5728.tif",
+      "vintage_year": 2024,
+      "size_kb": 1068.2,
+      "crs": "EPSG:2056",
+      "width": 500,
+      "height": 500,
+      "res": [
+        2.0,
+        2.0
+      ],
+      "nodata_count": 0,
+      "min_m": 1760.87,
+      "max_m": 2178.26
+    },
+    {
+      "tile_key": "2604-1132",
+      "filename": "swissalti3d_2024_2604-1132_2_2056_5728.tif",
+      "vintage_year": 2024,
+      "size_kb": 1094.5,
+      "crs": "EPSG:2056",
+      "width": 500,
+      "height": 500,
+      "res": [
+        2.0,
+        2.0
+      ],
+      "nodata_count": 0,
+      "min_m": 2009.5,
+      "max_m": 2494.13
+    }
+  ],
+  "osm_station_elevation_checks": [
+    {
+      "osm_id": "node/329715868",
+      "name": "Les Marolires (Cry d'Er)",
+      "lv95_e": 2604426.4,
+      "lv95_n": 1130450.8,
+      "osm_ele_m": 1649.0,
+      "dem_z_m": 1646.16,
+      "delta_m": -2.84
+    },
+    {
+      "osm_id": "node/327477912",
+      "name": "Merbé",
+      "lv95_e": 2602605.4,
+      "lv95_n": 1130309.6,
+      "osm_ele_m": 1937.0,
+      "dem_z_m": 1933.85,
+      "delta_m": -3.15
+    },
+    {
+      "osm_id": "node/1141963673",
+      "name": "Cry-d'Er (Bellalui)",
+      "lv95_e": 2602695.1,
+      "lv95_n": 1131548.5,
+      "osm_ele_m": 2161.0,
+      "dem_z_m": 2164.02,
+      "delta_m": 3.02
+    },
+    {
+      "osm_id": "node/329715626",
+      "name": "Les Violettes",
+      "lv95_e": 2604621.8,
+      "lv95_n": 1132373.8,
+      "osm_ele_m": 2223.0,
+      "dem_z_m": 2221.41,
+      "delta_m": -1.59
+    },
+    {
+      "osm_id": "node/329715617",
+      "name": "Les Violettes",
+      "lv95_e": 2604580.1,
+      "lv95_n": 1132325.1,
+      "osm_ele_m": 2224.0,
+      "dem_z_m": 2220.65,
+      "delta_m": -3.35
+    },
+    {
+      "osm_id": "node/354657648",
+      "name": "Cabane de bois",
+      "lv95_e": 2604622.6,
+      "lv95_n": 1132462.4,
+      "osm_ele_m": 2228.0,
+      "dem_z_m": 2232.96,
+      "delta_m": 4.96
+    },
+    {
+      "osm_id": "node/6328617989",
+      "name": "Cabane de bois",
+      "lv95_e": 2604621.8,
+      "lv95_n": 1132480.5,
+      "osm_ele_m": 2235.0,
+      "dem_z_m": 2234.45,
+      "delta_m": -0.55
+    },
+    {
+      "osm_id": "node/329628249",
+      "name": "Cry d'Er",
+      "lv95_e": 2603146.6,
+      "lv95_n": 1131439.6,
+      "osm_ele_m": 2253.0,
+      "dem_z_m": 2250.34,
+      "delta_m": -2.66
+    },
+    {
+      "osm_id": "node/356289778",
+      "name": "Cry-d'Er",
+      "lv95_e": 2603011.4,
+      "lv95_n": 1131483.6,
+      "osm_ele_m": 2257.0,
+      "dem_z_m": 2254.77,
+      "delta_m": -2.23
+    },
+    {
+      "osm_id": "node/3978166270",
+      "name": "Cry d'Er",
+      "lv95_e": 2603085.6,
+      "lv95_n": 1131704.4,
+      "osm_ele_m": 2270.0,
+      "dem_z_m": 2266.21,
+      "delta_m": -3.79
+    },
+    {
+      "osm_id": "node/1141963668",
+      "name": "Bellalui",
+      "lv95_e": 2603605.7,
+      "lv95_n": 1132687.7,
+      "osm_ele_m": 2521.0,
+      "dem_z_m": 2524.28,
+      "delta_m": 3.28
+    }
+  ]
+}

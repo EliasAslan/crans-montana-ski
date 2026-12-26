@@ -1,0 +1,50 @@
+{
+  "generated_at_utc": "2026-12-26T20:55:27.515237+00:00",
+  "passed": true,
+  "checks": {
+    "coord_roundtrip_max_err_m": 0.0,
+    "invalid_geometries": 0,
+    "nan_or_inf_values": 0,
+    "out_of_bounds_vertices": 0,
+    "piste_vertices_checked": 12661,
+    "piste_to_lod0_terrain_mean_delta_m": 0.056,
+    "piste_to_lod0_terrain_p95_delta_m": 0.197,
+    "piste_to_lod0_terrain_max_delta_m": 4.431,
+    "lift_stations_checked": 50,
+    "lift_station_to_lod0_mean_delta_m": 0.063,
+    "lift_station_to_lod0_max_delta_m": 0.413
+  },
+  "coverage": {
+    "pistes_exported": 154,
+    "pistes_by_type": {
+      "downhill": 137,
+      "yes": 13,
+      "nordic": 1,
+      "snow_park": 1,
+      "hike": 2
+    },
+    "pistes_with_m2_anomalies_preserved": 6,
+    "pistes_unnamed": 81,
+    "pistes_unnumbered": 93,
+    "lifts_exported": 25,
+    "lifts_by_type": {
+      "gondola": 4,
+      "platter": 9,
+      "chairlift": 6,
+      "funitel": 1,
+      "t_bar": 1,
+      "carpet": 4
+    },
+    "lifts_unnamed": 6
+  },
+  "lift_clipping_after_pylons": {
+    "total_lifts": 25,
+    "lifts_with_clipping": 0,
+    "total_verified_osm_pylons": 134,
+    "clipped_details": []
+  },
+  "outputs": {
+    "features_local_json": "data\\processed\\tier1\\features_local.json",
+    "size_mb": 0.56
+  }
+}

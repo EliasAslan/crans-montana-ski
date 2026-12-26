@@ -1,0 +1,232 @@
+{
+  "generated_at_utc": "2026-12-26T20:17:21.341468+00:00",
+  "boundary_file": "config/tier1_boundary.geojson",
+  "tile_grid_lv95_km": {
+    "minE_km": 2600,
+    "maxE_km_excl": 2609,
+    "minN_km": 1126,
+    "maxN_km_excl": 1137
+  },
+  "tile_count": 99,
+  "reused_tiles": 9,
+  "downloaded_tiles": 90,
+  "vintage_counts": {
+    "2024": 86,
+    "2025": 13
+  },
+  "crs_values": [
+    "EPSG:2056"
+  ],
+  "total_raw_size_mb": 106.43,
+  "mosaic_geotiff_size_mb": 93.99,
+  "heightmap_16bit_png_size_mb": 21.58,
+  "total_nodata_pixels": 0,
+  "bad_tiles": [],
+  "mosaic": {
+    "width_px": 4500,
+    "height_px": 5500,
+    "resolution_m": 2.0,
+    "min_elevation_m": 518.62,
+    "max_elevation_m": 2994.44,
+    "elevation_range_m": 2475.82,
+    "heightmap_precision_m_per_step": 0.03778
+  },
+  "osm_station_checks_summary": {
+    "total_stations_checked": 21,
+    "within_5m": 19,
+    "outliers_gt_5m": 2,
+    "min_delta_m": -14.11,
+    "max_delta_m": 4.96
+  },
+  "osm_station_checks": [
+    {
+      "osm_id": "node/329715606",
+      "name": "Barzettes",
+      "lv95_e": 2604612.6,
+      "lv95_n": 1129904.0,
+      "osm_ele_m": 1506.0,
+      "dem_z_m": 1506.29,
+      "delta_m": 0.29
+    },
+    {
+      "osm_id": "node/327477907",
+      "name": "Crans",
+      "lv95_e": 2602208.6,
+      "lv95_n": 1128575.8,
+      "osm_ele_m": 1507.0,
+      "dem_z_m": 1503.9,
+      "delta_m": -3.1
+    },
+    {
+      "osm_id": "node/983828215",
+      "name": "Montana (télécab. rte Vermala)",
+      "lv95_e": 2603124.6,
+      "lv95_n": 1129053.7,
+      "osm_ele_m": 1531.0,
+      "dem_z_m": 1528.31,
+      "delta_m": -2.69
+    },
+    {
+      "osm_id": "node/329715868",
+      "name": "Les Marolires (Cry d'Er)",
+      "lv95_e": 2604426.4,
+      "lv95_n": 1130450.8,
+      "osm_ele_m": 1649.0,
+      "dem_z_m": 1646.16,
+      "delta_m": -2.84
+    },
+    {
+      "osm_id": "node/4342712920",
+      "name": "Arnouva",
+      "lv95_e": 2602989.1,
+      "lv95_n": 1129590.1,
+      "osm_ele_m": 1715.0,
+      "dem_z_m": 1717.29,
+      "delta_m": 2.29
+    },
+    {
+      "osm_id": "node/329628231",
+      "name": "Arnouva",
+      "lv95_e": 2603088.4,
+      "lv95_n": 1129661.9,
+      "osm_ele_m": 1723.0,
+      "dem_z_m": 1724.61,
+      "delta_m": 1.61
+    },
+    {
+      "osm_id": "node/327477912",
+      "name": "Merbé",
+      "lv95_e": 2602605.4,
+      "lv95_n": 1130309.6,
+      "osm_ele_m": 1937.0,
+      "dem_z_m": 1933.85,
+      "delta_m": -3.15
+    },
+    {
+      "osm_id": "node/329750245",
+      "name": "La Toula",
+      "lv95_e": 2605278.9,
+      "lv95_n": 1132465.6,
+      "osm_ele_m": 1976.0,
+      "dem_z_m": 1980.38,
+      "delta_m": 4.38
+    },
+    {
+      "osm_id": "node/355924437",
+      "name": "La Tsât",
+      "lv95_e": 2606134.4,
+      "lv95_n": 1132431.5,
+      "osm_ele_m": 2087.0,
+      "dem_z_m": 2091.91,
+      "delta_m": 4.91
+    },
+    {
+      "osm_id": "node/1141963673",
+      "name": "Cry-d'Er (Bellalui)",
+      "lv95_e": 2602695.1,
+      "lv95_n": 1131548.5,
+      "osm_ele_m": 2161.0,
+      "dem_z_m": 2164.02,
+      "delta_m": 3.02
+    },
+    {
+      "osm_id": "node/329715626",
+      "name": "Les Violettes",
+      "lv95_e": 2604621.8,
+      "lv95_n": 1132373.8,
+      "osm_ele_m": 2223.0,
+      "dem_z_m": 2221.41,
+      "delta_m": -1.59
+    },
+    {
+      "osm_id": "node/329715617",
+      "name": "Les Violettes",
+      "lv95_e": 2604580.1,
+      "lv95_n": 1132325.1,
+      "osm_ele_m": 2224.0,
+      "dem_z_m": 2220.65,
+      "delta_m": -3.35
+    },
+    {
+      "osm_id": "node/354657648",
+      "name": "Cabane de bois",
+      "lv95_e": 2604622.6,
+      "lv95_n": 1132462.4,
+      "osm_ele_m": 2228.0,
+      "dem_z_m": 2232.96,
+      "delta_m": 4.96
+    },
+    {
+      "osm_id": "node/6328617989",
+      "name": "Cabane de bois",
+      "lv95_e": 2604621.8,
+      "lv95_n": 1132480.5,
+      "osm_ele_m": 2235.0,
+      "dem_z_m": 2234.45,
+      "delta_m": -0.55
+    },
+    {
+      "osm_id": "node/329628249",
+      "name": "Cry d'Er",
+      "lv95_e": 2603146.6,
+      "lv95_n": 1131439.6,
+      "osm_ele_m": 2253.0,
+      "dem_z_m": 2250.34,
+      "delta_m": -2.66
+    },
+    {
+      "osm_id": "node/356289778",
+      "name": "Cry-d'Er",
+      "lv95_e": 2603011.4,
+      "lv95_n": 1131483.6,
+      "osm_ele_m": 2257.0,
+      "dem_z_m": 2254.77,
+      "delta_m": -2.23
+    },
+    {
+      "osm_id": "node/3978166270",
+      "name": "Cry d'Er",
+      "lv95_e": 2603085.6,
+      "lv95_n": 1131704.4,
+      "osm_ele_m": 2270.0,
+      "dem_z_m": 2266.21,
+      "delta_m": -3.79
+    },
+    {
+      "osm_id": "node/355924438",
+      "name": "Tsât amont",
+      "lv95_e": 2606255.2,
+      "lv95_n": 1133569.2,
+      "osm_ele_m": 2431.0,
+      "dem_z_m": 2424.55,
+      "delta_m": -6.45
+    },
+    {
+      "osm_id": "node/1141963668",
+      "name": "Bellalui",
+      "lv95_e": 2603605.7,
+      "lv95_n": 1132687.7,
+      "osm_ele_m": 2521.0,
+      "dem_z_m": 2524.28,
+      "delta_m": 3.28
+    },
+    {
+      "osm_id": "node/329750255",
+      "name": "Mont Bonvin",
+      "lv95_e": 2605481.3,
+      "lv95_n": 1133794.6,
+      "osm_ele_m": 2542.0,
+      "dem_z_m": 2543.35,
+      "delta_m": 1.35
+    },
+    {
+      "osm_id": "node/329715632",
+      "name": "Plaine-Morte",
+      "lv95_e": 2603868.7,
+      "lv95_n": 1135408.3,
+      "osm_ele_m": 2887.0,
+      "dem_z_m": 2872.89,
+      "delta_m": -14.11
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[project]
+name = "crans-montana-ski-discovery"
+version = "0.1.0"
+description = "Read-only geospatial data discovery prototype for Crans-Montana (M1A)"
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.32.0",
+    "pyproj>=3.7.0",
+    "shapely>=2.0.0",
+    "rasterio>=1.4.0",
+    "pillow>=11.0.0",
+]
