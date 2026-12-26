@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import { LIFT_STYLE } from "./config.js";
 import { buildStationFallback, createWindowGlowMaterial } from "./assets.js";
-import { buildPolylineLut, samplePolyline } from "./utils.js";
+import { buildPolylineLut, getGalvanizedMetalTexture, samplePolyline } from "./utils.js";
 
 /**
  * Optimized Alpine Lift Module:
@@ -97,9 +97,10 @@ export function createLiftLayers(lifts, assetRegistry) {
   const qaMidMat = new THREE.MeshStandardMaterial({ color: 0xf39c12, emissive: 0x9c640c, emissiveIntensity: 0.3 });
 
   const pylonInstances = [];
-  const standardStations = [];
   const heroStations = [];
+  const chairStations = [];
   const surfaceStations = [];
+  const surfaceTopStations = [];
   const stationExcludeZones = [];
   const gondolaSlots = [];
   const chairSlots = [];
@@ -111,8 +112,8 @@ export function createLiftLayers(lifts, assetRegistry) {
         ? lift.cablePathLocal
         : lift.cableEndpointsLocal;
     const isSurface = Boolean(lift.isSurfaceLift);
-    const liftNameLower = (lift.name || "").toLowerCase();
-    const isHero = !isSurface && LIFT_STYLE.heroKeywords.some((kw) => liftNameLower.includes(kw));
+    const isChair = !isSurface && lift.liftType === "chairlift";
+    const isHero = !isSurface && !isChair; // Gondolas, Funitel, Cable Cars
 
     const gaugeHalf = isSurface
       ? 0
@@ -211,12 +212,13 @@ export function createLiftLayers(lifts, assetRegistry) {
     );
 
     const registerStation = (posArr, heading, role) => {
-      // Record exclusion zone so OSM buildings never collide/clip into aerial lift terminals
+      // Suppress duplicate giant OSM station shells overlapping aerial terminals
       if (!isSurface) {
         stationExcludeZones.push({
           x: posArr[0],
           z: posArr[2],
-          r2: isHero ? 24 * 24 : 16 * 16,
+          r2: isHero ? 38 * 38 : 20 * 20,
+          keepMinR2: 16 * 16,
         });
       }
       if (stationGlbScene) {
@@ -237,16 +239,22 @@ export function createLiftLayers(lifts, assetRegistry) {
       } else {
         const entry = {
           x: posArr[0],
-          y: posArr[1] - 0.4,
+          y: posArr[1] - 0.35,
           z: posArr[2],
           yaw: heading,
-          scale: isSurface ? 1.0 : isHero ? 1.08 : 0.94,
-          colorHex: role === "top" ? 0x5c6672 : 0x7c5c43,
+          scale: isSurface ? 1.0 : isHero ? 1.06 : 1.0,
+          // Keep instanceColor white so baked concrete, Swiss-red accents, glass & snow stay vibrant
+          colorHex: 0xffffff,
           meta: { featureType: "lift", stationRole: role, data: lift },
         };
-        if (isSurface) surfaceStations.push(entry);
-        else if (isHero) heroStations.push(entry);
-        else standardStations.push(entry);
+        if (isSurface) {
+          if (role === "top") surfaceTopStations.push(entry);
+          else surfaceStations.push(entry);
+        } else if (isHero) {
+          heroStations.push(entry);
+        } else {
+          chairStations.push(entry);
+        }
       }
     };
 
@@ -290,7 +298,7 @@ export function createLiftLayers(lifts, assetRegistry) {
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
 
-  // Build 3 InstancedMesh pools for all procedural lift terminals (standard, hero, compact surface)
+  // Build 4 InstancedMesh pools for all procedural lift terminals (hero, chair UNI-G, surface base, surface top)
   function addStationPool(name, variant, list) {
     if (list.length === 0) return;
     const geom = buildStationFallback(variant);
@@ -318,17 +326,23 @@ export function createLiftLayers(lifts, assetRegistry) {
   }
 
   if (!stationGlbScene) {
-    addStationPool("lift_stations_standard", "standard", standardStations);
     addStationPool("lift_stations_hero", "hero", heroStations);
-    addStationPool("lift_stations_surface", "surface", surfaceStations);
+    addStationPool("lift_stations_chair_unig", "chair", chairStations);
+    addStationPool("lift_stations_surface_base", "surface", surfaceStations);
+    addStationPool("lift_stations_surface_top", "surface_top", surfaceTopStations);
   }
 
   // Single InstancedMesh for all 134 steel pylons
   if (pylonInstances.length > 0 && assetRegistry?.pylon?.geometry) {
+    const metalTex = getGalvanizedMetalTexture();
     const pylonMat = new THREE.MeshStandardMaterial({
       vertexColors: true,
-      roughness: 0.55,
-      metalness: 0.45,
+      map: metalTex,
+      bumpMap: metalTex,
+      bumpScale: 0.14,
+      roughness: 0.50,
+      metalness: 0.48,
+      envMapIntensity: 0.95,
     });
     const pylonMesh = new THREE.InstancedMesh(assetRegistry.pylon.geometry, pylonMat, pylonInstances.length);
     pylonMesh.name = "lifts_pylons_instanced";
@@ -349,8 +363,9 @@ export function createLiftLayers(lifts, assetRegistry) {
   // Distinct InstancedMesh pools for gondolas, chairlifts, and Funitel cabins
   const carrierMat = new THREE.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.42,
-    metalness: 0.28,
+    roughness: 0.34,
+    metalness: 0.25,
+    envMapIntensity: 1.15,
   });
 
   const carrierPools = [];

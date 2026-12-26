@@ -11,9 +11,11 @@ import {
   createAlpineForest,
   createAmbientSkiers,
   createBuildingLayer,
+  createChimneySmoke,
   createConnectionGapLayer,
   createLakeLayer,
   createPisteMarkerPoles,
+  createRidgeSpindrift,
   createSkyDome,
   createSnowSpindrift,
   createSunLensFlare,
@@ -59,28 +61,54 @@ renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
 host.appendChild(renderer.domElement);
 
-// Lightweight procedural alpine sky PMREM environment map
+// Dynamic 3-preset procedural alpine sky PMREM environment maps (morning / noon / golden)
+const ENV_INTENSITY_BY_PRESET = { morning: 0.50, noon: 0.45, golden: 0.62 };
+const envMaps = {};
 {
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envScene = new THREE.Scene();
   const envGeo = new THREE.SphereGeometry(50, 16, 12);
-  const envMat = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    vertexShader: `varying vec3 vPos; void main() { vPos = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `varying vec3 vPos; void main() {
-      float t = clamp(vPos.y * 0.5 + 0.5, 0.0, 1.0);
-      vec3 ground = vec3(0.32, 0.39, 0.48);
-      vec3 horizon = vec3(0.76, 0.85, 0.94);
-      vec3 zenith = vec3(0.35, 0.56, 0.82);
-      vec3 col = t < 0.5 ? mix(ground, horizon, t * 2.0) : mix(horizon, zenith, (t - 0.5) * 2.0);
-      gl_FragColor = vec4(col, 1.0);
-    }`,
-  });
-  envScene.add(new THREE.Mesh(envGeo, envMat));
-  scene.environment = pmrem.fromScene(envScene, 0.04).texture;
-  scene.environmentIntensity = 0.45;
+
+  function buildPresetEnvMap(preset) {
+    const envScene = new THREE.Scene();
+    const envMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      uniforms: {
+        uGround: { value: preset.hemiGround.clone() },
+        uHorizon: { value: preset.skyHorizon.clone() },
+        uZenith: { value: preset.skyZenith.clone() },
+        uSunGlow: { value: preset.sunGlow.clone() },
+        uSunDir: { value: preset.sunPos.clone().normalize() },
+      },
+      vertexShader: `varying vec3 vPos; void main() { vPos = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform vec3 uGround;
+        uniform vec3 uHorizon;
+        uniform vec3 uZenith;
+        uniform vec3 uSunGlow;
+        uniform vec3 uSunDir;
+        varying vec3 vPos;
+        void main() {
+          vec3 d = normalize(vPos);
+          float t = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
+          vec3 col = t < 0.5 ? mix(uGround, uHorizon, t * 2.0) : mix(uHorizon, uZenith, (t - 0.5) * 2.0);
+          float sunLobe = pow(max(dot(d, normalize(uSunDir)), 0.0), 14.0);
+          col += uSunGlow * (sunLobe * 0.85);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    envScene.add(new THREE.Mesh(envGeo, envMat));
+    const tex = pmrem.fromScene(envScene, 0.04).texture;
+    envMat.dispose();
+    return tex;
+  }
+
+  for (const key of Object.keys(LIGHTING_PRESETS)) {
+    envMaps[key] = buildPresetEnvMap(LIGHTING_PRESETS[key]);
+  }
+  scene.environment = envMaps.noon;
+  scene.environmentIntensity = ENV_INTENSITY_BY_PRESET.noon;
   envGeo.dispose();
-  envMat.dispose();
   pmrem.dispose();
 }
 
@@ -89,6 +117,8 @@ const layers = {
   liftLayers: null,
   worldLabels: null,
   snowLayer: null,
+  ridgeSpindrift: null,
+  chimneySmoke: null,
   ambientSkiers: null,
   forestLayer: null,
   buildingsLayer: null,
@@ -158,6 +188,7 @@ const rimLight = new THREE.DirectionalLight(0x7aa8e6, 0.32);
 rimLight.position.set(-4000, 3200, -5000);
 scene.add(rimLight);
 
+let activePresetKey = "noon";
 let targetPreset = LIGHTING_PRESETS.noon;
 const sunDirTmp = new THREE.Vector3();
 const currentSunDir = LIGHTING_PRESETS.noon.sunPos.clone().normalize();
@@ -173,7 +204,9 @@ const ui = createUIController({
   getLayers: () => layers,
   onPresetSelect(key) {
     if (LIGHTING_PRESETS[key]) {
+      activePresetKey = key;
       targetPreset = LIGHTING_PRESETS[key];
+      if (envMaps[key]) scene.environment = envMaps[key];
       markShadowDirty();
     }
   },
@@ -223,8 +256,19 @@ function updateLighting(dt) {
   layers.buildingsLayer?.setWindowGlow(currentWindowGlow);
   layers.liftLayers?.setWindowGlow(currentWindowGlow);
 
+  const targetEnvInt = ENV_INTENSITY_BY_PRESET[activePresetKey] ?? 0.45;
+  scene.environmentIntensity += (targetEnvInt - scene.environmentIntensity) * k;
+
   currentCloudTint.lerp(targetPreset.cloudTint, k);
-  layers.cloudsLayer?.setTint(currentCloudTint);
+  layers.cloudsLayer?.syncLighting(
+    currentSunDir,
+    skyDome.uniforms.uSunGlowColor.value,
+    currentCloudTint
+  );
+  layers.snowLayer?.setTint(currentCloudTint);
+  layers.ambientSkiers?.setTint(currentCloudTint);
+  layers.ridgeSpindrift?.setTint(currentCloudTint);
+  layers.chimneySmoke?.setTint(currentCloudTint);
   currentFlareOpacity += (targetPreset.flareOpacity - currentFlareOpacity) * k;
 
   skyDome.uniforms.uTime.value += dt;
@@ -429,6 +473,12 @@ async function init() {
   layers.snowLayer = createSnowSpindrift(1800);
   scene.add(layers.snowLayer.points);
 
+  layers.ridgeSpindrift = createRidgeSpindrift(manifest, sampleTerrain);
+  scene.add(layers.ridgeSpindrift.points);
+
+  layers.chimneySmoke = createChimneySmoke(layers.buildingsLayer.chimneyPositions);
+  scene.add(layers.chimneySmoke.points);
+
   layers.ambientSkiers = createAmbientSkiers(features.pistes, sampleTerrain, assetRegistry);
   scene.add(layers.ambientSkiers.group);
 
@@ -473,6 +523,8 @@ function animate() {
   layers.forestLayer?.updateForest(dt);
   layers.liftLayers?.updateCarriers(dt);
   layers.snowLayer?.updateSnow(dt, camera);
+  layers.ridgeSpindrift?.update(dt);
+  layers.chimneySmoke?.update(dt);
   layers.cloudsLayer?.updateClouds(dt);
   layers.ambientSkiers?.updateSkiers(dt);
   layers.worldLabels?.updateLabels(camera, window.innerWidth, window.innerHeight);

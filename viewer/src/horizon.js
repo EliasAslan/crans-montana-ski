@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { TERRAIN_PALETTE } from "./config.js";
-import { getSharedNoiseTexture, valueNoise2 } from "./utils.js";
+import { getAlpineRockTexture, getSharedNoiseTexture, valueNoise2 } from "./utils.js";
 
 /**
  * Distant Valais & Bernese Alps Horizon Ring + Rhône Valley Mist.
@@ -215,6 +215,7 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
     uHorizonColor: { value: new THREE.Color(0xcfe0f0) },
     uFogColor: { value: new THREE.Color(0xcadced) },
     uNoiseTex: { value: getSharedNoiseTexture() },
+    uRockTex: { value: getAlpineRockTexture() },
   };
 
   // Unified MeshStandardMaterial: identical sunLight, hemiLight, PMREM, ACESFilmic & scene.fog as terrain.js!
@@ -231,6 +232,7 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
     shader.uniforms.uHorizonColor = uniforms.uHorizonColor;
     shader.uniforms.uFogColor = uniforms.uFogColor;
     shader.uniforms.uNoiseTex = uniforms.uNoiseTex;
+    shader.uniforms.uRockTex = uniforms.uRockTex;
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -257,6 +259,7 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
         uniform vec3 uHorizonColor;
         uniform vec3 uFogColor;
         uniform sampler2D uNoiseTex;
+        uniform sampler2D uRockTex;
         varying vec3 vHorizWorldPos;
         varying vec3 vHorizWorldNormal;
         varying float vOutDist;`
@@ -297,6 +300,11 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
         float rockMask = smoothstep(31.0, 40.5, slopeDeg + (hDetail - 0.48) * 10.0);
         vec3 rockCol = mix(rockSlate, rockFace, smoothstep(0.24, 0.72, hDetail));
         rockCol = mix(rockCol, rockCrevice, (1.0 - smoothstep(0.08, 0.25, hDetail)) * 0.65);
+        if (rockMask > 0.02) {
+          vec2 rUv = mix(vHorizWorldPos.xz * 0.0014, vHorizWorldPos.xy * 0.0018, step(0.5, abs(wn.z)));
+          vec3 texRock = texture2D(uRockTex, rUv).rgb;
+          rockCol = mix(rockCol, texRock, 0.55);
+        }
         albedo = mix(albedo, rockCol, rockMask);
 
         diffuseColor.rgb = albedo;`
@@ -332,7 +340,7 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
       );
   };
 
-  mat.customProgramCacheKey = () => "crans-montana-valais-horizon-pbr-v1";
+  mat.customProgramCacheKey = () => "crans-montana-valais-horizon-pbr-v2";
 
   const mesh = new THREE.Mesh(geom, mat);
   mesh.name = "valais_alps_horizon_ring";

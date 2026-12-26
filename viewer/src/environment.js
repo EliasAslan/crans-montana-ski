@@ -1,7 +1,17 @@
 import * as THREE from "three";
 import { BUILDING_STYLE, FOREST_STYLE, PISTE_POLE_STYLE, SKIER_STYLE } from "./config.js";
-import { createWindowGlowMaterial } from "./assets.js";
-import { buildPolylineLut, getConiferTexture, hash2, samplePolyline, valueNoise2 } from "./utils.js";
+import { buildAlpineLodgeFallback, createWindowGlowMaterial, mergeColoredParts } from "./assets.js";
+import {
+  buildPolylineLut,
+  getArchitecturalTextures,
+  getConiferTexture,
+  getSafetyNetTexture,
+  getSignpostBoardTexture,
+  getUmbrellaFabricTexture,
+  hash2,
+  samplePolyline,
+  valueNoise2,
+} from "./utils.js";
 
 /**
  * Phase 2 Environment Module:
@@ -348,16 +358,18 @@ export function createPisteMarkerPoles(pistePropsData) {
   addPolePool("piste_poles_left_skus", leftPoles, true);
   addPolePool("piste_poles_right_skus", rightPoles, false);
 
-  // 2. Orange Alpine Safety Net Fences (grounded -0.6 m deep along steep exposed berms)
+  // 2. Orange Alpine Safety Net Fences (see-through B-netting cutout, grounded -0.6 m deep along steep exposed berms)
   if (fences.length > 0) {
-    const netGeo = new THREE.BoxGeometry(0.12, 1.75, 5.4);
+    const netGeo = new THREE.PlaneGeometry(5.4, 1.75);
+    netGeo.rotateY(Math.PI / 2);
     netGeo.translate(0, 0.55, 0);
     const netMat = new THREE.MeshStandardMaterial({
-      color: 0xe85a17,
-      roughness: 0.78,
-      metalness: 0.04,
-      transparent: true,
-      opacity: 0.9,
+      map: getSafetyNetTexture(),
+      alphaTest: 0.35,
+      transparent: false,
+      side: THREE.DoubleSide,
+      roughness: 0.72,
+      metalness: 0.05,
     });
     const fenceMesh = new THREE.InstancedMesh(netGeo, netMat, fences.length);
     fenceMesh.name = "piste_safety_fences_instanced";
@@ -377,11 +389,19 @@ export function createPisteMarkerPoles(pistePropsData) {
   if (signposts.length > 0) {
     const postGeo = new THREE.BoxGeometry(0.24, 4.0, 0.24);
     postGeo.translate(0, 1.5, 0);
-    const postMat = new THREE.MeshStandardMaterial({ color: 0x6b4c35, roughness: 0.88 });
+    const postMat = new THREE.MeshStandardMaterial({
+      map: getArchitecturalTextures().timber,
+      color: 0xb89c82,
+      roughness: 0.88,
+    });
     const postMesh = new THREE.InstancedMesh(postGeo, postMat, signposts.length);
     const boardGeo = new THREE.BoxGeometry(2.3, 0.55, 0.14);
     boardGeo.translate(0.45, 3.05, 0);
-    const boardMat = new THREE.MeshStandardMaterial({ color: 0xf5d033, roughness: 0.55 });
+    const boardMat = new THREE.MeshStandardMaterial({
+      map: getSignpostBoardTexture(),
+      color: 0xffffff,
+      roughness: 0.52,
+    });
     const boardMesh = new THREE.InstancedMesh(boardGeo, boardMat, signposts.length);
     for (let i = 0; i < signposts.length; i++) {
       const sp = signposts[i];
@@ -453,6 +473,7 @@ export function createSnowSpindrift(particleCount = 1800) {
     uTime: { value: 0 },
     uCamPos: { value: new THREE.Vector3() },
     uBox: { value: new THREE.Vector3(boxX, boxY, boxZ) },
+    uTint: { value: new THREE.Color(0xf4f8ff) },
   };
 
   const mat = new THREE.ShaderMaterial({
@@ -464,22 +485,27 @@ export function createSnowSpindrift(particleCount = 1800) {
       uniform float uTime;
       uniform vec3 uCamPos;
       uniform vec3 uBox;
+      varying float vNearFade;
       void main() {
         vec3 p = position + vec3(14.0 * uTime, -aSpeed * uTime, 9.5 * uTime);
         vec3 halfB = uBox * 0.5;
         vec3 rel = mod(p - uCamPos + halfB, uBox) - halfB;
         vec4 mvPosition = modelViewMatrix * vec4(uCamPos + rel, 1.0);
         gl_Position = projectionMatrix * mvPosition;
-        gl_PointSize = clamp(2400.0 / max(-mvPosition.z, 10.0), 1.5, 9.0);
+        float distZ = max(-mvPosition.z, 1.0);
+        vNearFade = smoothstep(5.0, 26.0, distZ);
+        gl_PointSize = clamp(2400.0 / max(distZ, 10.0), 1.5, 9.0);
       }
     `,
     fragmentShader: `
+      uniform vec3 uTint;
+      varying float vNearFade;
       void main() {
         vec2 c = gl_PointCoord - 0.5;
         float r2 = dot(c, c);
         if (r2 > 0.25) discard;
-        float alpha = smoothstep(0.25, 0.02, r2) * 0.58;
-        gl_FragColor = vec4(0.95, 0.98, 1.0, alpha);
+        float alpha = smoothstep(0.25, 0.02, r2) * 0.58 * vNearFade;
+        gl_FragColor = vec4(uTint, alpha);
       }
     `,
   });
@@ -494,7 +520,11 @@ export function createSnowSpindrift(particleCount = 1800) {
     uniforms.uCamPos.value.copy(camera.position);
   }
 
-  return { points, updateSnow };
+  function setTint(color) {
+    uniforms.uTint.value.copy(color);
+  }
+
+  return { points, updateSnow, setTint };
 }
 
 export function createAmbientSkiers(pistes, sampleTerrain, assetRegistry) {
@@ -554,6 +584,55 @@ export function createAmbientSkiers(pistes, sampleTerrain, assetRegistry) {
   group.name = "environment_ambient_skiers";
   group.add(mesh);
 
+  // Carved snow-spray plumes trailing behind each ambient skier (1 lightweight Points draw call)
+  const puffsPerSkier = 4;
+  const sprayCount = slots.length * puffsPerSkier;
+  const sprayPositions = new Float32Array(sprayCount * 3);
+  const sprayAlphas = new Float32Array(sprayCount);
+  const spraySizes = new Float32Array(sprayCount);
+  const sprayGeo = new THREE.BufferGeometry();
+  const sprayPosAttr = new THREE.BufferAttribute(sprayPositions, 3);
+  const sprayAlphaAttr = new THREE.BufferAttribute(sprayAlphas, 1);
+  const spraySizeAttr = new THREE.BufferAttribute(spraySizes, 1);
+  sprayGeo.setAttribute("position", sprayPosAttr);
+  sprayGeo.setAttribute("aAlpha", sprayAlphaAttr);
+  sprayGeo.setAttribute("aSize", spraySizeAttr);
+
+  const sprayUniforms = {
+    uTint: { value: new THREE.Color(0xf4f8ff) },
+  };
+  const sprayMat = new THREE.ShaderMaterial({
+    uniforms: sprayUniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+      attribute float aAlpha;
+      attribute float aSize;
+      varying float vAlpha;
+      void main() {
+        vAlpha = aAlpha;
+        vec4 mv = modelViewMatrix * vec4(position, 1.0);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = clamp((aSize * 620.0) / max(-mv.z, 8.0), 1.0, 28.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uTint;
+      varying float vAlpha;
+      void main() {
+        vec2 c = gl_PointCoord - 0.5;
+        float r2 = dot(c, c);
+        if (r2 > 0.25) discard;
+        float puff = smoothstep(0.25, 0.01, r2);
+        gl_FragColor = vec4(uTint, puff * vAlpha * 0.52);
+      }
+    `,
+  });
+  const sprayPoints = new THREE.Points(sprayGeo, sprayMat);
+  sprayPoints.name = "ambient_skier_snow_spray";
+  sprayPoints.frustumCulled = false;
+  if (sprayCount > 0) group.add(sprayPoints);
+
   const dummy = new THREE.Object3D();
   const pos = new THREE.Vector3();
   const dir = new THREE.Vector3();
@@ -583,13 +662,35 @@ export function createAmbientSkiers(pistes, sampleTerrain, assetRegistry) {
       dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
+
+      // Update 4 trailing snow-spray puffs behind the skier, biased toward outside of carve turn
+      const outSign = carveSlope >= 0 ? -1 : 1;
+      const carveIntensity = Math.min(Math.max(Math.abs(carveSlope) * 1.4 + 0.15, 0.0), 1.0);
+      for (let p = 0; p < puffsPerSkier; p++) {
+        const idx = i * puffsPerSkier + p;
+        const frac = p / (puffsPerSkier - 1);
+        const trailDist = 0.4 + frac * 2.4;
+        const sideOff = outSign * (0.18 + frac * 0.85);
+        sprayPositions[idx * 3] = wx - dir.x * trailDist + rx * sideOff;
+        sprayPositions[idx * 3 + 1] = wy + 0.15 + frac * 0.6;
+        sprayPositions[idx * 3 + 2] = wz - dir.z * trailDist + rz * sideOff;
+        sprayAlphas[idx] = carveIntensity * (1.0 - frac * 0.72);
+        spraySizes[idx] = 0.75 + frac * 1.45;
+      }
     }
     mesh.instanceMatrix.needsUpdate = true;
+    sprayPosAttr.needsUpdate = true;
+    sprayAlphaAttr.needsUpdate = true;
+    spraySizeAttr.needsUpdate = true;
   }
 
   updateSkiers(0);
 
-  return { group, skierCount: slots.length, updateSkiers };
+  function setTint(color) {
+    sprayUniforms.uTint.value.copy(color);
+  }
+
+  return { group, skierCount: slots.length, updateSkiers, setTint };
 }
 
 export function createSkyDome() {
@@ -676,35 +777,59 @@ export function createSkyDome() {
   return { mesh, uniforms };
 }
 
+function buildTerraceUmbrellaGeometry() {
+  // True-scale ~2.8 m alpine ski-terrace umbrella (pole + canopy; white canopy tinted red/cream per instance)
+  const pole = new THREE.CylinderGeometry(0.06, 0.075, 2.35, 6);
+  pole.translate(0, 1.175, 0);
+  const canopy = new THREE.ConeGeometry(1.45, 0.55, 8);
+  canopy.translate(0, 2.48, 0);
+  return mergeColoredParts([
+    { geo: pole, colorHex: 0x3b424c, kind: 0 },
+    { geo: canopy, colorHex: 0xffffff, kind: 0 },
+  ]);
+}
+
 export function createBuildingLayer(buildingsData, assetRegistry, stationExcludeZones = []) {
-  // Enriched verified OSM building footprints rendered via 3 modular InstancedMesh pools:
-  // 1. Valais timber chalets & cabins
-  // 2. Crans-Montana alpine apartments & hotels
-  // 3. Mountain restaurants with cantilevered terraces
-  // Filters out OSM footprints that directly overlap an aerial lift terminal so zero models clip.
+  // Enriched verified OSM building footprints rendered via 4 cohesive InstancedMesh pools:
+  // 1. Mountain restaurants & iconic slope hotel Chetzeron (plus true-scale terrace umbrellas!)
+  // 2. Low-slung Valais alpine lodges / buvettes (>= 1,820 m) — no tall urban blocks on ski slopes
+  // 3. Village apartments & hotels (< 1,820 m, quieter Valais cream/stone)
+  // 4. Village chalets & cabins (< 1,820 m, warm weathered Valais larch & cream)
   const list = buildingsData?.buildings || [];
   const group = new THREE.Group();
   group.name = "environment_osm_buildings";
   if (list.length === 0) return { group, buildingCount: 0, setWindowGlow() {} };
 
-  const chalets = [];
-  const apartments = [];
   const restaurants = [];
+  const slopeLodges = [];
+  const apartments = [];
+  const chalets = [];
+
   for (const b of list) {
+    const isHospitality = b.archetype === "restaurant" || b.tourism === "hotel";
+    const isChetzeron = b.osmId === "way/891557723" || (b.name || "").toLowerCase().includes("chetzeron");
+
     let overlapsStation = false;
     for (let j = 0; j < stationExcludeZones.length; j++) {
       const z = stationExcludeZones[j];
       const dx = b.x - z.x;
       const dz = b.z - z.z;
-      if (dx * dx + dz * dz < z.r2) {
-        overlapsStation = true;
-        break;
+      const d2 = dx * dx + dz * dz;
+      // Suppress duplicate station shells; preserve verified mountain restaurants/hotels if >= 16 m away
+      if (d2 < z.r2) {
+        const keepMin = z.keepMinR2 ?? 16 * 16;
+        if (!isHospitality || d2 < keepMin) {
+          overlapsStation = true;
+          break;
+        }
       }
     }
     if (overlapsStation) continue;
 
-    if (b.archetype === "restaurant") {
+    if (b.archetype === "restaurant" || isChetzeron) {
       restaurants.push(b);
+    } else if (b.elevM >= 1820) {
+      slopeLodges.push(b);
     } else if (b.archetype === "apartment" || b.archetype === "hotel") {
       apartments.push(b);
     } else {
@@ -713,8 +838,8 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
   }
 
   const { material: bldgMat, uniforms: glowUniforms } = createWindowGlowMaterial({
-    roughness: 0.84,
-    metalness: 0.04,
+    roughness: 0.82,
+    metalness: 0.05,
     flatShading: true,
   });
 
@@ -733,17 +858,26 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
 
     for (let i = 0; i < subset.length; i++) {
       const b = subset[i];
+      let hScale = b.h;
+      if (kind === "restaurant") {
+        hScale = Math.min(Math.max(b.h, 7.5), 11.5);
+      } else if (kind === "lodge") {
+        hScale = Math.min(b.h, 8.8);
+      }
+
       dummy.position.set(b.x, b.y, b.z);
       dummy.rotation.set(0, b.yaw, 0);
-      dummy.scale.set(b.w, b.h, b.l);
+      dummy.scale.set(b.w, hScale, b.l);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
 
       const t = hash2(b.x * 0.13, b.z * 0.17);
       if (kind === "restaurant") {
-        col.copy(t < 0.55 ? timberCols[0] : plasterCols[0]);
+        col.copy(t < 0.65 ? timberCols[0] : timberCols[1]);
+      } else if (kind === "lodge") {
+        col.copy(t < 0.72 ? timberCols[Math.floor(t * 10) % timberCols.length] : slateCols[0]);
       } else if (kind === "apartment") {
-        col.copy(b.elevM > 1920 ? slateCols[0] : plasterCols[Math.floor(t * 10) % plasterCols.length]);
+        col.copy(plasterCols[Math.floor(t * 10) % plasterCols.length]);
       } else if (b.elevM > 1920) {
         col.copy(slateCols[Math.floor(t * slateCols.length) % slateCols.length]);
       } else if (t < 0.65) {
@@ -759,13 +893,80 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
     group.add(mesh);
   }
 
-  populatePool("osm_buildings_chalets", assetRegistry?.chalet?.geometry, chalets, "chalet");
-  populatePool("osm_buildings_apartments", assetRegistry?.apartment?.geometry, apartments, "apartment");
   populatePool("osm_buildings_restaurants", assetRegistry?.restaurant?.geometry, restaurants, "restaurant");
+  populatePool("osm_buildings_slope_lodges", buildAlpineLodgeFallback(), slopeLodges, "lodge");
+  populatePool("osm_buildings_apartments", assetRegistry?.apartment?.geometry, apartments, "apartment");
+  populatePool("osm_buildings_chalets", assetRegistry?.chalet?.geometry, chalets, "chalet");
+
+  // Un-stretched world-scale ski-terrace umbrellas on sunny +Z decks of mountain restaurants (>= 1,650 m)
+  const umbrellaSlots = [];
+  const chimneyPositions = [];
+  for (const b of restaurants) {
+    if (b.elevM < 1650) continue;
+    const hScale = Math.min(Math.max(b.h, 7.5), 11.5);
+    const cosY = Math.cos(b.yaw);
+    const sinY = Math.sin(b.yaw);
+    // Exact local chimney apex (-0.26 * w, 1.44 * h, -0.20 * l) transformed to world space
+    const cLocalX = -0.26 * b.w;
+    const cLocalZ = -0.20 * b.l;
+    chimneyPositions.push([
+      b.x + cLocalX * cosY + cLocalZ * sinY,
+      b.y + 1.44 * hScale,
+      b.z - cLocalX * sinY + cLocalZ * cosY,
+    ]);
+    // Terrace deck sits around local z = +0.68 * b.l, deck top y = b.y + 0.265 * hScale
+    const deckLocalZ = 0.68 * b.l;
+    const deckY = b.y + 0.265 * hScale;
+    const count = b.w >= 18 ? 4 : 3;
+    const spanX = Math.max(b.w * 0.72, 6.0);
+    for (let k = 0; k < count; k++) {
+      const lx = count === 1 ? 0 : -spanX * 0.5 + (spanX * k) / (count - 1);
+      const wx = b.x + lx * cosY + deckLocalZ * sinY;
+      const wz = b.z - lx * sinY + deckLocalZ * cosY;
+      umbrellaSlots.push({
+        x: wx,
+        y: deckY,
+        z: wz,
+        yaw: hash2(wx * 0.3, wz * 0.3) * Math.PI,
+        colorHex: k % 2 === 0 ? 0xc92d27 : 0xf2e9dc,
+      });
+    }
+  }
+
+  if (umbrellaSlots.length > 0) {
+    const umbFabricTex = getUmbrellaFabricTexture();
+    const umbMat = new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      map: umbFabricTex,
+      bumpMap: umbFabricTex,
+      bumpScale: 0.06,
+      roughness: 0.72,
+      metalness: 0.04,
+    });
+    const umbMesh = new THREE.InstancedMesh(buildTerraceUmbrellaGeometry(), umbMat, umbrellaSlots.length);
+    umbMesh.name = "restaurant_terrace_umbrellas";
+    umbMesh.castShadow = true;
+    umbMesh.receiveShadow = true;
+    for (let i = 0; i < umbrellaSlots.length; i++) {
+      const u = umbrellaSlots[i];
+      dummy.position.set(u.x, u.y, u.z);
+      dummy.rotation.set(0, u.yaw, 0);
+      dummy.scale.setScalar(1.0); // True world scale — zero stretching!
+      dummy.updateMatrix();
+      umbMesh.setMatrixAt(i, dummy.matrix);
+      col.setHex(u.colorHex);
+      umbMesh.setColorAt(i, col);
+    }
+    umbMesh.instanceMatrix.needsUpdate = true;
+    if (umbMesh.instanceColor) umbMesh.instanceColor.needsUpdate = true;
+    group.add(umbMesh);
+  }
 
   return {
     group,
     buildingCount: list.length,
+    umbrellaCount: umbrellaSlots.length,
+    chimneyPositions,
     setWindowGlow(intensity) {
       glowUniforms.uWindowGlow.value = intensity;
     },
@@ -808,6 +1009,61 @@ export function createConnectionGapLayer(auditData) {
   return { group, gapCount: count };
 }
 
+function buildCloudClusterGeometry() {
+  // Two gently domed horizontal cloud sheets with world-meter Y offsets (0..110 m).
+  // Scaling X/Z by 2400..7000 m keeps vertical cloud thickness natural with zero distortion!
+  const s0 = new THREE.PlaneGeometry(1, 1, 2, 2);
+  s0.rotateX(-Math.PI / 2);
+  const p0 = s0.attributes.position;
+  for (let i = 0; i < p0.count; i++) {
+    const x = p0.getX(i);
+    const z = p0.getZ(i);
+    const dome = (1.0 - Math.min(x * x * 4.0 + z * z * 4.0, 1.0)) * 75.0;
+    p0.setY(i, dome);
+  }
+
+  const s1 = new THREE.PlaneGeometry(0.76, 0.76, 2, 2);
+  s1.rotateX(-Math.PI / 2);
+  s1.rotateY(0.78);
+  const p1 = s1.attributes.position;
+  for (let i = 0; i < p1.count; i++) {
+    const x = p1.getX(i);
+    const z = p1.getZ(i);
+    const dome = 45.0 + (1.0 - Math.min(x * x * 6.8 + z * z * 6.8, 1.0)) * 65.0;
+    p1.setY(i, dome);
+  }
+
+  const vTot = p0.count + p1.count;
+  const iTot = s0.index.count + s1.index.count;
+  const pos = new Float32Array(vTot * 3);
+  const norm = new Float32Array(vTot * 3);
+  const uv = new Float32Array(vTot * 2);
+  const idx = new Uint16Array(iTot);
+
+  pos.set(p0.array, 0);
+  pos.set(p1.array, p0.count * 3);
+  for (let i = 0; i < vTot; i++) {
+    norm[i * 3] = 0;
+    norm[i * 3 + 1] = 1;
+    norm[i * 3 + 2] = 0;
+  }
+  uv.set(s0.attributes.uv.array, 0);
+  uv.set(s1.attributes.uv.array, p0.count * 2);
+  idx.set(s0.index.array, 0);
+  const i1 = s1.index.array;
+  for (let i = 0; i < i1.length; i++) idx[s0.index.count + i] = i1[i] + p0.count;
+
+  s0.dispose();
+  s1.dispose();
+
+  const merged = new THREE.BufferGeometry();
+  merged.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  merged.setAttribute("normal", new THREE.BufferAttribute(norm, 3));
+  merged.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  merged.setIndex(new THREE.BufferAttribute(idx, 1));
+  return merged;
+}
+
 export function createValleyClouds() {
   // 360-degree dreamy Alpine Sea of Clouds + Rhône Valley Inversion Smog (single InstancedMesh!)
   // Wraps the outer flanks & valley floor to hide distant world edges cleanly like a game diorama.
@@ -833,20 +1089,65 @@ export function createValleyClouds() {
   }
   const tex = new THREE.CanvasTexture(canvas);
 
+  const cloudUniforms = {
+    uSunDir: { value: new THREE.Vector3(0, 0.4, 0.9).normalize() },
+    uSunGlow: { value: new THREE.Color(0xfff3d4) },
+  };
   const mat = new THREE.MeshBasicMaterial({
     map: tex,
     color: 0xf2f6fc,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.56,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uSunDir = cloudUniforms.uSunDir;
+    shader.uniforms.uSunGlow = cloudUniforms.uSunGlow;
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec3 vCloudWorldPos;
+        varying float vCloudLocalY;`
+      )
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        vCloudLocalY = transformed.y;
+        #ifdef USE_INSTANCING
+          vec4 cwp = modelMatrix * instanceMatrix * vec4(transformed, 1.0);
+        #else
+          vec4 cwp = modelMatrix * vec4(transformed, 1.0);
+        #endif
+        vCloudWorldPos = cwp.xyz;`
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        uniform vec3 uSunDir;
+        uniform vec3 uSunGlow;
+        varying vec3 vCloudWorldPos;
+        varying float vCloudLocalY;`
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        vec3 cView = normalize(cameraPosition - vCloudWorldPos);
+        float edgeFade = smoothstep(0.025, 0.16, abs(cView.y));
+        float sunAlign = pow(max(dot(-cView, normalize(uSunDir)), 0.0), 3.0);
+        float heightGlow = smoothstep(-20.0, 95.0, vCloudLocalY);
+        diffuseColor.rgb = mix(diffuseColor.rgb, uSunGlow, sunAlign * 0.28 + heightGlow * 0.18);
+        diffuseColor.a *= edgeFade;`
+      );
+  };
+  mat.customProgramCacheKey = () => "crans-montana-valley-clouds-v2";
 
   const group = new THREE.Group();
   group.name = "environment_valley_clouds";
 
-  const planeGeo = new THREE.PlaneGeometry(1, 1);
-  planeGeo.rotateX(-Math.PI / 2);
+  const clusterGeo = buildCloudClusterGeometry();
 
   const clouds = [];
   // 1. Dense Rhône Valley inversion cloud sea to the south (+Z: 2,800..13,500)
@@ -882,7 +1183,7 @@ export function createValleyClouds() {
     });
   }
 
-  const mesh = new THREE.InstancedMesh(planeGeo, mat, clouds.length);
+  const mesh = new THREE.InstancedMesh(clusterGeo, mat, clouds.length);
   mesh.name = "valley_cloud_sea_instanced";
   mesh.frustumCulled = false;
   group.add(mesh);
@@ -915,11 +1216,17 @@ export function createValleyClouds() {
     mat.color.copy(color);
   }
 
-  return { group, updateClouds, setTint };
+  function syncLighting(sunDir, sunGlow, cloudTint) {
+    cloudUniforms.uSunDir.value.copy(sunDir);
+    cloudUniforms.uSunGlow.value.copy(sunGlow);
+    if (cloudTint) mat.color.copy(cloudTint);
+  }
+
+  return { group, updateClouds, setTint, syncLighting };
 }
 
 export function createSunLensFlare() {
-  // Lightweight procedural Alpine Sun Bloom + Anamorphic Streak Sprite (zero external assets)
+  // Lightweight procedural Alpine Sun Bloom + Anamorphic Streak + Secondary Optical Ghost Ring
   const canvas = document.createElement("canvas");
   canvas.width = 256;
   canvas.height = 256;
@@ -960,21 +1267,252 @@ export function createSunLensFlare() {
     fog: false,
   });
 
-  const sprite = new THREE.Sprite(mat);
-  sprite.name = "alpine_sun_lens_flare";
-  sprite.scale.set(9500, 9500, 1);
-  sprite.renderOrder = 2;
+  const mainSprite = new THREE.Sprite(mat);
+  mainSprite.name = "alpine_sun_lens_flare_main";
+  mainSprite.scale.set(9500, 9500, 1);
+  mainSprite.renderOrder = 2;
+
+  // Secondary subtle chromatic optical ghost ring positioned opposite the sun across screen center
+  const gCanvas = document.createElement("canvas");
+  gCanvas.width = 256;
+  gCanvas.height = 256;
+  const gCtx = gCanvas.getContext("2d");
+  const gGrad = gCtx.createRadialGradient(128, 128, 42, 128, 128, 118);
+  gGrad.addColorStop(0.0, "rgba(180, 225, 255, 0.0)");
+  gGrad.addColorStop(0.45, "rgba(165, 220, 255, 0.14)");
+  gGrad.addColorStop(0.68, "rgba(255, 216, 165, 0.26)");
+  gGrad.addColorStop(0.84, "rgba(255, 190, 140, 0.08)");
+  gGrad.addColorStop(1.0, "rgba(255, 180, 120, 0.0)");
+  gCtx.fillStyle = gGrad;
+  gCtx.fillRect(0, 0, 256, 256);
+
+  const ghostTex = new THREE.CanvasTexture(gCanvas);
+  const ghostMat = new THREE.SpriteMaterial({
+    map: ghostTex,
+    color: 0xffeed6,
+    transparent: true,
+    opacity: 0.22,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    depthTest: false,
+    fog: false,
+  });
+  const ghostSprite = new THREE.Sprite(ghostMat);
+  ghostSprite.name = "alpine_sun_lens_flare_ghost";
+  ghostSprite.scale.set(3200, 3200, 1);
+  ghostSprite.renderOrder = 3;
+
+  const group = new THREE.Group();
+  group.name = "alpine_sun_lens_flare";
+  group.add(mainSprite, ghostSprite);
 
   const camFwd = new THREE.Vector3();
+  const ghostDir = new THREE.Vector3();
   function update(camera, sunDir, sunGlowColor, baseOpacity) {
-    // Place flare on the sky sphere along the exact sun vector
-    sprite.position.copy(camera.position).addScaledVector(sunDir, 36000);
+    mainSprite.position.copy(camera.position).addScaledVector(sunDir, 36000);
     camera.getWorldDirection(camFwd);
-    // Intensify softly when looking toward the sun; fade smoothly when facing away
     const align = Math.max(camFwd.dot(sunDir), 0);
     mat.color.copy(sunGlowColor);
     mat.opacity = baseOpacity * (0.25 + 0.75 * Math.pow(align, 2.2));
+
+    // Mirror ghost across center ray when looking within ~50 deg of sun
+    ghostDir.copy(camFwd).multiplyScalar(1.45).addScaledVector(sunDir, -0.45).normalize();
+    ghostSprite.position.copy(camera.position).addScaledVector(ghostDir, 36000);
+    ghostMat.color.copy(sunGlowColor);
+    ghostMat.opacity = baseOpacity * 0.34 * Math.pow(align, 4.0);
   }
 
-  return { sprite, update };
+  return { group, sprite: group, update };
+}
+
+export function createRidgeSpindrift(manifest, sampleTerrain) {
+  // High-altitude summit ridge spindrift plumes (100% GPU animated, 1 draw call, 0 CPU uploads)
+  const b0 = manifest.chunks[0].boundsLocal;
+  const b1 = manifest.chunks[manifest.chunks.length - 1].boundsLocal;
+  const minX = Math.min(b0.minX, b1.minX);
+  const maxX = Math.max(b0.maxX, b1.maxX);
+  const minZ = Math.min(b0.minZ, b1.minZ);
+  const maxZ = Math.max(b0.maxZ, b1.maxZ);
+
+  const candidates = [];
+  const step = 140;
+  for (let x = minX + 100; x <= maxX - 100; x += step) {
+    for (let z = minZ + 100; z <= maxZ - 100; z += step) {
+      const s = sampleTerrain(x, z);
+      if (!s || s.absElev < 2320 || s.slopeDeg < 10 || s.slopeDeg > 48) continue;
+      const sxp = sampleTerrain(x + 50, z);
+      const sxm = sampleTerrain(x - 50, z);
+      const szp = sampleTerrain(x, z + 50);
+      const szm = sampleTerrain(x, z - 50);
+      if (!sxp || !sxm || !szp || !szm) continue;
+      const avgY = (sxp.y + sxm.y + szp.y + szm.y) * 0.25;
+      if (s.y > avgY + 2.2) {
+        candidates.push({ x, y: s.y + 1.2, z, elev: s.absElev });
+      }
+    }
+  }
+  candidates.sort((a, b) => b.elev - a.elev);
+  const emitters = candidates.slice(0, 36);
+
+  const perEmitter = 12;
+  const count = emitters.length * perEmitter;
+  const positions = new Float32Array(count * 3);
+  const phases = new Float32Array(count);
+  const rates = new Float32Array(count);
+  const seeds = new Float32Array(count);
+
+  for (let i = 0; i < emitters.length; i++) {
+    const e = emitters[i];
+    for (let p = 0; p < perEmitter; p++) {
+      const idx = i * perEmitter + p;
+      positions[idx * 3] = e.x + (hash2(idx * 1.9, 3.1) - 0.5) * 20;
+      positions[idx * 3 + 1] = e.y + hash2(idx * 2.7, 8.3) * 2.0;
+      positions[idx * 3 + 2] = e.z + (hash2(idx * 4.3, 1.7) - 0.5) * 20;
+      phases[idx] = p / perEmitter + hash2(idx * 3.3, 5.7) * 0.08;
+      rates[idx] = 0.24 + hash2(idx * 5.9, 2.3) * 0.14;
+      seeds[idx] = hash2(idx * 7.1, 6.2) * Math.PI * 2;
+    }
+  }
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geom.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+  geom.setAttribute("aRate", new THREE.BufferAttribute(rates, 1));
+  geom.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+
+  const uniforms = {
+    uTime: { value: 0 },
+    uTint: { value: new THREE.Color(0xf4f8ff) },
+  };
+  const mat = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+      attribute float aPhase;
+      attribute float aRate;
+      attribute float aSeed;
+      uniform float uTime;
+      varying float vLife;
+      void main() {
+        float life = fract(uTime * aRate + aPhase);
+        vLife = life;
+        vec3 drift = vec3(52.0, 6.0, -28.0) * life + vec3(0.0, -10.0 * life * life, 0.0);
+        drift.z += sin(life * 5.5 + aSeed) * 4.5 * life;
+        vec4 mv = modelViewMatrix * vec4(position + drift, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float sz = (6.0 + life * 18.0);
+        gl_PointSize = clamp((sz * 650.0) / max(-mv.z, 20.0), 1.5, 42.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uTint;
+      varying float vLife;
+      void main() {
+        vec2 c = gl_PointCoord - 0.5;
+        float r2 = dot(c, c);
+        if (r2 > 0.25) discard;
+        float puff = smoothstep(0.25, 0.01, r2);
+        float env = sin(vLife * 3.14159265);
+        gl_FragColor = vec4(uTint, puff * env * 0.26);
+      }
+    `,
+  });
+
+  const points = new THREE.Points(geom, mat);
+  points.name = "environment_ridge_spindrift";
+  points.frustumCulled = false;
+
+  function update(dt) {
+    if (!points.visible || count === 0) return;
+    uniforms.uTime.value += dt;
+  }
+
+  function setTint(color) {
+    uniforms.uTint.value.copy(color);
+  }
+
+  return { points, emitterCount: emitters.length, update, setTint };
+}
+
+export function createChimneySmoke(chimneyPositions = []) {
+  // Cozy curling fireplace smoke wisps drifting from mountain restaurants (1 draw call, 0 CPU uploads)
+  const perChimney = 16;
+  const count = chimneyPositions.length * perChimney;
+  const positions = new Float32Array(count * 3);
+  const phases = new Float32Array(count);
+  const seeds = new Float32Array(count);
+
+  for (let i = 0; i < chimneyPositions.length; i++) {
+    const [cx, cy, cz] = chimneyPositions[i];
+    for (let p = 0; p < perChimney; p++) {
+      const idx = i * perChimney + p;
+      positions[idx * 3] = cx;
+      positions[idx * 3 + 1] = cy;
+      positions[idx * 3 + 2] = cz;
+      phases[idx] = p / perChimney + hash2(idx * 2.1, 4.7) * 0.05;
+      seeds[idx] = hash2(idx * 6.3, 1.9) * Math.PI * 2;
+    }
+  }
+
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+  geom.setAttribute("aPhase", new THREE.BufferAttribute(phases, 1));
+  geom.setAttribute("aSeed", new THREE.BufferAttribute(seeds, 1));
+
+  const uniforms = {
+    uTime: { value: 0 },
+    uTint: { value: new THREE.Color(0xf4f2ee) },
+  };
+  const mat = new THREE.ShaderMaterial({
+    uniforms,
+    transparent: true,
+    depthWrite: false,
+    vertexShader: `
+      attribute float aPhase;
+      attribute float aSeed;
+      uniform float uTime;
+      varying float vLife;
+      void main() {
+        float life = fract(uTime * 0.14 + aPhase);
+        vLife = life;
+        vec3 off = vec3(
+          sin(life * 5.0 + aSeed) * 1.6 * life + 9.5 * life * life,
+          life * 16.0,
+          cos(life * 4.2 + aSeed) * 1.2 * life - 4.5 * life * life
+        );
+        vec4 mv = modelViewMatrix * vec4(position + off, 1.0);
+        gl_Position = projectionMatrix * mv;
+        float sz = 1.4 + life * 4.8;
+        gl_PointSize = clamp((sz * 620.0) / max(-mv.z, 10.0), 1.5, 36.0);
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uTint;
+      varying float vLife;
+      void main() {
+        vec2 c = gl_PointCoord - 0.5;
+        float r2 = dot(c, c);
+        if (r2 > 0.25) discard;
+        float puff = smoothstep(0.25, 0.02, r2);
+        float alpha = smoothstep(0.0, 0.15, vLife) * (1.0 - smoothstep(0.55, 1.0, vLife));
+        gl_FragColor = vec4(uTint, puff * alpha * 0.34);
+      }
+    `,
+  });
+
+  const points = new THREE.Points(geom, mat);
+  points.name = "environment_chimney_smoke";
+  points.frustumCulled = false;
+
+  function update(dt) {
+    if (!points.visible || count === 0) return;
+    uniforms.uTime.value += dt;
+  }
+
+  function setTint(color) {
+    uniforms.uTint.value.copy(color);
+  }
+
+  return { points, chimneyCount: chimneyPositions.length, update, setTint };
 }

@@ -221,9 +221,11 @@ export function createUIController({
     if (L.setContoursRef) L.setContoursRef(checked("toggle-contours"));
     if (L.terrainMatRef) L.terrainMatRef.wireframe = checked("toggle-wireframe");
     if (L.buildingsLayer) L.buildingsLayer.group.visible = checked("toggle-buildings");
+    if (L.chimneySmoke) L.chimneySmoke.points.visible = checked("toggle-buildings");
     if (L.forestLayer) L.forestLayer.group.visible = checked("toggle-trees");
     if (L.cloudsLayer) L.cloudsLayer.group.visible = checked("toggle-clouds");
     if (L.snowLayer) L.snowLayer.points.visible = checked("toggle-snow");
+    if (L.ridgeSpindrift) L.ridgeSpindrift.points.visible = checked("toggle-snow");
     if (L.ambientSkiers) L.ambientSkiers.group.visible = checked("toggle-skiers");
     if (L.gapGroupRef) L.gapGroupRef.visible = checked("toggle-gaps");
     if (L.worldLabels) L.worldLabels.setVisible(checked("toggle-labels"));

@@ -450,3 +450,322 @@ export function getArchitecturalTextures() {
   sharedArchTextures = { concrete, timber, metalRoof, glassWall };
   return sharedArchTextures;
 }
+
+let sharedSnowDetailTex = null;
+
+/**
+ * Tileable 512x512 RGBA Snow Detail & Ice-Crystal Micro-Facet Texture:
+ * - R: Periodic multi-octave wind-sculpted sastrugi ripple heightfield
+ * - G: Periodic fine snow-grain micro-relief
+ * - B & A: Independent per-texel ice-crystal facet orientation seeds (view-dependent glitter)
+ */
+export function getSnowDetailTexture() {
+  if (sharedSnowDetailTex) return sharedSnowDetailTex;
+
+  const size = 512;
+  const data = new Uint8Array(size * size * 4);
+
+  function periodicNoise(px, py, period, seed) {
+    const gx = (px / size) * period;
+    const gy = (py / size) * period;
+    const x0 = Math.floor(gx) % period;
+    const y0 = Math.floor(gy) % period;
+    const x1 = (x0 + 1) % period;
+    const y1 = (y0 + 1) % period;
+    const fx = gx - Math.floor(gx);
+    const fy = gy - Math.floor(gy);
+    const ux = fx * fx * (3 - 2 * fx);
+    const uy = fy * fy * (3 - 2 * fy);
+    const a = hash2(x0 + seed, y0 + seed * 1.7);
+    const b = hash2(x1 + seed, y0 + seed * 1.7);
+    const c = hash2(x0 + seed, y1 + seed * 1.7);
+    const d = hash2(x1 + seed, y1 + seed * 1.7);
+    return a * (1 - ux) * (1 - uy) + b * ux * (1 - uy) + c * (1 - ux) * uy + d * ux * uy;
+  }
+
+  for (let y = 0; y < size; y++) {
+    const v = y / size;
+    for (let x = 0; x < size; x++) {
+      const u = x / size;
+      // Directional wind-carved sastrugi ripples + gentle cross-drift modulation
+      const crossMod = periodicNoise(x, y, 8, 2.3) * 1.35;
+      const w1 = 0.5 + 0.5 * Math.sin((u * 6.0 + v * 12.0) * Math.PI * 2.0 + crossMod * 2.6);
+      const w2 = periodicNoise(x, y, 16, 11.7);
+      const w3 = periodicNoise(x, y, 32, 23.1);
+      const sastrugi = Math.min(Math.max(w1 * 0.42 + w2 * 0.36 + w3 * 0.22, 0), 1);
+
+      // Fine crisp snow-grain micro-relief
+      const g1 = periodicNoise(x, y, 64, 37.9);
+      const g2 = periodicNoise(x, y, 128, 53.4);
+      const grain = Math.min(Math.max(g1 * 0.55 + g2 * 0.45, 0), 1);
+
+      // Independent per-texel crystal facet orientation seeds for view-dependent shimmer
+      const seedB = hash2(x * 1.73 + 17.1, y * 2.19 + 3.7);
+      const seedA = hash2(x * 2.61 + 41.3, y * 1.47 + 29.9);
+
+      const idx = (y * size + x) * 4;
+      data[idx] = Math.round(sastrugi * 255);
+      data[idx + 1] = Math.round(grain * 255);
+      data[idx + 2] = Math.round(seedB * 255);
+      data[idx + 3] = Math.round(seedA * 255);
+    }
+  }
+
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = true;
+  tex.anisotropy = 4;
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.needsUpdate = true;
+
+  sharedSnowDetailTex = tex;
+  return tex;
+}
+
+let sharedSafetyNetTex = null;
+
+/**
+ * Tileable 256x256 RGBA Alpine Safety B-Netting Texture (alpha cutout, DoubleSide).
+ * Transparent background with bright orange diagonal diamond mesh, dark tension cables,
+ * and vertical support posts.
+ */
+export function getSafetyNetTexture() {
+  if (sharedSafetyNetTex) return sharedSafetyNetTex;
+
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  ctx.clearRect(0, 0, size, size);
+
+  // Diagonal diamond orange safety webbing
+  ctx.strokeStyle = "#f05a1a";
+  ctx.lineWidth = 5;
+  const step = 32;
+  for (let i = -size; i <= size * 2; i += step) {
+    ctx.beginPath();
+    ctx.moveTo(i, 0);
+    ctx.lineTo(i + size, size);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(i, size);
+    ctx.lineTo(i + size, 0);
+    ctx.stroke();
+  }
+
+  // Secondary orange horizontal stabilizing strands
+  ctx.strokeStyle = "#e04c12";
+  ctx.lineWidth = 3;
+  for (let y = step; y < size; y += step * 2) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(size, y);
+    ctx.stroke();
+  }
+
+  // Reinforced dark charcoal top & bottom tension cables
+  ctx.fillStyle = "#262b33";
+  ctx.fillRect(0, 0, size, 12);
+  ctx.fillRect(0, size - 14, size, 14);
+
+  // Thin vertical support posts
+  ctx.fillStyle = "#1f242b";
+  ctx.fillRect(0, 0, 8, size);
+  ctx.fillRect(124, 0, 8, size);
+  ctx.fillRect(248, 0, 8, size);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+
+  sharedSafetyNetTex = tex;
+  return tex;
+}
+
+let sharedGalvanizedMetalTex = null;
+
+/**
+ * Tileable 256x256 Neutral-Bright Galvanized Alpine Steel Texture for lift pylons & bullwheels.
+ * Multiplies cleanly with vertexColors.
+ */
+export function getGalvanizedMetalTexture() {
+  if (sharedGalvanizedMetalTex) return sharedGalvanizedMetalTex;
+
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#cbd4de";
+  ctx.fillRect(0, 0, size, size);
+
+  // Galvanized zinc crystal spangle mottle
+  const patch = 16;
+  for (let y = 0; y < size; y += patch) {
+    for (let x = 0; x < size; x += patch) {
+      const n = hash2(x * 0.31 + 3.7, y * 0.43 - 2.1);
+      const lum = Math.round(184 + n * 38); // #b8..#de range
+      ctx.fillStyle = `rgb(${lum}, ${lum + 6}, ${lum + 12})`;
+      ctx.fillRect(x, y, patch, patch);
+    }
+  }
+
+  // Subtle vertical brushed rolling grain
+  for (let x = 0; x < size; x += 2) {
+    const a = 0.04 + hash2(x * 1.7, 9.1) * 0.06;
+    ctx.fillStyle = hash2(x * 3.1, 2.3) > 0.5 ? `rgba(255,255,255,${a})` : `rgba(38,48,60,${a})`;
+    ctx.fillRect(x, 0, 1, size);
+  }
+
+  // Horizontal flange/weld seams + subtle bolt rivets
+  for (const sy of [64, 192]) {
+    ctx.fillStyle = "rgba(42, 50, 62, 0.38)";
+    ctx.fillRect(0, sy, size, 3);
+    ctx.fillStyle = "rgba(240, 246, 252, 0.35)";
+    ctx.fillRect(0, sy + 3, size, 2);
+    for (let bx = 16; bx < size; bx += 32) {
+      ctx.fillStyle = "rgba(35, 42, 52, 0.48)";
+      ctx.beginPath();
+      ctx.arc(bx, sy - 6, 2.5, 0, Math.PI * 2);
+      ctx.arc(bx, sy + 9, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+
+  sharedGalvanizedMetalTex = tex;
+  return tex;
+}
+
+let sharedUmbrellaFabricTex = null;
+
+/**
+ * Tileable 256x256 Neutral-White Alpine Ski-Terrace Umbrella Fabric Texture.
+ * Features 8 stitched panel seams, subtle radial fold shading, and lower valance hem.
+ * Multiplies cleanly with instanceColor red/cream.
+ */
+export function getUmbrellaFabricTexture() {
+  if (sharedUmbrellaFabricTex) return sharedUmbrellaFabricTex;
+
+  const size = 256;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+
+  ctx.fillStyle = "#f2f2f2";
+  ctx.fillRect(0, 0, size, size);
+
+  // Subtle canvas fabric weave
+  for (let i = 0; i < size; i += 4) {
+    ctx.fillStyle = "rgba(0, 0, 0, 0.025)";
+    ctx.fillRect(i, 0, 1, size);
+    ctx.fillRect(0, i, size, 1);
+  }
+
+  // 8 vertical panel seam folds & subtle stitching
+  const panels = 8;
+  const pw = size / panels;
+  for (let p = 0; p < panels; p++) {
+    const x = p * pw;
+    const g = ctx.createLinearGradient(x, 0, x + pw, 0);
+    g.addColorStop(0.0, "rgba(0, 0, 0, 0.14)");
+    g.addColorStop(0.18, "rgba(255, 255, 255, 0.08)");
+    g.addColorStop(0.5, "rgba(0, 0, 0, 0.05)");
+    g.addColorStop(0.82, "rgba(255, 255, 255, 0.08)");
+    g.addColorStop(1.0, "rgba(0, 0, 0, 0.14)");
+    ctx.fillStyle = g;
+    ctx.fillRect(x, 0, pw, size);
+
+    ctx.strokeStyle = "rgba(40, 40, 40, 0.35)";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, size);
+    ctx.stroke();
+  }
+
+  // Lower scalloped valance hem stripe
+  ctx.fillStyle = "rgba(30, 30, 30, 0.22)";
+  ctx.fillRect(0, size - 24, size, 5);
+  ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
+  ctx.fillRect(0, size - 14, size, 4);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 4;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+
+  sharedUmbrellaFabricTex = tex;
+  return tex;
+}
+
+let sharedSignpostBoardTex = null;
+
+/**
+ * 256x64 Swiss Alpine Yellow Directional Trail Signpost Texture.
+ * Features dark trim border, right-side black chevron arrow, and typographic stripes.
+ */
+export function getSignpostBoardTexture() {
+  if (sharedSignpostBoardTex) return sharedSignpostBoardTex;
+
+  const w = 256;
+  const h = 64;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext("2d");
+
+  // Authentic Swiss yellow alpine sign face
+  ctx.fillStyle = "#f6d238";
+  ctx.fillRect(0, 0, w, h);
+
+  // Subtle dark border
+  ctx.strokeStyle = "#262b33";
+  ctx.lineWidth = 4;
+  ctx.strokeRect(2, 2, w - 4, h - 4);
+
+  // Two clean typographic bar stripes on the left
+  ctx.fillStyle = "#1f242c";
+  ctx.fillRect(18, 17, 152, 11);
+  ctx.fillStyle = "#323842";
+  ctx.fillRect(18, 36, 116, 9);
+
+  // Crisp right-side directional chevron arrow
+  ctx.fillStyle = "#1a1e24";
+  ctx.beginPath();
+  ctx.moveTo(202, 12);
+  ctx.lineTo(234, 32);
+  ctx.lineTo(202, 52);
+  ctx.lineTo(190, 52);
+  ctx.lineTo(216, 32);
+  ctx.lineTo(190, 12);
+  ctx.closePath();
+  ctx.fill();
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+
+  sharedSignpostBoardTex = tex;
+  return tex;
+}

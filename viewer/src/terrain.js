@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { TERRAIN_PALETTE } from "./config.js";
-import { getAlpineRockTexture, getSharedNoiseTexture } from "./utils.js";
+import { getAlpineRockTexture, getSharedNoiseTexture, getSnowDetailTexture } from "./utils.js";
 
 /**
  * Phase 1 — Dynamic-LOD Chunked Terrain Loader with:
@@ -136,6 +136,7 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
   const pisteMaskTex = loadLinearTexture(`${baseUrl}/terrain_piste_mask.png`, [0, 128, 128]);
   const noiseTex = getSharedNoiseTexture();
   const rockTex = getAlpineRockTexture();
+  const snowTex = getSnowDetailTexture();
 
   const uniforms = {
     uZ0: { value: z0 },
@@ -145,6 +146,7 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
     uPisteMask: { value: pisteMaskTex },
     uNoiseTex: { value: noiseTex },
     uRockTex: { value: rockTex },
+    uSnowTex: { value: snowTex },
     uSunDir: { value: new THREE.Vector3(0.0, 0.38, 0.92).normalize() },
     uSunGlow: { value: new THREE.Color(0xfff3d4) },
     uHorizonColor: { value: new THREE.Color(0xd4e5f5) },
@@ -174,6 +176,7 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
     shader.uniforms.uPisteMask = uniforms.uPisteMask;
     shader.uniforms.uNoiseTex = uniforms.uNoiseTex;
     shader.uniforms.uRockTex = uniforms.uRockTex;
+    shader.uniforms.uSnowTex = uniforms.uSnowTex;
     shader.uniforms.uSunDir = uniforms.uSunDir;
     shader.uniforms.uSunGlow = uniforms.uSunGlow;
     shader.uniforms.uHorizonColor = uniforms.uHorizonColor;
@@ -204,6 +207,7 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
         uniform sampler2D uPisteMask;
         uniform sampler2D uNoiseTex;
         uniform sampler2D uRockTex;
+        uniform sampler2D uSnowTex;
         uniform vec3 uSunDir;
         uniform vec3 uSunGlow;
         uniform vec3 uHorizonColor;
@@ -215,22 +219,29 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
           return texture2D(uNoiseTex, uv).r;
         }
 
-        // Crisp 512px fractured Valais granite triplanar lookup (RGB = stone slab albedo, A = relief height)
+        // Dual-scale rotated 512px fractured Valais granite triplanar lookup (eliminates cliff tiling)
         vec4 tTriplanarGranite(vec3 wp, vec3 wn) {
           vec3 w = pow(abs(wn), vec3(4.0));
           w /= max(w.x + w.y + w.z, 1e-4);
           vec4 sx = texture2D(uRockTex, wp.zy * 0.022);
           vec4 sy = texture2D(uRockTex, wp.xz * 0.022);
           vec4 sz = texture2D(uRockTex, wp.xy * 0.022);
-          return sx * w.x + sy * w.y + sz * w.z;
+          vec4 fine = sx * w.x + sy * w.y + sz * w.z;
+
+          mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
+          vec4 mx = texture2D(uRockTex, (rot * wp.zy) * 0.0068);
+          vec4 my = texture2D(uRockTex, (rot * wp.xz) * 0.0068);
+          vec4 mz = texture2D(uRockTex, (rot * wp.xy) * 0.0068);
+          vec4 macro = mx * w.x + my * w.y + mz * w.z;
+          return mix(fine, macro, 0.38);
         }
 
-        // Anisotropic wind-blown alpine powder sastrugi (2 hardware texture fetches)
+        // High-res 512px wind-blown alpine powder sastrugi + fine snow grain
         float tPowderDrift(vec2 xz) {
           vec2 windUv = vec2(xz.x * 0.82 - xz.y * 0.57, xz.x * 0.57 + xz.y * 0.82);
-          vec4 n0 = texture2D(uNoiseTex, vec2(windUv.x * 0.0018, windUv.y * 0.0048));
-          vec4 n1 = texture2D(uNoiseTex, vec2(windUv.x * 0.0072 + 0.31, windUv.y * 0.015 - 0.19));
-          return n0.r * 0.52 + n1.r * 0.34 + n1.b * 0.14;
+          float macroS = texture2D(uSnowTex, vec2(windUv.x * 0.0045, windUv.y * 0.011)).r;
+          float grain = texture2D(uSnowTex, xz * 0.055).g;
+          return macroS * 0.72 + grain * 0.28;
         }`
       )
       .replace(
@@ -317,6 +328,17 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
         }
 
         // Apply 2 m DEM Sky-View Ambient Occlusion with 180 m perimeter feather into Valais horizon
+        // View-angle-dependent micro-facet snow crystal glitter (shimmers as camera orbits)
+        vec3 tViewDir = normalize(cameraPosition - vTerrainWorldPos);
+        vec3 tSunDir = normalize(uSunDir);
+        vec2 crystalSeed1 = texture2D(uSnowTex, vTerrainWorldPos.xz * 0.14).ba * 2.0 - 1.0;
+        vec2 crystalSeed2 = texture2D(uSnowTex, vTerrainWorldPos.xz * 0.29 + vec2(0.37, 0.61)).ba * 2.0 - 1.0;
+        vec2 crystalSeed = mix(crystalSeed1, crystalSeed2, 0.5);
+        vec3 facetN = normalize(wn + vec3(crystalSeed.x, 0.35, crystalSeed.y) * 0.55);
+        vec3 halfV = normalize(tViewDir + tSunDir);
+        float glintGate = smoothstep(0.45, 0.92, crystalSeed.x * 0.5 + 0.5);
+        float snowGlint = pow(max(dot(facetN, halfV), 0.0), 96.0) * glintGate * max(dot(wn, tSunDir), 0.0) * closeWeight * (1.0 - rockMask);
+
         float edgeDist = min(
           min(vTerrainWorldPos.x - uWorldBounds.x, (uWorldBounds.x + uWorldBounds.z) - vTerrainWorldPos.x),
           min(vTerrainWorldPos.z - uWorldBounds.y, (uWorldBounds.y + uWorldBounds.w) - vTerrainWorldPos.z)
@@ -343,12 +365,11 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
       .replace(
         "#include <roughnessmap_fragment>",
         `#include <roughnessmap_fragment>
-        float sparkle = step(0.962, texture2D(uNoiseTex, vTerrainWorldPos.xz * 0.035).a) * closeWeight * (1.0 - rockMask);
         // Physical snow roughness: matte deep powder (0.92), firmer wind-crust (0.72), sleek groomed corduroy (0.50)
-        float powderRough = mix(0.92, 0.72, windCrust) - sparkle * 0.34;
-        float groomedRough = 0.50 + (1.0 - laneWave) * 0.08 - sparkle * 0.16;
+        float powderRough = mix(0.92, 0.72, windCrust) - snowGlint * 0.38;
+        float groomedRough = 0.50 + (1.0 - laneWave) * 0.08 - snowGlint * 0.20;
         float snowRough = mix(powderRough, groomedRough, groomedCore);
-        roughnessFactor = clamp(mix(snowRough, 0.94 - rockField * 0.08, rockMask), 0.25, 0.98);`
+        roughnessFactor = clamp(mix(snowRough, 0.94 - rockField * 0.08, rockMask), 0.22, 0.98);`
       )
       .replace(
         "#include <normal_fragment_maps>",
@@ -403,6 +424,7 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
         float sunFacing = max(dot(wn, normalize(uSunDir)), 0.0);
         vec3 sssTint = mix(uHorizonColor * 0.14, uSunGlow * 0.24, sunRim * 0.7 + sunFacing * 0.3);
         gl_FragColor.rgb += sssTint * (fresnelSnow * 0.55 + sunRim * 0.14 * (1.0 - rockMask));
+        gl_FragColor.rgb += uSunGlow * (snowGlint * 0.75);
 
         // Height-based Rhône Valley mist below 1,280 m so lower slopes melt into the cloud sea
         float valleyHaze = smoothstep(1300.0, 740.0, absElev) * smoothstep(900.0, 4600.0, camDist);
@@ -410,7 +432,7 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
       );
   };
 
-  material.customProgramCacheKey = () => "crans-montana-winter-pbr-v5-atmo";
+  material.customProgramCacheKey = () => "crans-montana-winter-pbr-v6-texfx";
 
   return {
     material,

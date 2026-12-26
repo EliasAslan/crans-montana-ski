@@ -577,6 +577,8 @@ export function createWindowGlowMaterial(baseOpts = {}) {
         "#include <color_fragment>",
         `#include <color_fragment>
         float winEmitMask = 0.0;
+        float archLum = 0.5;
+        float isGlassPane = 0.0;
         vec3 bwn = normalize(vBldgWorldNorm);
         float wallU = abs(bwn.x) > abs(bwn.z) ? vBldgWorldPos.z : vBldgWorldPos.x;
         float wallV = vBldgWorldPos.y;
@@ -586,12 +588,14 @@ export function createWindowGlowMaterial(baseOpts = {}) {
           float isSnow = step(0.84, diffuseColor.r);
           if (isSnow < 0.5 && abs(bwn.y) < 0.65) {
             vec3 conc = texture2D(uConcreteTex, vec2(wallU, wallV) * 0.14).rgb;
+            archLum = dot(conc, vec3(0.333));
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * conc * 1.65, 0.52);
           }
         } else if (vKind < 1.5 && abs(bwn.y) < 0.40) {
           // Wall facades: weathered Valais larch timber (on warm hues) or subtle plaster + crisp Swiss windows
           float isWarmTimber = smoothstep(0.03, 0.12, diffuseColor.r - diffuseColor.b);
           vec3 plankTex = texture2D(uTimberTex, vec2(wallU, wallV) * 0.16).rgb;
+          archLum = dot(plankTex, vec3(0.333));
           diffuseColor.rgb = mix(diffuseColor.rgb * (0.94 + 0.08 * sin(wallV * 7.5)), plankTex * 1.08, isWarmTimber * 0.72);
 
           vec2 cellSize = vec2(3.4, 3.1);
@@ -610,12 +614,16 @@ export function createWindowGlowMaterial(baseOpts = {}) {
             vec3 warmGlass = vec3(0.92, 0.76, 0.48);
             vec3 glassCol = mix(darkGlass, warmGlass, isLit * clamp(0.35 + uWindowGlow * 0.55, 0.0, 1.0));
             diffuseColor.rgb = mix(frameCol, glassCol, inGlass * (1.0 - mullion));
-            winEmitMask = inGlass * (1.0 - mullion) * isLit * (0.45 + 0.55 * litSeed);
+            isGlassPane = inGlass * (1.0 - mullion);
+            winEmitMask = isGlassPane * isLit * (0.45 + 0.55 * litSeed);
           }
         } else if (vKind < 2.5) {
           // Gridded panoramic glass curtain wall (Cry d'Er / Les Violettes / restaurants)
           vec2 gUv = abs(bwn.y) > 0.7 ? vBldgWorldPos.xz * 0.14 : vec2(wallU, wallV) * 0.14;
           vec3 gSample = texture2D(uGlassTex, gUv).rgb;
+          archLum = dot(gSample, vec3(0.333));
+          float isMullion = step(0.62, gSample.r) * step(0.62, gSample.g) * step(0.66, gSample.b);
+          isGlassPane = 1.0 - isMullion;
           diffuseColor.rgb = gSample;
           // Warm interior depth glow brighter in Golden Hour, subtle cool reflection at Noon
           float paneWarm = smoothstep(0.48, 0.88, gSample.r - gSample.b * 0.35);
@@ -624,6 +632,7 @@ export function createWindowGlowMaterial(baseOpts = {}) {
           // Standing-seam dark alpine metal roofs & UNI-G station canopies
           vec2 rUv = abs(bwn.y) > 0.5 ? vBldgWorldPos.xz * 0.18 : vec2(wallU, wallV) * 0.18;
           vec3 rSample = texture2D(uRoofTex, rUv).rgb;
+          archLum = dot(rSample, vec3(0.333));
           diffuseColor.rgb = mix(diffuseColor.rgb, rSample * 1.15, 0.78);
         }
 
@@ -636,6 +645,47 @@ export function createWindowGlowMaterial(baseOpts = {}) {
         if (vLocalY > -0.15 && vLocalY < 0.45 && vKind < 0.5) {
           float snowLip = smoothstep(0.45, 0.0, vLocalY) * 0.28;
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.89, 0.94, 0.99), snowLip);
+        }
+        float isSnowSurf = step(0.84, diffuseColor.r) * step(0.5, bwn.y);`
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+        if (isGlassPane > 0.5) {
+          roughnessFactor = 0.14;
+        } else if (vKind > 2.5) {
+          roughnessFactor = 0.42;
+        } else if (isSnowSurf > 0.5) {
+          roughnessFactor = 0.78;
+        } else {
+          roughnessFactor = clamp(0.85 + (0.5 - archLum) * 0.14, 0.76, 0.94);
+        }`
+      )
+      .replace(
+        "#include <metalnessmap_fragment>",
+        `#include <metalnessmap_fragment>
+        if (vKind > 2.5) {
+          metalnessFactor = 0.42;
+        } else if (vKind >= 1.5 && vKind < 2.5) {
+          metalnessFactor = 0.30;
+        }`
+      )
+      .replace(
+        "#include <normal_fragment_maps>",
+        `#include <normal_fragment_maps>
+        vec3 dPosX = dFdx(vBldgWorldPos);
+        vec3 dPosY = dFdy(vBldgWorldPos);
+        float dLumX = dFdx(archLum);
+        float dLumY = dFdy(archLum);
+        float bClose = 1.0 - smoothstep(90.0, 280.0, length(vBldgWorldPos - cameraPosition));
+        if (bClose > 0.01 && isSnowSurf < 0.5) {
+          float denom = max(dot(dPosX, dPosX) + dot(dPosY, dPosY), 0.005);
+          vec3 aGrad = (dPosX * dLumX + dPosY * dLumY) / denom;
+          aGrad -= bwn * dot(aGrad, bwn);
+          float bumpAmt = vKind > 2.5 ? 0.55 : (vKind >= 1.5 ? 0.35 : 0.65);
+          vec3 bumpedW = normalize(bwn - clamp(aGrad * bumpAmt, vec3(-0.55), vec3(0.55)));
+          vec3 bumpedV = normalize((viewMatrix * vec4(bumpedW, 0.0)).xyz);
+          normal = normalize(mix(normal, bumpedV, bClose * 0.65));
         }`
       )
       .replace(
@@ -646,7 +696,7 @@ export function createWindowGlowMaterial(baseOpts = {}) {
         }`
       );
   };
-  mat.customProgramCacheKey = () => `crans-montana-arch-pbr-v3-${baseOpts.flatShading ? "flat" : "smooth"}`;
+  mat.customProgramCacheKey = () => `crans-montana-arch-pbr-v4-${baseOpts.flatShading ? "flat" : "smooth"}`;
   return { material: mat, uniforms };
 }
 

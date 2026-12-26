@@ -16,7 +16,8 @@ Geographically accurate, explorable 3D reconstruction of the **Crans-Montana** s
   - **2,529** verified OSM building footprints rendered as instanced Valais chalets, apartments, and mountain restaurants, plus de-duplicated modern concrete/glass lift terminals.
   - Optional drop-in `.glb` asset slots in [viewer/public/models/](viewer/public/models/README.md).
 - **Atmosphere & Navigation**
-  - Mid-January solar lighting (`46.31° N, 7.48° E`) with `Morning`, `Noon`, and `Golden` presets, `2048×2048` zoom-adaptive shadows, GPU falling snow, `19,484` snow-dusted conifers, and ambient skiers.
+  - Mid-January solar lighting (`46.31° N, 7.48° E`) with `Morning`, `Noon`, and `Golden` presets, dynamic 3-preset PMREM sky reflections, `1536×1536` zoom-adaptive on-demand shadows, billowing domed valley clouds, optical sun flare ghost, GPU falling snow, summit ridge spindrift, restaurant chimney smoke wisps, `19,484` swaying snow-dusted conifers, and ambient skiers with carved snow-spray plumes.
+  - Procedural PBR textures across terrain and props: view-dependent snow crystal glitter, dual-scale fractured Valais granite on cliffs and distant peaks, board-formed concrete/timber/standing-seam roof/glass shaders with per-surface roughness/metalness, galvanized steel pylons, textured umbrellas and Swiss trail signposts, and see-through alpine safety B-netting.
   - Multi-device camera rig supporting mouse, trackpad, touch, and smart adaptive `WASD` terrain-following flight down to eye-level (`+2.2 m` ground floor, auto-horizon tilt below `75 m`).
   - Swiss-cartographic HUD with collapsible `Layers` drawer (`Showcase` / `QA` modes), sector fly-to dock (`1–7`), Feature Inspector with provenance, North compass, and live LV95/elevation cursor telemetry.
 
@@ -37,6 +38,7 @@ uv run python scripts/process_m2_vectors.py
 uv run python scripts/build_terrain_m4a.py
 uv run python scripts/export_m4b_features.py
 uv run python scripts/build_m4g_buildings_and_audit.py
+uv run python scripts/grade_game_terrain.py
 uv run python scripts/bake_terrain_maps.py
 ```
 
