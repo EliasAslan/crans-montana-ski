@@ -57,11 +57,12 @@ function ridgedMultifractal(x, z) {
 
   for (let i = 0; i < 5; i++) {
     const n = valueNoise2(wx * freq + i * 23.7, wz * freq - i * 17.3);
+    // Sharper Alpine arête creasing (eliminates soft sand-dune crests on distant horizon ranges!)
     let signal = 1.0 - Math.abs(n * 2.0 - 1.0);
-    signal = signal * signal * weight;
-    weight = Math.min(Math.max(signal * 1.85, 0.15), 1.0);
+    signal = Math.pow(Math.max(signal, 0.0), 1.65) * weight;
+    weight = Math.min(Math.max(signal * 1.95, 0.14), 1.0);
     sum += signal * amp;
-    freq *= 2.08;
+    freq *= 2.12;
     amp *= 0.49;
   }
   return sum;
@@ -80,16 +81,17 @@ function sampleProceduralAlpsY(x, z) {
   let peakBoost = 0;
   for (let i = 0; i < HORIZON_PEAKS.length; i++) {
     const pk = HORIZON_PEAKS[i];
-    const dx = (x - pk.x) / pk.rx;
-    const dz = (z - pk.z) / pk.rz;
+    // Elongate peaks slightly along E-W alpine ridge strike so distant silhouettes form massifs instead of smooth cones
+    const dx = (x - pk.x) / (pk.rx * 1.18);
+    const dz = (z - pk.z) / (pk.rz * 0.96);
     const d2 = dx * dx + dz * dz;
     if (d2 > 5.5) continue;
     const d = Math.sqrt(d2);
-    const warpedD = Math.max(0, d - (ridge - 0.35) * 0.38);
-    const shape = Math.pow(Math.max(0, 1.0 - warpedD * 0.48), 2.15) * Math.exp(-warpedD * 0.65);
+    const warpedD = Math.max(0, d - (ridge - 0.35) * 0.44);
+    const shape = Math.pow(Math.max(0, 1.0 - warpedD * 0.45), 1.85) * Math.exp(-warpedD * 0.62);
     const targetH = pk.y - elevY;
     if (targetH > 0) {
-      peakBoost = Math.max(peakBoost, targetH * shape * Math.min(areteMod, 1.18));
+      peakBoost = Math.max(peakBoost, targetH * shape * Math.min(areteMod, 1.12));
     }
   }
 
@@ -305,28 +307,27 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
           forestBand * borderBlend * (0.24 + 0.28 * hDetail) * (1.0 - smoothstep(25.0, 36.0, slopeDeg))
         );
 
-        // Chiseled alpine rock ribs & snow couloirs on distant peaks (Wildstrubel, Weisshorn, Matterhorn)
-        // Sampled at realistic Helvetic nappe cliff-strata scale (~260 m x 135 m, zero giant cobblestone cells!)
+        // Calmer, cohesive aerial rock ribs & snow couloirs on distant peaks (avoids dark smudges on far cones)
         float couloirWave = texture2D(uNoiseTex, vHorizWorldPos.xz * 0.00028 + vec2(0.17, 0.43)).g;
-        float rockMask = smoothstep(29.0, 39.5, slopeDeg + (couloirWave - 0.46) * 14.0 + (hDetail - 0.48) * 7.0);
+        float rockMask = smoothstep(32.5, 43.0, slopeDeg + (couloirWave - 0.48) * 12.0 + (hDetail - 0.48) * 6.0);
         vec3 hRockBump = vec3(0.0);
-        vec3 rockCol = mix(rockSlate, rockFace, smoothstep(0.20, 0.72, hDetail));
-        rockCol = mix(rockCol, rockHighlight, smoothstep(0.68, 0.95, couloirWave) * 0.45);
-        rockCol = mix(rockCol, rockCrevice, (1.0 - smoothstep(0.08, 0.30, hDetail)) * 0.60);
+        vec3 rockCol = mix(rockSlate, rockFace, smoothstep(0.18, 0.72, hDetail));
+        rockCol = mix(rockCol, rockHighlight, smoothstep(0.66, 0.94, couloirWave) * 0.48);
+        rockCol = mix(rockCol, rockCrevice, (1.0 - smoothstep(0.08, 0.28, hDetail)) * 0.38);
         if (rockMask > 0.02) {
           float hLateral = vHorizWorldPos.x * 0.78 + vHorizWorldPos.z * 0.62;
           vec2 hStrataUv = vec2(hLateral * 0.0038, vHorizWorldPos.y * 0.0078);
           vec4 rockA = texture2D(uRockTex, hStrataUv);
           vec4 rockB = texture2D(uRockTex, hStrataUv * 0.42 + vec2(0.31, 0.57));
           vec4 rNormS = texture2D(uRockNormalTex, hStrataUv);
-          rockCol = mix(rockCol, mix(rockA.rgb, rockB.rgb, 0.48), 0.46);
-          rockCol *= mix(0.72, 1.12, rNormS.b);
-          float distantLedge = smoothstep(0.66, 0.88, rNormS.a * 0.62 + wn.y * 0.58) * (1.0 - smoothstep(46.0, 60.0, slopeDeg));
-          rockCol = mix(rockCol, snowHigh, distantLedge * 0.52);
+          rockCol = mix(rockCol, mix(rockA.rgb, rockB.rgb, 0.48), 0.36);
+          rockCol *= mix(0.80, 1.10, rNormS.b);
+          float distantLedge = smoothstep(0.60, 0.85, rNormS.a * 0.62 + wn.y * 0.58) * (1.0 - smoothstep(48.0, 62.0, slopeDeg));
+          rockCol = mix(rockCol, snowHigh, distantLedge * 0.58);
           vec2 rn2 = rNormS.rg * 2.0 - 1.0;
-          hRockBump = vec3(rn2.x * wn.z, rn2.y, -rn2.x * wn.x) * 0.88;
+          hRockBump = vec3(rn2.x * wn.z, rn2.y, -rn2.x * wn.x) * 0.72;
         }
-        albedo = mix(albedo, rockCol, rockMask);
+        albedo = mix(albedo, rockCol, rockMask * 0.86);
 
         diffuseColor.rgb = albedo;`
       )
@@ -353,16 +354,19 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
       .replace(
         "#include <fog_fragment>",
         `#include <fog_fragment>
-        // Rich Rhône valley smog/inversion + soft dreamy horizon melt hiding the 16 km world edge
+        // Subtle cool slate-blue aerial perspective separation so distant massifs step cleanly behind Crans-Montana
+        float aerialT = smoothstep(1400.0, 9200.0, vOutDist);
+        vec3 aerialBlue = mix(uFogColor, vec3(0.56, 0.69, 0.85), 0.36);
         float valleyMist = smoothstep(1420.0, 680.0, elevM) * smoothstep(260.0, 2800.0, vOutDist);
-        vec3 mistTarget = mix(uFogColor, uHorizonColor, 0.52);
+        vec3 mistTarget = mix(uFogColor, uHorizonColor, 0.62);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, aerialBlue, aerialT * 0.42);
         gl_FragColor.rgb = mix(gl_FragColor.rgb, mistTarget, clamp(valleyMist * 0.85, 0.0, 0.90));
-        float farEdge = smoothstep(7200.0, 15600.0, vOutDist);
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHorizonColor, clamp(farEdge * 0.96, 0.0, 1.0));`
+        float farEdge = smoothstep(6600.0, 15500.0, vOutDist);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHorizonColor, clamp(farEdge * 0.98, 0.0, 1.0));`
       );
   };
 
-  mat.customProgramCacheKey = () => "crans-montana-valais-horizon-pbr-v4-strata";
+  mat.customProgramCacheKey = () => "crans-montana-valais-horizon-pbr-v5-softsky";
 
   const mesh = new THREE.Mesh(geom, mat);
   mesh.name = "valais_alps_horizon_ring";

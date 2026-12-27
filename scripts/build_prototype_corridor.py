@@ -320,14 +320,18 @@ def main() -> None:
         occupied.setdefault(key, []).append((x, z, min_d))
 
     # Sample densely in random order so zero row/column grid artifacts can ever emerge!
-    # 275,000 dart throws over 35 km² preserves EXACT Phase 2 density (~18.9k trees) in forested south 20 km²!
-    num_darts = 275000
+    # Phase 4.5A: 900,000 dart throws over 35 km² (~1 dart per 39 m²) eliminates the previous
+    # dart-starvation bottleneck (~45 trees/ha -> realistic ~95-145 trees/ha in dense Valais stands)
+    # while introducing organic stand variation, skiable glades, and preserved natural clearings.
+    num_darts = 900000
     xs_d = rng.uniform(min_x + 6.0, max_x - 6.0, size=num_darts)
     zs_d = rng.uniform(min_z + 6.0, max_z - 6.0, size=num_darts)
     u_prob = rng.random(size=num_darts)
     u_sp = rng.random(size=num_darts)
     u_yaw = rng.uniform(0.0, math.tau, size=num_darts)
     u_jit = rng.uniform(0.84, 1.18, size=num_darts)
+
+    stand_counts = {"dense_stand": 0, "standard_forest": 0, "open_woodland": 0, "sparse_treeline": 0, "bush": 0}
 
     for i in range(num_darts):
         x = float(xs_d[i])
@@ -347,34 +351,69 @@ def main() -> None:
         if not (in_dense or in_sparse or in_bush):
             continue
 
+        elev_abs = float(dtm[row, col])
+        # Enforce natural alpine treeline hard ceiling (zero artificial trees on Plaine Morte!)
+        if elev_abs > 2240.0:
+            continue
+
         chm_h = float(chm_clean[row, col])
-        # Respect real internal CHM clearings (< 1.8 m) with rare young regeneration
+        # Smooth multi-scale stand-density field (0..1): separates dense groves, skiable glades & corridors
+        stand_n = (
+            0.55 * (0.5 + 0.5 * math.sin(x * 0.0085 + math.cos(z * 0.0072) * 1.9))
+            + 0.30 * (0.5 + 0.5 * math.cos(z * 0.0145 - math.sin(x * 0.0118) * 1.6))
+            + 0.15 * (0.5 + 0.5 * math.sin((x + z) * 0.023))
+        )
+        # Subtle meandering off-piste corridor modulator (keeps dense stands skiable)
+        corridor_n = 0.5 + 0.5 * math.sin(x * 0.021 + math.sin(z * 0.016) * 2.2)
+
         if in_dense:
-            if chm_h < 1.8 and u_prob[i] > 0.08:
-                continue
-            min_spacing = 7.4 if chm_h >= 10.0 else 9.2
-            keep_p = 0.94 if chm_h >= 4.0 else 0.38
+            # Respect real internal CHM clearings (< 1.8 m) with rare young regeneration
+            if chm_h < 1.8:
+                if u_prob[i] > 0.08:
+                    continue
+                min_spacing = 10.5
+                keep_p = 0.35
+                stand_cls = "open_woodland"
+            elif chm_h >= 8.0 and stand_n >= 0.58 and corridor_n < 0.86:
+                # Lush dense Valais spruce stand (navigable between trunks: ~5.4-6.0 m center-to-center)
+                min_spacing = 5.6
+                keep_p = 0.96
+                stand_cls = "dense_stand"
+            elif stand_n >= 0.32 and corridor_n < 0.90:
+                # Standard skiable alpine forest (~6.6-7.6 m center-to-center)
+                min_spacing = 6.8 if chm_h >= 6.0 else 8.0
+                keep_p = 0.90 if chm_h >= 4.0 else 0.52
+                stand_cls = "standard_forest"
+            else:
+                # Open woodland / natural glade corridor inside dense forest polygon
+                min_spacing = 9.2
+                keep_p = 0.62 if chm_h >= 4.0 else 0.36
+                stand_cls = "open_woodland"
         elif in_sparse:
-            if chm_h < 1.6 and u_prob[i] > 0.12:
+            if chm_h < 1.6 and u_prob[i] > 0.14:
                 continue
-            min_spacing = 11.5
-            keep_p = 0.65
+            min_spacing = 9.8 if stand_n > 0.5 else 11.8
+            keep_p = 0.72
+            stand_cls = "sparse_treeline"
         else:  # bush forest
-            min_spacing = 10.5
-            keep_p = 0.55
+            min_spacing = 9.5
+            keep_p = 0.62
+            stand_cls = "bush"
+
+        # Natural treeline thinning above 2,020 m (gradual alpine transition, never a hard shelf)
+        if elev_abs > 2020.0:
+            tl_fade = max(0.28, 1.0 - (elev_abs - 2020.0) / 260.0)
+            keep_p *= tl_fade
+            min_spacing *= 1.0 + (1.0 - tl_fade) * 0.45
 
         if u_prob[i] > keep_p:
             continue
         if not can_place(x, z, min_spacing):
             continue
 
-        elev_abs = float(dtm[row, col])
         local_y = elev_abs - z0 - 0.65  # seat slightly into snow slope
 
         # Height driven by real CHM (clamped sensibly to match stylized species base height ~15 m)
-        # Enforce natural alpine treeline hard ceiling (zero artificial trees on Plaine Morte!)
-        if elev_abs > 2240.0:
-            continue
         if in_bush:
             target_h = float(np.clip(chm_h if chm_h > 2.5 else 5.5, 4.5, 9.0))
         elif chm_h >= 3.0:
@@ -389,9 +428,6 @@ def main() -> None:
         high_f = max(min((elev_abs - 1720.0) / 340.0, 1.0), 0.0)
         larch_wave = 0.5 + 0.5 * math.sin(x * 0.0042 + math.cos(z * 0.0038) * 1.4)
         sr = float(u_sp[i])
-        # Enforce natural alpine treeline hard ceiling (zero artificial trees on Plaine Morte!)
-        if elev_abs > 2240.0:
-            continue
         if in_bush:
             species = 1 if sr < 0.65 else 3  # compact rounded pine / snow conifer
         elif sr < 0.15 + high_f * 0.36:
@@ -408,6 +444,7 @@ def main() -> None:
         chunk_idx = cz_idx * 5 + cx_idx
 
         register(x, z, min_spacing)
+        stand_counts[stand_cls] += 1
         tree_records.append((x, local_y, z, scale_xz, scale_y, float(u_yaw[i]), species, chunk_idx))
 
     # Pack trees as Float32[8] per tree: [x, y, z, scaleXZ, scaleY, yaw, speciesFloat, chunkIdxFloat]
@@ -501,7 +538,15 @@ def main() -> None:
         "counts": {
             "trees": len(tree_records),
             "treesBySpecies": sp_counts,
+            "treesByStandClass": stand_counts,
             "rocks": len(rock_records),
+        },
+        "collisionReadiness": {
+            "treePackedStrideFloats": 8,
+            "treePackedFields": ["x", "y", "z", "scaleXZ", "scaleY", "yaw", "species", "chunkIdx"],
+            "trunkRadiusFormula": "0.42 * scaleXZ",
+            "minNavigableSpacingM": 5.6,
+            "note": "Spatial chunk index in field[7] maps directly to 5x7 1x1 km cells for fast skier collision & camera occlusion.",
         },
         "pisteWidthAdjustments": piste_width_adjustments,
         "provenance": {

@@ -14,7 +14,7 @@ export const LAYER_PRESETS = {
     "toggle-snow": true,
     "toggle-skiers": true,
     "toggle-wireframe": false,
-    "toggle-ribbons": false,
+    "toggle-ribbons": true,
     "toggle-pistes": false,
     "toggle-piste-qa-width": false,
     "toggle-other-pistes": false,
@@ -68,6 +68,11 @@ export function createUIController({
   onPresetSelect,
   onShadowDirty,
   onSelectFeature,
+  getMode = () => "map",
+  setMode = null,
+  isSkiMode = () => false,
+  onClearInputs = null,
+  onToggleSkiMode = null,
 }) {
   const inspectorPanel = document.getElementById("inspector-panel");
   const inspectorEl = document.getElementById("inspector-content");
@@ -81,6 +86,21 @@ export function createUIController({
   const btnHelp = document.getElementById("btn-help");
   const helpPopover = document.getElementById("help-popover");
   const sectorDock = document.getElementById("sector-dock");
+  const telemetryBar = document.getElementById("telemetry-bar");
+  const specHud = document.getElementById("spectator-hud");
+  const specDock = document.getElementById("spectator-dock");
+  const specElev = document.getElementById("spec-elev");
+  const specAgl = document.getElementById("spec-agl");
+  const specSpeed = document.getElementById("spec-speed");
+  const specHint = document.getElementById("spectator-hint");
+  const btnSpecLock = document.getElementById("btn-spec-lock");
+  const btnSpecResetSpeed = document.getElementById("btn-spec-reset-speed");
+  const btnSpecKeys = document.getElementById("btn-spec-keys");
+  const modeButtons = document.querySelectorAll(".app-mode-btn");
+  const helpTabButtons = document.querySelectorAll(".help-tab-btn");
+  const helpPanels = document.querySelectorAll(".help-tab-panel");
+  const skiKeysPopover = document.getElementById("ski-keys-popover");
+  const btnSkiKeys = document.getElementById("btn-ski-keys");
 
   let searchItems = [];
   let activeSearchIdx = -1;
@@ -387,10 +407,88 @@ export function createUIController({
     });
   }
 
+  function closeHelp() {
+    helpPopover.classList.add("hidden");
+    btnHelp.classList.remove("active");
+    btnHelp.setAttribute("aria-expanded", "false");
+  }
+
+  function setHelpTab(tabMode) {
+    const t = tabMode === "ski" || tabMode === "spectator" ? tabMode : "map";
+    helpTabButtons.forEach((b) => b.classList.toggle("active", b.dataset.helpTab === t));
+    helpPanels.forEach((p) => p.classList.toggle("hidden", p.dataset.helpPanel !== t));
+  }
+
+  function openHelpForCurrentMode() {
+    setHelpTab(getMode());
+    const willOpen = helpPopover.classList.contains("hidden");
+    if (willOpen) {
+      closeInspector();
+      closeSearch();
+      if (skiKeysPopover) {
+        skiKeysPopover.classList.add("hidden");
+        btnSkiKeys?.classList.remove("active");
+        btnSkiKeys?.setAttribute("aria-expanded", "false");
+      }
+      helpPopover.classList.remove("hidden");
+      btnHelp.classList.add("active");
+      btnHelp.setAttribute("aria-expanded", "true");
+    } else {
+      closeHelp();
+    }
+  }
+
+  function syncModeUI(activeMode) {
+    modeButtons.forEach((b) => {
+      const isAct = b.dataset.appMode === activeMode;
+      b.classList.toggle("active", isAct);
+      b.setAttribute("aria-pressed", String(isAct));
+    });
+    const isOrbit = activeMode === "map";
+    const isSpec = activeMode === "spectator";
+    if (sectorDock) sectorDock.classList.toggle("hidden", !isOrbit);
+    if (telemetryBar) telemetryBar.classList.toggle("hidden", !isOrbit);
+    if (specHud) specHud.classList.toggle("hidden", !isSpec);
+    if (specDock) specDock.classList.toggle("hidden", !isSpec);
+    if (specHint) {
+      specHint.classList.toggle("hidden", !isSpec);
+      if (isSpec) specHint.classList.remove("dimmed");
+    }
+    if (!isOrbit) closeInspector();
+    if (!helpPopover.classList.contains("hidden")) setHelpTab(activeMode);
+  }
+
+  function updateSpectatorHud(stats) {
+    if (!stats) return;
+    if (specElev) specElev.textContent = `${stats.elevM.toLocaleString("en-US")} m`;
+    if (specAgl) specAgl.textContent = stats.aglM !== null ? `AGL ${stats.aglM.toLocaleString("en-US")} m` : "AGL —";
+    if (specSpeed) specSpeed.textContent = `${stats.flySpeedMs} m/s`;
+    if (specHint) {
+      specHint.classList.toggle("dimmed", Boolean(stats.hasMoved || stats.pointerLocked));
+    }
+    if (btnSpecLock) {
+      btnSpecLock.textContent = stats.pointerLocked ? "Locked (Esc)" : "Lock Mouse";
+      btnSpecLock.classList.toggle("active", Boolean(stats.pointerLocked));
+    }
+  }
+
+  function updateDynamicCounts({ buildingsTotal, pylonsTotal }) {
+    const bLabel = document.getElementById("label-buildings-count");
+    if (bLabel && buildingsTotal > 0) {
+      bLabel.textContent = `Buildings (${buildingsTotal.toLocaleString("en-US")})`;
+    }
+    const pLabel = document.getElementById("label-pylons-count");
+    if (pLabel && pylonsTotal > 0) {
+      pLabel.textContent = `Pylons (${pylonsTotal.toLocaleString("en-US")})`;
+    }
+  }
+
   function toggleSearch() {
     if (!searchPopover) return;
     const willOpen = searchPopover.classList.contains("hidden");
     if (willOpen) {
+      onClearInputs?.();
+      closeHelp();
       layersDrawer.classList.add("hidden");
       btnLayers.classList.remove("active");
       btnLayers.setAttribute("aria-expanded", "false");
@@ -506,14 +604,56 @@ export function createUIController({
     if (!isHidden && window.innerWidth < 780) closeInspector();
   }
 
+  modeButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      btn.blur();
+      const targetMode = btn.dataset.appMode;
+      if (setMode) setMode(targetMode);
+      else if (targetMode === "ski" || getMode() === "ski") onToggleSkiMode?.();
+    });
+  });
+
+  helpTabButtons.forEach((btn) => {
+    btn.addEventListener("click", () => setHelpTab(btn.dataset.helpTab));
+  });
+
+  btnSpecLock?.addEventListener("click", () => {
+    btnSpecLock.blur();
+    if (nav.isPointerLocked?.()) nav.exitPointerLock?.();
+    else nav.requestPointerLock?.();
+  });
+  btnSpecResetSpeed?.addEventListener("click", () => {
+    btnSpecResetSpeed.blur();
+    nav.resetSpectatorSpeed?.();
+  });
+  btnSpecKeys?.addEventListener("click", () => {
+    btnSpecKeys.blur();
+    openHelpForCurrentMode();
+  });
+  nav.onPointerLockChange?.(() => updateSpectatorHud(nav.getSpectatorStats?.()));
+
   btnLayers.addEventListener("click", toggleLayersDrawer);
   btnCompass.addEventListener("click", () => nav.alignNorth());
   btnHelp.addEventListener("click", () => {
-    const isHidden = helpPopover.classList.toggle("hidden");
-    btnHelp.classList.toggle("active", !isHidden);
-    btnHelp.setAttribute("aria-expanded", String(!isHidden));
-    if (!isHidden) closeInspector();
+    btnHelp.blur();
+    openHelpForCurrentMode();
   });
+
+  // Click-outside dismissal for transient popovers (never blocks 3D canvas interactions)
+  document.addEventListener("pointerdown", (e) => {
+    const t = e.target;
+    if (!helpPopover.classList.contains("hidden") && !helpPopover.contains(t) && !btnHelp.contains(t) && !btnSpecKeys?.contains(t)) {
+      closeHelp();
+    }
+    if (searchPopover && !searchPopover.classList.contains("hidden") && !searchPopover.contains(t) && !btnSearch?.contains(t)) {
+      closeSearch();
+    }
+    if (skiKeysPopover && !skiKeysPopover.classList.contains("hidden") && !skiKeysPopover.contains(t) && !btnSkiKeys?.contains(t)) {
+      skiKeysPopover.classList.add("hidden");
+      btnSkiKeys?.classList.remove("active");
+      btnSkiKeys?.setAttribute("aria-expanded", "false");
+    }
+  }, { capture: true });
 
   function bindLayerEvents() {
     document.querySelectorAll(".preset-btn").forEach((btn) => {
@@ -554,30 +694,48 @@ export function createUIController({
   window.addEventListener("keydown", (e) => {
     const k = e.key.toLowerCase();
     if (k === "escape") {
+      // Release pointer lock first without forcibly closing Spectator mode or open state
+      if (document.pointerLockElement) return;
       closeInspector();
       closeSearch();
       layersDrawer.classList.add("hidden");
       btnLayers.classList.remove("active");
       btnLayers.setAttribute("aria-expanded", "false");
-      helpPopover.classList.add("hidden");
-      btnHelp.classList.remove("active");
+      closeHelp();
+      if (skiKeysPopover) {
+        skiKeysPopover.classList.add("hidden");
+        btnSkiKeys?.classList.remove("active");
+        btnSkiKeys?.setAttribute("aria-expanded", "false");
+      }
       return;
     }
-    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (e.target && (e.target.isContentEditable || e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) return;
     if (k === "l") toggleLayersDrawer();
     else if (k === "/") {
       e.preventDefault();
       toggleSearch();
-    } else if (k === "r") nav.flyToSector("overview");
-    else if (k === "h") {
+    } else if (k === "g") {
+      // Toggle Minecraft-style Free Spectator camera cleanly from any mode
+      if (setMode) setMode(getMode() === "spectator" ? "map" : "spectator");
+    } else if (k === "p" && getMode() === "spectator") {
+      if (nav.isPointerLocked?.()) nav.exitPointerLock?.();
+      else nav.requestPointerLock?.();
+    } else if (k === "r") {
+      if (getMode() === "map") nav.flyToSector("overview");
+      else if (getMode() === "spectator") nav.resetSpectatorSpeed?.();
+    } else if (k === "h") {
       const chk = document.getElementById("toggle-labels");
       if (chk) {
         chk.checked = !chk.checked;
         getLayers().worldLabels?.setVisible(chk.checked);
       }
     } else if (k >= "1" && k <= "7") {
+      if (isSkiMode()) return;
       const idx = Number(k) - 1;
-      if (sectorViews[idx]) nav.flyToSector(sectorViews[idx].id);
+      if (sectorViews[idx]) {
+        if (getMode() !== "map" && setMode) setMode("map");
+        nav.flyToSector(sectorViews[idx].id);
+      }
     }
   });
 
@@ -586,6 +744,9 @@ export function createUIController({
     closeInspector,
     renderInspector,
     syncAllLayersFromDom,
+    syncModeUI,
+    updateSpectatorHud,
+    updateDynamicCounts,
     bindLayerEvents,
     setSearchIndex,
   };

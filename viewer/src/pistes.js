@@ -18,9 +18,9 @@ const DIFFICULTY_HEX = {
 };
 
 const RIBBON_STYLE = {
-  blue: { color: 0x74b4fa, emissive: 0x2a7ae0, opacity: 0.72 },
-  red: { color: 0xf07a7a, emissive: 0xc93838, opacity: 0.72 },
-  black: { color: 0x4b5563, emissive: 0x1f242c, opacity: 0.76 },
+  blue: { color: 0x1d4ed8, emissive: 0x1e40af, opacity: 0.40 },
+  red: { color: 0xb91c1c, emissive: 0x991b1b, opacity: 0.40 },
+  black: { color: 0x111827, emissive: 0x090d14, opacity: 0.52 },
 };
 
 const DIFFICULTY_LIFT_Y = {

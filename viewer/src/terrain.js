@@ -394,7 +394,8 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
         vec3 forestCol = mix(forestEdge, forestCore, forestWellCore * 0.78);
         // Bright sunlit snow pillows peeking between tree crowns
         forestCol = mix(forestCol, powderLow * 0.97, smoothstep(0.54, 0.88, fMottle) * 0.46);
-        powderColor = mix(powderColor, forestCol, forestShadeCov * mix(0.52, 0.72, protoBlend));
+        // Darken/unify tree-well floor so forest stands read as lush cohesive masses from Overview
+        powderColor = mix(powderColor, forestCol, forestShadeCov * mix(0.62, 0.78, protoBlend));
 
         // Restrained winter twig/scrub shadow near treeline (cool slate-pine, never muddy olive)
         float scrubCov = smoothstep(0.22, 0.82, realScrubMask) * elevTreeFade * pisteClear * 0.18;
@@ -437,14 +438,17 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
           // Geomorphological cliff breakup:
           // - Convex spurs & ridges (curvature > 0.52) shed snow early onto sharp chiseled rock ribs
           // - Concave gullies (curvature < 0.48) trap deep bright white snow couloirs up to ~45 deg!
-          float ridgeVsCouloir = (curvature - 0.50) * 26.0;
-          float strataBreakup = (rockField - 0.48) * 11.5 + (snowBroad - 0.5) * 4.0;
-          float polyBoost = realRockPoly * 13.0;
-          float forestSuppress = realForestMask * elevTreeFade * 6.5;
+    // Calm curvature rock-exposure amplification so narrow 2-4 m mountain roads & piste berms
+    // (Col du Pochet, Gina bench, Bellalui edge) stay clean snowy slopes instead of black zippers!
+          // Calmed curvature & strata transition eliminates abrupt grey horizontal bands on mid-mountain slopes
+          float ridgeVsCouloir = (curvature - 0.50) * 12.0;
+          float strataBreakup = (rockField - 0.48) * 9.5 + (snowBroad - 0.5) * 4.5;
+          float polyBoost = realRockPoly * 10.0;
+          float forestSuppress = realForestMask * elevTreeFade * 7.5;
           rockMask = smoothstep(
-            31.0,
-            38.0,
-            slopeDeg + ridgeVsCouloir + strataBreakup + polyBoost - groomedCore * 12.0 - forestSuppress
+            34.0,
+            45.5,
+            slopeDeg + ridgeVsCouloir + strataBreakup + polyBoost - groomedCore * 18.0 - forestSuppress
           );
 
           if (rockMask > 0.008) {
@@ -458,15 +462,15 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
             vec3 styledRock = mix(rCrev, rSlate, smoothstep(0.14, 0.44, rockField));
             styledRock = mix(styledRock, rFace, smoothstep(0.42, 0.72, rockField));
             styledRock = mix(styledRock, rHigh, smoothstep(0.68, 0.94, rockField) * 0.78);
-            vec3 rockColor = mix(graniteSample.rgb * 0.92, styledRock, 0.66);
+            vec3 rockColor = mix(graniteSample.rgb * 0.94, styledRock, 0.72);
 
-            // Deepen dihedral cracks & brighten chiseled block ridges via baked multi-tap cavity AO
-            rockColor *= mix(0.56, 1.14, rNorm.cavityAO);
+            // Calm dihedral cracks & highlight sculpted rock planes (reduces salt-and-pepper noise at overview)
+            rockColor *= mix(0.68, 1.10, rNorm.cavityAO);
 
             // Crisp snow accumulation along upward-facing dipping strata benches & concave micro-ledges
             float strataLedge = rNorm.shelfMask * 0.68 + wn.y * 0.58 + (0.5 - curvature) * 0.35;
-            float ledgeSnow = smoothstep(0.62, 0.86, strataLedge) * (1.0 - smoothstep(46.0, 62.0, slopeDeg));
-            rockColor = mix(rockColor, powderHigh * 1.01, ledgeSnow * 0.72);
+            float ledgeSnow = smoothstep(0.60, 0.85, strataLedge) * (1.0 - smoothstep(46.0, 62.0, slopeDeg));
+            rockColor = mix(rockColor, powderHigh * 1.00, ledgeSnow * 0.76);
 
             baseCol = mix(snowColor, rockColor, rockMask);
           }
@@ -492,7 +496,7 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
         float borderAoFade = smoothstep(0.0, 180.0, edgeDist);
         float aoStrength = mix(0.78, 1.12, rockMask);
         float effAO = mix(0.95, pow(skyAO, aoStrength), borderAoFade);
-        vec3 aoTint = mix(vec3(0.57, 0.72, 0.91), vec3(1.0), smoothstep(0.12, 0.96, effAO));
+        vec3 aoTint = mix(vec3(0.52, 0.68, 0.89), vec3(1.0), smoothstep(0.12, 0.96, effAO));
         baseCol *= aoTint;
 
         if (uShowContours > 0.5) {
@@ -550,10 +554,10 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
           hasPerturb = 1.0;
         }
 
-        // 3. All-distance chiseled 3D cliff normal mapping (hardware-mipmapped, zero aliasing!)
+        // 3. All-distance chiseled 3D cliff normal mapping (hardware-mipmapped, softened at transitions)
         if (rockMask > 0.01 && nRockDist > 0.01) {
           vec3 rTangentBump = rockBumpW - wn * dot(rockBumpW, wn);
-          worldBump += rTangentBump * (1.38 * rockMask * nRockDist);
+          worldBump += rTangentBump * (1.34 * smoothstep(0.0, 0.42, rockMask) * nRockDist);
           hasPerturb = 1.0;
         }
 
@@ -581,12 +585,22 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
       );
   };
 
-  material.customProgramCacheKey = () => "crans-montana-winter-pbr-v8-faststrata";
+  material.customProgramCacheKey = () => "crans-montana-winter-pbr-v11-cohesive";
 
   return {
     material,
+    textures: [macroTex, pisteMaskTex, forestMaskTex],
     setContours(enabled) {
       uniforms.uShowContours.value = enabled ? 1.0 : 0.0;
+    },
+    setAnisotropy(val) {
+      const a = Math.max(1, Math.round(val));
+      macroTex.anisotropy = a;
+      pisteMaskTex.anisotropy = a;
+      forestMaskTex.anisotropy = a;
+      macroTex.needsUpdate = true;
+      pisteMaskTex.needsUpdate = true;
+      forestMaskTex.needsUpdate = true;
     },
     setPrototypeOverlay(enabled, boundsLocal, forestTex, pisteTex) {
       uniforms.uProtoEnabled.value = enabled ? 1.0 : 0.0;
@@ -619,29 +633,38 @@ export const LOD_THRESHOLDS = {
   hysteresis: 220,
 };
 
-function chooseTargetLod(dist, currentLod) {
-  const h = LOD_THRESHOLDS.hysteresis;
+function chooseTargetLod(dist, currentLod, zoneProfile = null, zoneLodEnabled = true, lodScale = 1.0) {
+  const h = LOD_THRESHOLDS.hysteresis * Math.min(Math.max(lodScale, 0.7), 1.4);
+  const useZone = zoneLodEnabled && zoneProfile;
+  const minLod = useZone ? zoneProfile.minLod : 0;
+  const lod0Max = (useZone ? zoneProfile.lod0MaxM : LOD_THRESHOLDS.lod0Max) * lodScale;
+  const lod1Max = (useZone ? zoneProfile.lod1MaxM : LOD_THRESHOLDS.lod1Max) * lodScale;
+  const lod2Max = (useZone ? zoneProfile.lod2MaxM : LOD_THRESHOLDS.lod2Max) * lodScale;
+
+  let desired = currentLod;
   if (currentLod === 0) {
-    if (dist > LOD_THRESHOLDS.lod0Max + h) return dist > LOD_THRESHOLDS.lod1Max + h ? 2 : 1;
-    return 0;
+    if (dist > lod0Max + h) desired = dist > lod1Max + h ? 2 : 1;
+    else desired = 0;
+  } else if (currentLod === 1) {
+    if (minLod === 0 && dist < lod0Max - h) desired = 0;
+    else if (dist > lod1Max + h) desired = dist > lod2Max + h ? 3 : 2;
+    else desired = 1;
+  } else if (currentLod === 2) {
+    if (dist < lod1Max - h) desired = minLod === 0 && dist < lod0Max - h ? 0 : 1;
+    else if (dist > lod2Max + h) desired = 3;
+    else desired = 2;
+  } else {
+    if (dist < lod2Max - h) desired = dist < lod1Max - h ? 1 : 2;
+    else desired = 3;
   }
-  if (currentLod === 1) {
-    if (dist < LOD_THRESHOLDS.lod0Max - h) return 0;
-    if (dist > LOD_THRESHOLDS.lod1Max + h) return dist > LOD_THRESHOLDS.lod2Max + h ? 3 : 2;
-    return 1;
-  }
-  if (currentLod === 2) {
-    if (dist < LOD_THRESHOLDS.lod1Max - h) return dist < LOD_THRESHOLDS.lod0Max - h ? 0 : 1;
-    if (dist > LOD_THRESHOLDS.lod2Max + h) return 3;
-    return 2;
-  }
-  if (dist < LOD_THRESHOLDS.lod2Max - h) return dist < LOD_THRESHOLDS.lod1Max - h ? 1 : 2;
-  return 3;
+  return Math.max(desired, minLod);
 }
 
-export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onProgress) {
+export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onProgress, terrainZones = null) {
   const group = new THREE.Group();
   group.name = "crans_montana_terrain";
+  let zoneLodEnabled = Boolean(terrainZones?.chunks);
+  const zoneChunksMap = terrainZones?.chunks || {};
 
   const b0 = manifest.chunks[0].boundsLocal;
   const b1 = manifest.chunks[manifest.chunks.length - 1].boundsLocal;
@@ -652,7 +675,7 @@ export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onPr
 
   const z0 = manifest.coordinates.originLV95.Z0;
   const vs = manifest.coordinates.localWorldSpace.verticalScale;
-  const { material, setContours, setPrototypeOverlay, syncAtmosphere } = createWinterTerrainMaterial(
+  const { material, setContours, setAnisotropy, setPrototypeOverlay, syncAtmosphere } = createWinterTerrainMaterial(
     z0,
     vs,
     { minX: worldMinX, maxX: worldMaxX, minZ: worldMinZ, maxZ: worldMaxZ },
@@ -665,9 +688,142 @@ export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onPr
   const total = manifest.chunks.length;
   const batchSize = 18;
   const chunkLookup = new Map();
+  const chunkRecordLookup = new Map();
   const chunkRecords = [];
 
-  async function fetchChunkLod(chunk, lod) {
+  // Phase 1: Memory-aware LRU cache & controlled per-frame GPU upload queue
+  const lruEntries = new Map(); // key = `${chunk.key}:${lod}` -> entry metadata
+  const evictedKeys = new Set();
+  const pendingUploads = []; // { rec, lod, lodInfo, heights, normalsPacked, dist, priority }
+  let frameCounter = 0;
+  let cachedNonBaseBytes = 0;
+  let residentLod0 = 0;
+  let residentLod1 = 0;
+  let evictionsCount = 0;
+  let reloadsAfterEviction = 0;
+  let uploadsCompleted = 0;
+  let uploadsDroppedStale = 0;
+  let totalUploadMs = 0;
+  let maxUploadMs = 0;
+  let lastEvictScanFrame = -1;
+
+  // Tunable profile limits (overridden by applyQualityProfile)
+  const cachePolicy = {
+    lodScale: 1.0,
+    maxCacheBytes: 144 * 1024 * 1024,
+    maxResidentLod0: 24,
+    maxResidentLod1: 36,
+    maxConcurrentFetches: 3,
+    maxUploadsPerFrame: 1,
+    uploadBudgetMs: 4.5,
+    protectedRadiusM: 1500,
+  };
+
+  function estimateLodBytes(vertsPerSide) {
+    const gridVerts = vertsPerSide * vertsPerSide;
+    const totalVerts = gridVerts + 4 * vertsPerSide;
+    const totalQuads = (vertsPerSide - 1) * (vertsPerSide - 1) + 4 * (vertsPerSide - 1);
+    const cpuBytes = gridVerts * 4 + gridVerts * 3; // Float32 heights + Int8 normals
+    const gpuBytes = totalVerts * 12 + totalVerts * 12 + totalQuads * 6 * 4; // pos + norm + Uint32 idx
+    return cpuBytes + gpuBytes;
+  }
+
+  function touchLru(rec, lod) {
+    if (lod === baselineLod) return;
+    const k = `${rec.key}:${lod}`;
+    const entry = lruEntries.get(k);
+    if (!entry) return;
+    entry.lastUsedFrame = frameCounter;
+    entry.lastUsedTs = performance.now();
+  }
+
+  function registerLru(rec, lod, bytes) {
+    if (lod === baselineLod) return;
+    const k = `${rec.key}:${lod}`;
+    if (evictedKeys.has(k)) {
+      reloadsAfterEviction++;
+      evictedKeys.delete(k);
+    }
+    if (!lruEntries.has(k)) {
+      lruEntries.set(k, {
+        key: k,
+        rec,
+        lod,
+        bytes,
+        lastUsedFrame: frameCounter,
+        lastUsedTs: performance.now(),
+      });
+      cachedNonBaseBytes += bytes;
+      if (lod === 0) residentLod0++;
+      else if (lod === 1) residentLod1++;
+    } else {
+      touchLru(rec, lod);
+    }
+  }
+
+  function rebuildFallbackLookup(rec) {
+    // Point fallback lookup to highest-detail still-resident LOD for this chunk
+    let bestData = null;
+    for (const [, data] of rec.lodData.entries()) {
+      if (!bestData || data.verts > bestData.verts) bestData = data;
+    }
+    if (bestData) {
+      chunkLookup.set(rec.key, { chunk: rec.chunk, ...bestData });
+    }
+  }
+
+  function evictIfNeeded(cameraPos, focusTarget) {
+    if (frameCounter === lastEvictScanFrame) return;
+    lastEvictScanFrame = frameCounter;
+
+    const overBudget =
+      cachedNonBaseBytes > cachePolicy.maxCacheBytes ||
+      residentLod0 > cachePolicy.maxResidentLod0 ||
+      residentLod1 > cachePolicy.maxResidentLod1;
+    if (!overBudget) return;
+
+    const candidates = [];
+    for (const entry of lruEntries.values()) {
+      const { rec, lod } = entry;
+      // Never evict active geometry or an in-flight target LOD
+      if (rec.currentLod === lod || rec.loadingLod === lod) continue;
+      // Protect chunks close to camera or focus target so local roaming stays instant
+      const dCam = rec.center.distanceTo(cameraPos);
+      const dTgt = rec.center.distanceTo(focusTarget);
+      if (Math.min(dCam, dTgt) <= cachePolicy.protectedRadiusM) continue;
+      candidates.push(entry);
+    }
+
+    if (candidates.length === 0) return;
+    candidates.sort((a, b) => a.lastUsedTs - b.lastUsedTs);
+
+    for (let i = 0; i < candidates.length; i++) {
+      const stillOver =
+        cachedNonBaseBytes > cachePolicy.maxCacheBytes ||
+        residentLod0 > cachePolicy.maxResidentLod0 ||
+        residentLod1 > cachePolicy.maxResidentLod1;
+      if (!stillOver) break;
+
+      const entry = candidates[i];
+      const { rec, lod, bytes, key } = entry;
+      const geom = rec.geomCache.get(lod);
+      if (geom) {
+        geom.dispose();
+        rec.geomCache.delete(lod);
+      }
+      rec.lodData.delete(lod);
+      lruEntries.delete(key);
+      evictedKeys.add(key);
+
+      cachedNonBaseBytes = Math.max(0, cachedNonBaseBytes - bytes);
+      if (lod === 0) residentLod0 = Math.max(0, residentLod0 - 1);
+      else if (lod === 1) residentLod1 = Math.max(0, residentLod1 - 1);
+      evictionsCount++;
+      rebuildFallbackLookup(rec);
+    }
+  }
+
+  async function fetchChunkLodData(chunk, lod) {
     const lodInfo = chunk.lods.find((l) => l.lod === lod);
     const [hBuf, nBuf] = await Promise.all([
       fetch(`${baseUrl}/${lodInfo.heightFile}`).then((r) => r.arrayBuffer()),
@@ -675,6 +831,11 @@ export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onPr
     ]);
     const heights = new Float32Array(hBuf);
     const normalsPacked = new Int8Array(nBuf);
+    return { lodInfo, heights, normalsPacked };
+  }
+
+  async function fetchChunkLod(chunk, lod) {
+    const { lodInfo, heights, normalsPacked } = await fetchChunkLodData(chunk, lod);
     const geom = buildChunkGeometry(chunk, lodInfo, heights, normalsPacked);
     return { lodInfo, heights, normalsPacked, geom };
   }
@@ -685,18 +846,27 @@ export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onPr
       slice.map(async (chunk) => {
         const res = await fetchChunkLod(chunk, baselineLod);
         const key = `${chunk.cx},${chunk.cy}`;
-        chunkLookup.set(key, {
-          chunk,
+        const initialLodData = {
           verts: res.lodInfo.vertsPerSide,
           heights: res.heights,
           normalsPacked: res.normalsPacked,
+        };
+        chunkLookup.set(key, {
+          chunk,
+          ...initialLodData,
         });
 
+        const zInfo = zoneChunksMap[chunk.id] || null;
         const mesh = new THREE.Mesh(res.geom, material);
         mesh.name = chunk.id;
         mesh.receiveShadow = true;
         mesh.castShadow = false;
-        mesh.userData = { chunkId: chunk.id, lod: baselineLod };
+        mesh.userData = {
+          chunkId: chunk.id,
+          lod: baselineLod,
+          zone: zInfo?.zone || "playable",
+          collisionEnabled: zInfo ? Boolean(zInfo.collisionEnabled) : true,
+        };
         group.add(mesh);
 
         const b = chunk.boundsLocal;
@@ -706,15 +876,22 @@ export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onPr
           (b.minZ + b.maxZ) * 0.5
         );
         const geomCache = new Map([[baselineLod, res.geom]]);
-        chunkRecords.push({
+        const lodData = new Map([[baselineLod, initialLodData]]);
+        const rec = {
           key,
           chunk,
           mesh,
           center,
           currentLod: baselineLod,
           geomCache,
+          lodData,
+          activeData: initialLodData,
           loadingLod: null,
-        });
+          zone: zInfo?.zone || "playable",
+          zoneProfile: zInfo,
+        };
+        chunkRecords.push(rec);
+        chunkRecordLookup.set(key, rec);
 
         loaded++;
         if (onProgress) onProgress(loaded, total);
@@ -727,14 +904,18 @@ export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onPr
   const maxZWorld = manifest.chunks[0].boundsLocal.maxZ;
   const chunkSize = grid.chunkSizeM;
 
-  function sampleTerrain(x, z) {
+  function sampleTerrain(x, z, out = null) {
     const cx = Math.floor((x - minXWorld) / chunkSize);
     const cy = Math.floor((maxZWorld - z) / chunkSize);
     if (cx < 0 || cx >= grid.countX || cy < 0 || cy >= grid.countY) return null;
-    const entry = chunkLookup.get(`${cx},${cy}`);
-    if (!entry) return null;
+    const key = `${cx},${cy}`;
+    const rec = chunkRecordLookup.get(key);
+    const fallback = rec ? null : chunkLookup.get(key);
+    const activeData = rec?.activeData || fallback;
+    const chunk = rec?.chunk || fallback?.chunk;
+    if (!activeData || !chunk) return null;
 
-    const { chunk, verts, heights, normalsPacked } = entry;
+    const { verts, heights, normalsPacked } = activeData;
     const { minX, maxX, minZ, maxZ } = chunk.boundsLocal;
     const u = Math.min(Math.max(((x - minX) / (maxX - minX)) * (verts - 1), 0), verts - 1);
     const v = Math.min(Math.max(((z - minZ) / (maxZ - minZ)) * (verts - 1), 0), verts - 1);
@@ -750,20 +931,126 @@ export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onPr
     const i01 = r1 * verts + c0;
     const i11 = r1 * verts + c1;
 
-    const y0 = heights[i00] * (1 - fc) + heights[i10] * fc;
-    const y1 = heights[i01] * (1 - fc) + heights[i11] * fc;
-    const y = y0 * (1 - fr) + y1 * fr;
+    // Exact barycentric interpolation matching buildChunkGeometry's quad diagonal (b-d)
+    const h00 = heights[i00];
+    const h10 = heights[i10];
+    const h01 = heights[i01];
+    const h11 = heights[i11];
+    const y = fc + fr <= 1.0
+      ? h00 + fc * (h10 - h00) + fr * (h01 - h00)
+      : h11 + (1.0 - fc) * (h01 - h11) + (1.0 - fr) * (h10 - h11);
 
-    const ny = Math.min(Math.max(normalsPacked[i00 * 3 + 1] / 127.0, 0), 1);
-    const slopeDeg = (Math.acos(ny) * 180) / Math.PI;
+    // Bilinearly interpolate packed normals & re-normalize
+    const i00n = i00 * 3;
+    const i10n = i10 * 3;
+    const i01n = i01 * 3;
+    const i11n = i11 * 3;
+    const w00 = (1 - fc) * (1 - fr);
+    const w10 = fc * (1 - fr);
+    const w01 = (1 - fc) * fr;
+    const w11 = fc * fr;
+    let nx = (normalsPacked[i00n] * w00 + normalsPacked[i10n] * w10 + normalsPacked[i01n] * w01 + normalsPacked[i11n] * w11) / 127.0;
+    let ny = (normalsPacked[i00n + 1] * w00 + normalsPacked[i10n + 1] * w10 + normalsPacked[i01n + 1] * w01 + normalsPacked[i11n + 1] * w11) / 127.0;
+    let nz = (normalsPacked[i00n + 2] * w00 + normalsPacked[i10n + 2] * w10 + normalsPacked[i01n + 2] * w01 + normalsPacked[i11n + 2] * w11) / 127.0;
+    const nLen = Math.hypot(nx, ny, nz);
+    if (nLen > 1e-6) {
+      nx /= nLen;
+      ny /= nLen;
+      nz /= nLen;
+    } else {
+      nx = 0; ny = 1; nz = 0;
+    }
+
+    const nyClamped = Math.min(Math.max(ny, 0), 1);
+    const slopeDeg = (Math.acos(nyClamped) * 180) / Math.PI;
     const absElev = z0 + y / vs;
-    return { y, absElev, slopeDeg };
+    const zone = rec ? rec.zone : "playable";
+    const collisionEnabled = rec?.zoneProfile ? Boolean(rec.zoneProfile.collisionEnabled) : true;
+    const lod = rec ? rec.currentLod : baselineLod;
+
+    if (out) {
+      out.y = y;
+      out.absElev = absElev;
+      out.slopeDeg = slopeDeg;
+      out.nx = nx;
+      out.ny = ny;
+      out.nz = nz;
+      out.chunkId = chunk.id;
+      out.lod = lod;
+      out.zone = zone;
+      out.collisionEnabled = collisionEnabled;
+      return out;
+    }
+    return { y, absElev, slopeDeg, nx, ny, nz, chunkId: chunk.id, lod, zone, collisionEnabled };
   }
 
-  // Distance-prioritized lazy background LOD streaming (closest chunks upgrade first, zero frame stutter)
+  // Distance-prioritized lazy background LOD streaming + controlled per-frame GPU upload queue
   let inFlight = 0;
-  const maxConcurrent = 3;
   let lastCheckTs = 0;
+
+  function applyLoadedChunkLod(rec, lod, lodInfo, heights, normalsPacked) {
+    const t0 = performance.now();
+    const geom = buildChunkGeometry(rec.chunk, lodInfo, heights, normalsPacked);
+    const uploadMs = performance.now() - t0;
+    totalUploadMs += uploadMs;
+    if (uploadMs > maxUploadMs) maxUploadMs = uploadMs;
+    uploadsCompleted++;
+
+    const dataEntry = {
+      verts: lodInfo.vertsPerSide,
+      heights,
+      normalsPacked,
+    };
+    const bytes = estimateLodBytes(lodInfo.vertsPerSide);
+    rec.geomCache.set(lod, geom);
+    rec.lodData.set(lod, dataEntry);
+    registerLru(rec, lod, bytes);
+
+    const curEntry = chunkLookup.get(rec.key);
+    if (!curEntry || dataEntry.verts > curEntry.verts) {
+      chunkLookup.set(rec.key, {
+        chunk: rec.chunk,
+        ...dataEntry,
+      });
+    }
+    rec.mesh.geometry = geom;
+    rec.currentLod = lod;
+    rec.mesh.userData.lod = lod;
+    rec.activeData = dataEntry;
+    rec.loadingLod = null;
+  }
+
+  function processUploadQueue(cameraPos, targetPos) {
+    frameCounter++;
+    if (pendingUploads.length > 0) {
+      // Re-prioritize against current camera/focus so fast movement always uploads nearest terrain first
+      for (let i = 0; i < pendingUploads.length; i++) {
+        const item = pendingUploads[i];
+        item.dist = Math.min(item.rec.center.distanceTo(cameraPos), item.rec.center.distanceTo(targetPos));
+      }
+      pendingUploads.sort((a, b) => (a.priority - b.priority) || (a.dist - b.dist));
+
+      let uploadedThisFrame = 0;
+      const startTs = performance.now();
+      while (pendingUploads.length > 0 && uploadedThisFrame < cachePolicy.maxUploadsPerFrame) {
+        if (uploadedThisFrame > 0 && performance.now() - startTs >= cachePolicy.uploadBudgetMs) break;
+        const item = pendingUploads.shift();
+        const { rec, lod } = item;
+        const curDist = Math.min(rec.center.distanceTo(cameraPos), rec.center.distanceTo(targetPos));
+        const curDesired = chooseTargetLod(curDist, rec.currentLod, rec.zoneProfile, zoneLodEnabled, cachePolicy.lodScale);
+        // Drop stale uploads if the player has already moved away or chunk already matches desired LOD
+        if (rec.currentLod === lod || curDesired !== lod) {
+          if (rec.loadingLod === lod) rec.loadingLod = null;
+          uploadsDroppedStale++;
+          continue;
+        }
+        applyLoadedChunkLod(rec, lod, item.lodInfo, item.heights, item.normalsPacked);
+        uploadedThisFrame++;
+      }
+    }
+
+    evictIfNeeded(cameraPos, targetPos);
+  }
 
   function updateDynamicLod(cameraPos, targetPos) {
     const now = performance.now();
@@ -777,48 +1064,114 @@ export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onPr
       const dCam = rec.center.distanceTo(cameraPos);
       const dTgt = rec.center.distanceTo(targetPos);
       const dist = Math.min(dCam, dTgt);
-      const desired = chooseTargetLod(dist, rec.currentLod);
+      const desired = chooseTargetLod(dist, rec.currentLod, rec.zoneProfile, zoneLodEnabled, cachePolicy.lodScale);
+
+      // Keep active chunk warm in LRU
+      touchLru(rec, rec.currentLod);
       if (desired === rec.currentLod) continue;
 
       if (rec.geomCache.has(desired)) {
         rec.mesh.geometry = rec.geomCache.get(desired);
         rec.currentLod = desired;
         rec.mesh.userData.lod = desired;
+        if (rec.lodData.has(desired)) {
+          rec.activeData = rec.lodData.get(desired);
+        }
+        touchLru(rec, desired);
       } else if (rec.loadingLod === null) {
-        pendingUpgrades.push({ rec, desired, dist });
+        const priority = zoneLodEnabled && rec.zoneProfile ? rec.zoneProfile.streamPriority : 0;
+        pendingUpgrades.push({ rec, desired, dist, priority });
       }
     }
 
-    if (pendingUpgrades.length === 0 || inFlight >= maxConcurrent) return;
-    // Stream closest chunks first so the area under the camera sharpens immediately
-    pendingUpgrades.sort((a, b) => a.dist - b.dist);
+    if (pendingUpgrades.length === 0 || inFlight >= cachePolicy.maxConcurrentFetches) return;
+    // Stream playable piste chunks first, then closest distance inside each priority tier
+    pendingUpgrades.sort((a, b) => (a.priority - b.priority) || (a.dist - b.dist));
 
-    for (let i = 0; i < pendingUpgrades.length && inFlight < maxConcurrent; i++) {
-      const { rec, desired } = pendingUpgrades[i];
+    for (let i = 0; i < pendingUpgrades.length && inFlight < cachePolicy.maxConcurrentFetches; i++) {
+      const { rec, desired, dist, priority } = pendingUpgrades[i];
       rec.loadingLod = desired;
       inFlight++;
-      fetchChunkLod(rec.chunk, desired)
+      fetchChunkLodData(rec.chunk, desired)
         .then((res) => {
-          rec.geomCache.set(desired, res.geom);
-          const curEntry = chunkLookup.get(rec.key);
-          if (!curEntry || res.lodInfo.vertsPerSide > curEntry.verts) {
-            chunkLookup.set(rec.key, {
-              chunk: rec.chunk,
-              verts: res.lodInfo.vertsPerSide,
-              heights: res.heights,
-              normalsPacked: res.normalsPacked,
-            });
-          }
-          rec.mesh.geometry = res.geom;
-          rec.currentLod = desired;
-          rec.mesh.userData.lod = desired;
+          pendingUploads.push({
+            rec,
+            lod: desired,
+            lodInfo: res.lodInfo,
+            heights: res.heights,
+            normalsPacked: res.normalsPacked,
+            dist,
+            priority,
+          });
         })
-        .catch(() => {})
+        .catch(() => {
+          if (rec.loadingLod === desired) rec.loadingLod = null;
+        })
         .finally(() => {
-          rec.loadingLod = null;
           inFlight--;
         });
     }
+  }
+
+  async function preloadAreaLod0(x, z, radiusM = 1400) {
+    const targets = chunkRecords.filter((rec) => {
+      const d = Math.hypot(rec.center.x - x, rec.center.z - z);
+      const minLod = zoneLodEnabled && rec.zoneProfile ? rec.zoneProfile.minLod : 0;
+      return d <= radiusM && minLod === 0 && rec.currentLod !== 0;
+    });
+    if (targets.length === 0) return;
+
+    await Promise.all(
+      targets.map(async (rec) => {
+        if (rec.geomCache.has(0) && rec.lodData.has(0)) {
+          rec.mesh.geometry = rec.geomCache.get(0);
+          rec.currentLod = 0;
+          rec.mesh.userData.lod = 0;
+          rec.activeData = rec.lodData.get(0);
+          touchLru(rec, 0);
+          return;
+        }
+        try {
+          const res = await fetchChunkLodData(rec.chunk, 0);
+          applyLoadedChunkLod(rec, 0, res.lodInfo, res.heights, res.normalsPacked);
+        } catch {}
+      })
+    );
+  }
+
+  function applyQualityProfile(profile) {
+    if (!profile?.terrain) return;
+    const t = profile.terrain;
+    cachePolicy.lodScale = t.lodScale ?? 1.0;
+    cachePolicy.maxCacheBytes = t.maxCacheBytes ?? cachePolicy.maxCacheBytes;
+    cachePolicy.maxResidentLod0 = t.maxResidentLod0 ?? cachePolicy.maxResidentLod0;
+    cachePolicy.maxResidentLod1 = t.maxResidentLod1 ?? cachePolicy.maxResidentLod1;
+    cachePolicy.maxConcurrentFetches = t.maxConcurrentFetches ?? cachePolicy.maxConcurrentFetches;
+    cachePolicy.maxUploadsPerFrame = t.maxUploadsPerFrame ?? cachePolicy.maxUploadsPerFrame;
+    cachePolicy.uploadBudgetMs = t.uploadBudgetMs ?? cachePolicy.uploadBudgetMs;
+    cachePolicy.protectedRadiusM = t.protectedRadiusM ?? cachePolicy.protectedRadiusM;
+    if (typeof t.anisotropy === "number") setAnisotropy(t.anisotropy);
+    lastCheckTs = 0;
+    lastEvictScanFrame = -1;
+  }
+
+  function getCacheStats() {
+    return {
+      residentLod0,
+      residentLod1,
+      cachedEntries: lruEntries.size,
+      cacheBytesMB: Number((cachedNonBaseBytes / (1024 * 1024)).toFixed(2)),
+      maxCacheBytesMB: Number((cachePolicy.maxCacheBytes / (1024 * 1024)).toFixed(1)),
+      maxResidentLod0: cachePolicy.maxResidentLod0,
+      maxResidentLod1: cachePolicy.maxResidentLod1,
+      evictions: evictionsCount,
+      reloadsAfterEviction,
+      uploadQueueLen: pendingUploads.length,
+      uploadsCompleted,
+      uploadsDroppedStale,
+      maxUploadMs: Number(maxUploadMs.toFixed(2)),
+      avgUploadMs: uploadsCompleted > 0 ? Number((totalUploadMs / uploadsCompleted).toFixed(2)) : 0,
+    };
   }
 
   // Optional tabletop diorama matte cutaway skirt (default OFF; toggleable in Layers drawer).
@@ -869,6 +1222,42 @@ export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onPr
   const terrainChunkMeshes = [...group.children];
   group.add(skirtGroup);
 
+  function getChunkZone(x, z) {
+    const cx = Math.floor((x - minXWorld) / chunkSize);
+    const cy = Math.floor((maxZWorld - z) / chunkSize);
+    if (cx < 0 || cx >= grid.countX || cy < 0 || cy >= grid.countY) return null;
+    const id = `c_${String(cx).padStart(2, "0")}_${String(cy).padStart(2, "0")}`;
+    return zoneChunksMap[id] || { zone: "playable", collisionEnabled: true, minLod: 0 };
+  }
+
+  function isCollisionEnabled(x, z) {
+    const zInfo = getChunkZone(x, z);
+    return zInfo ? Boolean(zInfo.collisionEnabled) : false;
+  }
+
+  function getZoneStats() {
+    const byZone = { playable: 0, explorable: 0, restricted: 0, scenery: 0 };
+    const lodByZone = {
+      playable: { 0: 0, 1: 0, 2: 0, 3: 0 },
+      explorable: { 0: 0, 1: 0, 2: 0, 3: 0 },
+      restricted: { 0: 0, 1: 0, 2: 0, 3: 0 },
+      scenery: { 0: 0, 1: 0, 2: 0, 3: 0 },
+    };
+    for (let i = 0; i < chunkRecords.length; i++) {
+      const r = chunkRecords[i];
+      if (r.zone in byZone) {
+        byZone[r.zone]++;
+        if (r.currentLod in lodByZone[r.zone]) lodByZone[r.zone][r.currentLod]++;
+      }
+    }
+    return { enabled: zoneLodEnabled, byZone, lodByZone };
+  }
+
+  function setZoneLodEnabled(val) {
+    zoneLodEnabled = Boolean(val);
+    lastCheckTs = 0;
+  }
+
   return {
     group,
     terrainChunkMeshes,
@@ -879,5 +1268,14 @@ export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onPr
     syncAtmosphere,
     sampleTerrain,
     updateDynamicLod,
+    processUploadQueue,
+    applyQualityProfile,
+    getCacheStats,
+    preloadAreaLod0,
+    getChunkZone,
+    isCollisionEnabled,
+    getZoneStats,
+    setZoneLodEnabled,
+    isZoneLodEnabled: () => zoneLodEnabled,
   };
 }

@@ -125,9 +125,17 @@ def main() -> None:
 
     wall_tris: list[float] = []
     roof_tris: list[float] = []
+    wall_ranges: list[list[float]] = []  # [triCount, wallSeed, roofSeed, heightM] per real building
+    roof_ranges: list[list[float]] = []
     integrated_buildings = 0
     wall_tri_count = 0
     roof_tri_count = 0
+
+    def uid_seed(uid_str: str, salt: int) -> float:
+        h = 2166136261 ^ salt
+        for ch in uid_str:
+            h = ((h ^ ord(ch)) * 16777619) & 0xFFFFFFFF
+        return round((h & 0xFFFFFF) / 0x1000000, 4)
 
     for uid, w in all_walls.items():
         cands = nearby_osm(w["cx"], w["cz"])
@@ -173,10 +181,15 @@ def main() -> None:
 
         if include:
             integrated_buildings += 1
+            w_seed = uid_seed(uid, 17)
+            r_seed = uid_seed(uid, 91)
+            real_h = round(float((r["maxY"] if r else w["maxY"]) - w["minY"]), 1)
             wall_tris.extend(w["tris"])
+            wall_ranges.append([w["triCount"], w_seed, r_seed, real_h])
             wall_tri_count += w["triCount"]
             if r is not None:
                 roof_tris.extend(r["tris"])
+                roof_ranges.append([r["triCount"], w_seed, r_seed, real_h])
                 roof_tri_count += r["triCount"]
 
     wall_arr = np.asarray(wall_tris, dtype=np.float32)
@@ -196,6 +209,8 @@ def main() -> None:
         "roofTriangles": roof_tri_count,
         "totalTriangles": wall_tri_count + roof_tri_count,
         "binFile": OUT_BIN.name,
+        "wallRanges": wall_ranges,
+        "roofRanges": roof_ranges,
         "matchedOsmIds": sorted(matched_osm_ids),
     }
     OUT_META.write_text(json.dumps(meta, indent=2), encoding="utf-8")

@@ -26,6 +26,13 @@ import { createWorldLabels } from "./labels.js";
 import { createNavigationController, SECTOR_VIEWS } from "./navigation.js";
 import { createUIController } from "./ui.js";
 import { loadPrototypeCorridor } from "./prototypeCorridor.js";
+import { loadBobShowcase } from "./bobShowcase.js";
+import { createSkiController } from "./skiing/skiController.js";
+import { createSnowpark } from "./skiing/snowpark.js";
+import { DEFAULT_SPAWN_ID, SKI_SPAWNS } from "./skiing/skiConfig.js";
+import { createQualityProfileManager, detectInitialQualityProfile } from "./qualityProfiles.js";
+import { createEnvironmentState } from "./environmentState.js";
+import { createWorldQuery } from "./worldQuery.js";
 
 const host = document.getElementById("canvas-host");
 const labelOverlay = document.getElementById("label-overlay");
@@ -49,16 +56,20 @@ const scene = new THREE.Scene();
 scene.background = LIGHTING_PRESETS.noon.fogColor.clone();
 scene.fog = new THREE.FogExp2(LIGHTING_PRESETS.noon.fogColor.getHex(), LIGHTING_PRESETS.noon.fogDensity);
 
+const urlParamsInit = new URLSearchParams(window.location.search);
+const qualityManager = createQualityProfileManager(detectInitialQualityProfile(urlParamsInit.get("quality")));
+let activeQuality = qualityManager.getProfile();
+const environmentState = createEnvironmentState({ timeOfDay: "noon" });
+
 const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 2, 68000);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-// Cap DPR at 1.5 to cut HiDPI fill-rate cost by ~44% while staying razor sharp
-renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, activeQuality.pixelRatioMax));
 renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = LIGHTING_PRESETS.noon.exposure;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-// Smart on-demand shadow rendering: skip 2048x2048 shadow redraws when camera & sun are stationary
+// Smart on-demand shadow rendering: skip shadow redraws when camera & sun are stationary
 renderer.shadowMap.autoUpdate = false;
 renderer.shadowMap.needsUpdate = true;
 host.appendChild(renderer.domElement);
@@ -139,6 +150,12 @@ const layers = {
 let sampleTerrainFn = null;
 let snowSurfaceModel = null;
 let updateDynamicLodFn = null;
+let processUploadQueueFn = null;
+let preloadAreaLod0Fn = null;
+let applyTerrainProfileFn = null;
+let getTerrainCacheStatsFn = null;
+let skiController = null;
+let worldQuery = null;
 let coordsCfg = null;
 let terrainMeshes = [];
 let allPickables = [];
@@ -146,7 +163,7 @@ let shadowDirty = true;
 let shadowUpdatesCount = 0;
 let lastShadowRenderTs = 0;
 let lastShadowExtent = -1;
-const SHADOW_MIN_INTERVAL_MS = 100; // cap shadow regen to <=10 Hz during active pan/zoom/orbit
+let shadowMinIntervalMs = activeQuality.shadowIntervalMs;
 const SHADOW_TARGET_SNAP_M = 48.0; // snap shadow target to 48 m grid (eliminates 3 m redraw storm & shimmer)
 const SHADOW_EXTENT_STEP_M = 250.0; // quantize shadow frustum sizing instead of every 16 m
 
@@ -181,8 +198,8 @@ const sunLight = new THREE.DirectionalLight(
 );
 sunLight.position.copy(LIGHTING_PRESETS.noon.sunPos);
 sunLight.castShadow = true;
-sunLight.shadow.mapSize.width = 1536;
-sunLight.shadow.mapSize.height = 1536;
+sunLight.shadow.mapSize.width = activeQuality.shadowMapSize;
+sunLight.shadow.mapSize.height = activeQuality.shadowMapSize;
 sunLight.shadow.bias = -0.0012;
 sunLight.shadow.normalBias = 1.25;
 sunLight.shadow.radius = 2.2;
@@ -210,6 +227,73 @@ const currentCloudTint = LIGHTING_PRESETS.noon.cloudTint.clone();
 const lastShadowTarget = new THREE.Vector3(Infinity, Infinity, Infinity);
 const lastShadowSunDir = new THREE.Vector3(Infinity, Infinity, Infinity);
 
+let currentMode = "map"; // "ski" | "map" | "spectator" (Orbit is default startup mode)
+const specDropDirTmp = new THREE.Vector3();
+const FREE_TO_SKI_MAX_AGL_M = 260;
+
+function setInteractionMode(nextMode, { syncFromCamera = true } = {}) {
+  const targetMode = nextMode === "ski" ? "ski" : nextMode === "spectator" ? "spectator" : "map";
+  if (targetMode === currentMode && (targetMode !== "ski" || skiController?.isEnabled())) {
+    ui.syncModeUI(currentMode);
+    return currentMode;
+  }
+
+  // Always exit pointer lock and close floating overlays when switching major modes
+  nav.exitPointerLock?.();
+  const prevMode = currentMode;
+  currentMode = targetMode;
+
+  if (targetMode === "ski") {
+    if (skiController) {
+      // If switching from Free (spectator) mode while close to the playable mountain,
+      // drop the skier right at the camera's XZ location facing the camera's look direction!
+      let dropInPlace = null;
+      if (prevMode === "spectator" && sampleTerrainFn) {
+        const cx = camera.position.x;
+        const cz = camera.position.z;
+        const g = sampleTerrainFn(cx, cz);
+        const agl = g ? camera.position.y - g.y : Infinity;
+        if (g && g.collisionEnabled !== false && agl >= -15 && agl <= FREE_TO_SKI_MAX_AGL_M) {
+          camera.getWorldDirection(specDropDirTmp);
+          const heading = Math.atan2(specDropDirTmp.x, specDropDirTmp.z);
+          dropInPlace = { x: cx, z: cz, heading };
+        }
+      }
+
+      nav.setEnabled(false);
+      if (dropInPlace) {
+        // spawnAt sets hasSpawned = true so setEnabled(true) keeps the exact drop spot
+        skiController.spawnAt(dropInPlace.x, dropInPlace.z, dropInPlace.heading);
+        skiController.setEnabled(true);
+        if (preloadAreaLod0Fn) {
+          preloadAreaLod0Fn(dropInPlace.x, dropInPlace.z, 900).catch(() => {});
+        }
+      } else {
+        skiController.setEnabled(true);
+      }
+    } else {
+      currentMode = "map";
+    }
+  } else {
+    if (skiController?.isEnabled()) {
+      skiController.setEnabled(false);
+    }
+    nav.setMode(targetMode, { syncFromCamera: syncFromCamera && prevMode !== targetMode });
+    nav.setEnabled(true, targetMode);
+  }
+
+  // Show cartographic piste color ribbons cleanly in Orbit/Free map modes; keep snow 100% natural in Ski Mode!
+  if (layers.pisteLayers) {
+    const chk = document.getElementById("toggle-ribbons");
+    const wantMapRibbons = chk ? chk.checked : true;
+    layers.pisteLayers.ribbonGroup.visible = currentMode !== "ski" && wantMapRibbons;
+  }
+
+  ui.syncModeUI(currentMode);
+  markShadowDirty();
+  return currentMode;
+}
+
 function selectFeature(hitMeta, { focus = false } = {}) {
   if (!hitMeta?.featureType) {
     ui.closeInspector();
@@ -222,6 +306,7 @@ function selectFeature(hitMeta, { focus = false } = {}) {
   ui.renderInspector(hitMeta);
 
   if (focus) {
+    if (currentMode !== "map") setInteractionMode("map", { syncFromCamera: false });
     if (hitMeta.featureType === "piste") {
       nav.focusFeaturePoints(hitMeta.data.pointsLocal);
     } else if (hitMeta.featureType === "lift") {
@@ -244,12 +329,23 @@ const ui = createUIController({
     if (LIGHTING_PRESETS[key]) {
       activePresetKey = key;
       targetPreset = LIGHTING_PRESETS[key];
+      environmentState.setTimeOfDay(key);
       if (envMaps[key]) scene.environment = envMaps[key];
       markShadowDirty();
     }
   },
   onShadowDirty: markShadowDirty,
   onSelectFeature: selectFeature,
+  getMode: () => currentMode,
+  setMode: (m) => setInteractionMode(m),
+  isSkiMode: () => currentMode === "ski",
+  onClearInputs: () => {
+    nav.clearInputs?.();
+    skiController?.input?.clear?.();
+  },
+  onToggleSkiMode() {
+    setInteractionMode(currentMode === "ski" ? "map" : "ski");
+  },
 });
 
 function updateLighting(dt) {
@@ -257,12 +353,42 @@ function updateLighting(dt) {
   sunDirTmp.copy(targetPreset.sunPos).normalize();
   currentSunDir.lerp(sunDirTmp, k).normalize();
 
-  const distToTarget = camera.position.distanceTo(nav.target);
-  // Quantize shadow frustum extent to 250 m steps with hysteresis to stop per-frame resize during zoom
-  const rawExtent = THREE.MathUtils.clamp(distToTarget * 0.65, 250, 2600);
-  const quantizedExtent = Math.round(rawExtent / SHADOW_EXTENT_STEP_M) * SHADOW_EXTENT_STEP_M;
+  const isSkiing = currentMode === "ski" && Boolean(skiController?.isEnabled());
+  const isSpec = currentMode === "spectator";
+  const focusTarget = isSkiing ? skiController.getFocusTarget() : nav.getFocusPoint();
+
+  // Tighter shadow frustum & normalBias in Ski Mode & close Spectator flight
+  let quantizedExtent;
+  let snapStep;
+  if (isSkiing) {
+    quantizedExtent = activeQuality.shadowExtentSki;
+    snapStep = 12.0;
+    if (sunLight.shadow.normalBias !== 0.18) {
+      sunLight.shadow.normalBias = 0.18;
+      sunLight.shadow.bias = -0.0004;
+      shadowDirty = true;
+    }
+  } else if (isSpec) {
+    quantizedExtent = 450;
+    snapStep = 32.0;
+    if (sunLight.shadow.normalBias !== 0.85) {
+      sunLight.shadow.normalBias = 0.85;
+      sunLight.shadow.bias = -0.0008;
+      shadowDirty = true;
+    }
+  } else {
+    const distToTarget = camera.position.distanceTo(nav.target);
+    const rawExtent = THREE.MathUtils.clamp(distToTarget * 0.65, 250, activeQuality.shadowExtentMapMax);
+    quantizedExtent = Math.round(rawExtent / SHADOW_EXTENT_STEP_M) * SHADOW_EXTENT_STEP_M;
+    snapStep = SHADOW_TARGET_SNAP_M;
+    if (sunLight.shadow.normalBias !== 1.25) {
+      sunLight.shadow.normalBias = 1.25;
+      sunLight.shadow.bias = -0.0012;
+      shadowDirty = true;
+    }
+  }
   const shadowCam = sunLight.shadow.camera;
-  if (lastShadowExtent < 0 || Math.abs(quantizedExtent - lastShadowExtent) >= SHADOW_EXTENT_STEP_M) {
+  if (lastShadowExtent < 0 || Math.abs(quantizedExtent - lastShadowExtent) >= (isSkiing ? 10 : SHADOW_EXTENT_STEP_M)) {
     lastShadowExtent = quantizedExtent;
     shadowCam.left = -quantizedExtent;
     shadowCam.right = quantizedExtent;
@@ -272,10 +398,10 @@ function updateLighting(dt) {
     shadowDirty = true;
   }
 
-  // Snap shadow center to 48 m grid so tiny pan/zoom/orbit movements never trigger redundant shadow passes
-  const snapX = Math.round(nav.target.x / SHADOW_TARGET_SNAP_M) * SHADOW_TARGET_SNAP_M;
-  const snapY = Math.round(nav.target.y / SHADOW_TARGET_SNAP_M) * SHADOW_TARGET_SNAP_M;
-  const snapZ = Math.round(nav.target.z / SHADOW_TARGET_SNAP_M) * SHADOW_TARGET_SNAP_M;
+  // Snap shadow center to grid so tiny movements never trigger redundant shadow passes
+  const snapX = Math.round(focusTarget.x / snapStep) * snapStep;
+  const snapY = Math.round(focusTarget.y / snapStep) * snapStep;
+  const snapZ = Math.round(focusTarget.z / snapStep) * snapStep;
   if (
     Math.abs(lastShadowTarget.x - snapX) > 0.5 ||
     Math.abs(lastShadowTarget.y - snapY) > 0.5 ||
@@ -361,12 +487,20 @@ function isObjectVisible(obj) {
   return true;
 }
 
-// Click to select piste/lift (including instanced lift stations); double-click terrain to focus
+// Click to select piste/lift (Map mode only, primary button only, canvas target only)
 let pointerDownPos = null;
 renderer.domElement.addEventListener("pointerdown", (e) => {
+  if (currentMode !== "map" || e.target !== renderer.domElement || e.button !== 0 || e.pointerType === "touch") {
+    pointerDownPos = null;
+    return;
+  }
   pointerDownPos = { x: e.clientX, y: e.clientY };
 });
 renderer.domElement.addEventListener("pointerup", (e) => {
+  if (currentMode !== "map" || e.target !== renderer.domElement || e.button !== 0) {
+    pointerDownPos = null;
+    return;
+  }
   if (!pointerDownPos) return;
   const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
   pointerDownPos = null;
@@ -398,7 +532,7 @@ renderer.domElement.addEventListener("pointerup", (e) => {
 const hoverPt = new THREE.Vector3();
 
 renderer.domElement.addEventListener("dblclick", (e) => {
-  if (!sampleTerrainFn) return;
+  if (currentMode !== "map" || e.target !== renderer.domElement || !sampleTerrainFn) return;
   if (nav.raycastTerrainAt(e.clientX, e.clientY, hoverPt)) {
     nav.focusPoint(hoverPt);
   }
@@ -406,6 +540,7 @@ renderer.domElement.addEventListener("dblclick", (e) => {
 
 let lastTelemTs = 0;
 renderer.domElement.addEventListener("pointermove", (e) => {
+  if (currentMode !== "map" || e.target !== renderer.domElement) return;
   const now = performance.now();
   if (now - lastTelemTs < 70 || !coordsCfg || !sampleTerrainFn) return;
   lastTelemTs = now;
@@ -422,7 +557,7 @@ renderer.domElement.addEventListener("pointermove", (e) => {
 
 async function init() {
   setBootProgress(8, "Fetching Crans-Montana map & asset data…");
-  const [manifest, features, buildingsData, auditData, pistePropsData, pisteWidthsData, sb3dPilotMeta, forestMaskBuf, { registry: assetRegistry }] = await Promise.all([
+  const [manifest, features, buildingsData, auditData, pistePropsData, pisteWidthsData, sb3dPilotMeta, forestMaskBuf, terrainZones, { registry: assetRegistry }] = await Promise.all([
     fetch("/data/terrain/manifest.json").then((r) => r.json()),
     fetch("/data/features_local.json").then((r) => r.json()),
     fetch("/data/buildings_local.json").then((r) => (r.ok ? r.json() : { buildings: [] })).catch(() => ({ buildings: [] })),
@@ -433,6 +568,7 @@ async function init() {
       .then((r) => (r.ok ? r.json() : fetch("/data/swissbuildings3d_pilot.json").then((p) => (p.ok ? p.json() : null))))
       .catch(() => null),
     fetch("/data/terrain/forest_mask_grid.bin").then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null),
+    fetch("/data/terrain/terrain_zones.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
     loadAssetRegistry("/models"),
   ]);
   const forestMaskGrid = forestMaskBuf ? new Uint8Array(forestMaskBuf) : null;
@@ -446,7 +582,7 @@ async function init() {
       const pct = 14 + Math.round((loaded / total) * 56);
       setBootProgress(pct, `Loading terrain chunks ${loaded}/${total}`);
       loadingPill.textContent = `Loading terrain ${loaded}/${total}`;
-    }),
+    }, terrainZones),
     loadSnowSurfaceModel(manifest, "/data/terrain"),
   ]);
   snowSurfaceModel = snowModel;
@@ -461,9 +597,23 @@ async function init() {
     syncAtmosphere,
     sampleTerrain,
     updateDynamicLod,
+    processUploadQueue,
+    applyQualityProfile,
+    getCacheStats,
+    preloadAreaLod0,
+    getChunkZone,
+    isCollisionEnabled,
+    getZoneStats,
+    setZoneLodEnabled,
+    isZoneLodEnabled,
   } = terrainRes;
   sampleTerrainFn = sampleTerrain;
   updateDynamicLodFn = updateDynamicLod;
+  processUploadQueueFn = processUploadQueue;
+  preloadAreaLod0Fn = preloadAreaLod0;
+  applyTerrainProfileFn = applyQualityProfile;
+  getTerrainCacheStatsFn = getCacheStats;
+  applyQualityProfile(activeQuality);
   layers.terrainMatRef = terrainMat;
   layers.setContoursRef = setContours;
   layers.setPrototypeOverlayRef = setPrototypeOverlay;
@@ -554,6 +704,29 @@ async function init() {
     };
   }
 
+  // Bounded, reversible Bob world-integration showcase (toggle via window.__CM_BOB__)
+  const bobShowcase = await loadBobShowcase(features.lifts, sampleTerrain, "/data/bob_showcase").catch((e) => {
+    console.warn("Bob showcase skipped:", e);
+    return null;
+  });
+  if (bobShowcase) {
+    layers.bobShowcase = bobShowcase;
+    scene.add(bobShowcase.group);
+    window.__CM_BOB__ = {
+      setEnabled: (v) => {
+        const on = Boolean(v);
+        bobShowcase.setEnabled(on);
+        const tp = bobShowcase.placements?.tower?.posLocal;
+        if (tp) layers.liftLayers?.setPylonHiddenNear?.(tp[0], tp[2], on);
+        markShadowDirty();
+      },
+      isEnabled: () => bobShowcase.isEnabled(),
+      placements: bobShowcase.placements,
+    };
+    const tp0 = bobShowcase.placements?.tower?.posLocal;
+    if (tp0) layers.liftLayers?.setPylonHiddenNear?.(tp0[0], tp0[2], true);
+  }
+
   const { group: gapGroup } = createConnectionGapLayer(auditData);
   layers.gapGroupRef = gapGroup;
   scene.add(gapGroup);
@@ -600,6 +773,41 @@ async function init() {
   allPickables = [...layers.pisteLayers.pickables, ...layers.liftLayers.pickables];
 
   // Read-only diagnostic handle for Phase 5 performance & LOD auditing (zero per-frame overhead)
+  window.__CM_MODE__ = {
+    getMode: () => currentMode,
+    setMode: (m) => setInteractionMode(m),
+    listModes: () => ["ski", "map", "spectator"],
+  };
+  window.__CM_NAV__ = {
+    setView: (pos, tgt) => {
+      if (currentMode !== "map") setInteractionMode("map", { syncFromCamera: false });
+      nav.setView(pos, tgt);
+      markShadowDirty();
+    },
+    getView: () => nav.getView(),
+    setPreset: (key) => {
+      if (LIGHTING_PRESETS[key]) {
+        activePresetKey = key;
+        targetPreset = LIGHTING_PRESETS[key];
+        environmentState.setTimeOfDay(key);
+        if (envMaps[key]) scene.environment = envMaps[key];
+        document.querySelectorAll(".preset-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.preset === key);
+        });
+        markShadowDirty();
+      }
+    },
+    setLabelsVisible: (v) => {
+      layers.worldLabels?.setVisible?.(v);
+    },
+  };
+  window.__CM_ZONES__ = {
+    setEnabled: (v) => setZoneLodEnabled(v),
+    isEnabled: () => isZoneLodEnabled(),
+    getStats: () => getZoneStats(),
+    getZoneAt: (x, z) => getChunkZone(x, z),
+    isCollisionEnabled: (x, z) => isCollisionEnabled(x, z),
+  };
   window.__CM_PERF__ = () => {
     const lodCounts = { 0: 0, 1: 0, 2: 0, 3: 0 };
     for (const m of terrainMeshes) {
@@ -612,7 +820,11 @@ async function init() {
       programs: renderer.info.programs?.length ?? 0,
       shadowUpdates: shadowUpdatesCount,
       shadowExtent: lastShadowExtent,
+      qualityProfile: activeQuality.id,
+      terrainCache: getTerrainCacheStatsFn ? getTerrainCacheStatsFn() : null,
+      environment: environmentState.getSnapshot(),
       lodCounts,
+      zoneStats: getZoneStats(),
       forestStats: layers.forestLayer?.getStats ? layers.forestLayer.getStats() : null,
       cameraPos: camera.position.toArray().map((n) => Math.round(n)),
       targetPos: nav.target.toArray().map((n) => Math.round(n)),
@@ -628,6 +840,165 @@ async function init() {
 
   ui.bindLayerEvents();
   ui.syncAllLayersFromDom();
+  ui.updateDynamicCounts({
+    buildingsTotal: (layers.sb3dPilotLayer?.buildingCount ?? 0) + (layers.buildingsLayer?.buildingCount ?? 0),
+    pylonsTotal: features.lifts.reduce((sum, l) => sum + (l.pylonsLocal?.length || 0), 0),
+  });
+
+  // Orbit ("map") is the standard startup mode unless overridden by ?mode=ski|spectator
+  const urlParams = new URLSearchParams(window.location.search);
+  const requestedMode = urlParams.get("mode");
+  const startInSkiMode = requestedMode === "ski";
+  const defaultSpawn = SKI_SPAWNS[DEFAULT_SPAWN_ID];
+  if (startInSkiMode && defaultSpawn && preloadAreaLod0) {
+    setBootProgress(96, "Streaming high-detail piste terrain…");
+    await preloadAreaLod0(defaultSpawn.x, defaultSpawn.z, 1400);
+  }
+
+  // Apply active quality profile across renderer, terrain, forest, and snow particles
+  function applyQualityToSystems(profile) {
+    activeQuality = profile;
+    shadowMinIntervalMs = profile.shadowIntervalMs;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, profile.pixelRatioMax));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    if (sunLight.shadow.mapSize.width !== profile.shadowMapSize) {
+      sunLight.shadow.mapSize.set(profile.shadowMapSize, profile.shadowMapSize);
+      sunLight.shadow.map?.dispose();
+      sunLight.shadow.map = null;
+    }
+    applyTerrainProfileFn?.(profile);
+    layers.forestLayer?.setQualitySettings(profile.forest);
+    layers.snowLayer?.setDrawFraction(profile.particles.snowDrawFraction);
+    lastShadowExtent = -1;
+    markShadowDirty();
+  }
+  applyQualityToSystems(activeQuality);
+  qualityManager.onChange(applyQualityToSystems);
+
+  window.__CM_QUALITY__ = {
+    getProfile: () => qualityManager.getProfile(),
+    setProfile: (id) => qualityManager.setProfile(id),
+    listProfiles: () => qualityManager.listProfiles(),
+  };
+  window.__CM_ENV__ = {
+    getState: () => environmentState.getSnapshot(),
+    update: (partial) => {
+      const s = environmentState.update(partial);
+      // Safely reflect wind speed onto existing swaying conifer shader without rewriting environment.js
+      if (layers.forestLayer?.setWindStrength) {
+        layers.forestLayer.setWindStrength(0.08 + Math.min(s.wind.speedMs / 20, 1) * 0.48);
+      }
+      return environmentState.getSnapshot();
+    },
+    setWeather: (id) => {
+      environmentState.setWeather(id);
+      const s = environmentState.getState();
+      if (layers.forestLayer?.setWindStrength) {
+        layers.forestLayer.setWindStrength(0.08 + Math.min(s.wind.speedMs / 20, 1) * 0.48);
+      }
+      return environmentState.getSnapshot();
+    },
+    reset: () => {
+      environmentState.reset();
+      layers.forestLayer?.setWindStrength?.(0.22);
+      return environmentState.getSnapshot();
+    },
+  };
+
+  worldQuery = createWorldQuery({
+    sampleTerrain,
+    sampleSurface: snowSurfaceModel ? (x, z, s) => snowSurfaceModel.sampleSurface(x, z, s) : null,
+    queryTreeCollision: layers.protoCorridor?.queryTreeCollision || null,
+    getChunkZone,
+    isCollisionEnabled,
+  });
+  window.__CM_WORLD__ = worldQuery;
+
+  const snowpark = createSnowpark({ sampleTerrain });
+  if (preloadAreaLod0) {
+    // Preload LOD0 around verified 7c Snowpark so kickers/rails seat tightly on 2 m DEM
+    await preloadAreaLod0(-954, -240, 260);
+  }
+  snowpark.build();
+  scene.add(snowpark.group);
+
+  skiController = createSkiController({
+    camera,
+    domElement: renderer.domElement,
+    scene,
+    snowpark,
+    getRideableLifts: () => layers.liftLayers?.getRideableLifts?.() || [],
+    worldQuery,
+    sampleTerrain,
+    sampleSurface: snowSurfaceModel ? (x, z, s) => snowSurfaceModel.sampleSurface(x, z, s) : null,
+    queryTreeCollision: layers.protoCorridor?.queryTreeCollision || null,
+    getWorldLabels: () => layers.worldLabels,
+    onClosePanels: () => {
+      ui.closeInspector();
+      document.getElementById("layers-drawer")?.classList.add("hidden");
+      document.getElementById("btn-layers")?.classList.remove("active");
+      document.getElementById("help-popover")?.classList.add("hidden");
+      document.getElementById("btn-help")?.classList.remove("active");
+      document.getElementById("search-popover")?.classList.add("hidden");
+      document.getElementById("btn-search")?.classList.remove("active");
+    },
+    onModeChange: (active) => {
+      if (active) {
+        currentMode = "ski";
+        nav.setEnabled(false);
+        renderer.domElement.style.cursor = "default";
+      } else if (currentMode === "ski") {
+        currentMode = "map";
+        nav.setEnabled(true, "map");
+      }
+      ui.syncModeUI(currentMode);
+      markShadowDirty();
+    },
+    onShadowDirty: markShadowDirty,
+  });
+  scene.add(skiController.skierModel.group);
+  scene.add(skiController.skierModel.contactShadow);
+  scene.add(skiController.skierModel.sprayMesh);
+  scene.add(skiController.skiTracks.mesh);
+
+  window.__CM_SKI__ = {
+    setEnabled: (v) => skiController.setEnabled(v),
+    isEnabled: () => skiController.isEnabled(),
+    reset: () => skiController.reset(),
+    spawnAt: (x, z, heading) => skiController.spawnAt(x, z, heading),
+    spawnPreset: (id) => skiController.spawnPreset(id),
+    getState: () => skiController.getState(),
+    getPose: () => skiController.getPose(),
+    setCharacterMode: (m) => skiController.setCharacterMode(m),
+    getCharacterMode: () => skiController.getCharacterMode(),
+    getRigInfo: () => skiController.getRigInfo(),
+    getSnowparkSummary: () => skiController.getSnowparkSummary(),
+    setHeadVisible: (v) => skiController.setHeadVisible(v),
+    setInput: (partial) => skiController.setInput(partial),
+    clearInput: () => skiController.clearInput(),
+    setDebugVisible: (v) => skiController.setDebugVisible(v),
+    setMuted: (v) => skiController.setMuted(v),
+    cycleCamera: () => skiController.cycleCamera(),
+    setCameraPreset: (id) => skiController.setCameraPreset(id),
+    adjustCameraZoom: (deltaY) => skiController.adjustCameraZoom(deltaY),
+    resetCameraZoom: () => skiController.resetCameraZoom(),
+    getCameraState: () => skiController.getCameraState(),
+    boardNearestLift: () => skiController.boardNearestLift(),
+    boardLift: (id) => skiController.boardLift(id),
+    disembarkLift: () => skiController.disembarkLift(),
+    getLiftRideState: () => skiController.getLiftRideState(),
+    config: skiController.config,
+    resetConfig: () => skiController.resetConfig(),
+    spawns: skiController.spawns,
+  };
+
+  if (startInSkiMode) {
+    setInteractionMode("ski");
+    if (urlParams.get("debug") === "1") skiController.setDebugVisible(true);
+  } else {
+    setInteractionMode(requestedMode === "spectator" ? "spectator" : "map", { syncFromCamera: false });
+  }
+
   markShadowDirty();
   setBootProgress(100, "Ready");
   loadingPill.classList.add("done");
@@ -657,23 +1028,53 @@ let perfFrames = 0;
 let perfAccum = 0;
 const qaPerfEl = document.getElementById("qa-perf-readout");
 
+const compassFwdTmp = new THREE.Vector3();
+
+let lastSpecHudMs = 0;
+
 function animate() {
   requestAnimationFrame(animate);
   const dt = Math.min(clock.getDelta(), 0.1);
-  nav.update(dt);
-  if (updateDynamicLodFn) updateDynamicLodFn(camera.position, nav.target);
+  const skiing = currentMode === "ski" && Boolean(skiController?.isEnabled());
+  const isSpec = currentMode === "spectator";
+  if (skiing) {
+    skiController.update(dt);
+  } else {
+    nav.update(dt);
+  }
+  // Use actual camera position for LOD distance in Map & Spectator modes so far-overview
+  // views never waste millions of triangles on sub-pixel Tier-1 trees & LOD0 chunks!
+  const lodFocus = skiing ? skiController.getFocusTarget() : camera.position;
+  if (updateDynamicLodFn) updateDynamicLodFn(camera.position, lodFocus);
+  if (processUploadQueueFn) processUploadQueueFn(camera.position, lodFocus);
   updateLighting(dt);
-  layers.forestLayer?.updateForest(dt, camera.position, nav.target);
-  layers.protoCorridor?.update(dt, camera.position, nav.target);
+  layers.forestLayer?.updateForest(dt, camera.position, lodFocus);
+  layers.protoCorridor?.update(dt, camera.position, lodFocus);
   layers.liftLayers?.updateCarriers(dt);
   layers.snowLayer?.updateSnow(dt, camera);
   layers.ridgeSpindrift?.update(dt);
   layers.chimneySmoke?.update(dt);
   layers.cloudsLayer?.updateClouds(dt);
   layers.ambientSkiers?.updateSkiers(dt);
-  layers.worldLabels?.updateLabels(camera, window.innerWidth, window.innerHeight);
+  if (!skiing) {
+    layers.worldLabels?.updateLabels(camera, window.innerWidth, window.innerHeight);
+  }
+  if (isSpec) {
+    const nowSpec = performance.now();
+    if (nowSpec - lastSpecHudMs >= 80) {
+      lastSpecHudMs = nowSpec;
+      ui.updateSpectatorHud(nav.getSpectatorStats());
+    }
+  }
 
-  const compassDeg = -Math.round(nav.getNorthAngleDeg() * 2) * 0.5;
+  let northDeg;
+  if (skiing) {
+    camera.getWorldDirection(compassFwdTmp);
+    northDeg = (Math.atan2(compassFwdTmp.x, -compassFwdTmp.z) * 180) / Math.PI;
+  } else {
+    northDeg = nav.getNorthAngleDeg();
+  }
+  const compassDeg = -Math.round(northDeg * 2) * 0.5;
   if (compassDeg !== lastCompassDeg) {
     compassNeedle.style.transform = `rotate(${compassDeg}deg)`;
     lastCompassDeg = compassDeg;
@@ -681,7 +1082,7 @@ function animate() {
 
   if (shadowDirty) {
     const nowMs = performance.now();
-    if (lastShadowRenderTs === 0 || nowMs - lastShadowRenderTs >= SHADOW_MIN_INTERVAL_MS) {
+    if (lastShadowRenderTs === 0 || nowMs - lastShadowRenderTs >= shadowMinIntervalMs) {
       renderer.shadowMap.needsUpdate = true;
       shadowDirty = false;
       lastShadowRenderTs = nowMs;

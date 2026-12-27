@@ -1,6 +1,13 @@
 import * as THREE from "three";
 import { FOREST_STYLE, TERRAIN_PALETTE } from "./config.js";
 import { mergeColoredParts } from "./assets.js";
+import {
+  buildBotanicalTreeImpostor,
+  buildBotanicalTreeTier1,
+  buildBotanicalTreeTier2,
+  buildFacetedRockGeo,
+  createBotanicalConiferMaterial,
+} from "./vegetation.js";
 import { getAlpineRockNormalTexture, getAlpineRockTexture } from "./utils.js";
 
 /**
@@ -23,52 +30,73 @@ const ROCK_CULL_DIST = 3400;
 
 const SPECIES_KEYS = ["spruce", "pine", "larch", "snow_spruce"];
 
-// --- Simplified Tier 2 Standard Tree Geometry (shared by prototype & 99-chunk resort forest) ---
+// --- Rounded Organic Tier 2 Standard Tree Geometry (shared by prototype & 99-chunk resort forest) ---
 export function buildStandardTreeGeo(species) {
-  const mk = (geo, ty) => {
+  const mk = (geo, ty, sx = 1, sy = 1, sz = 1) => {
+    if (sx !== 1 || sy !== 1 || sz !== 1) geo.scale(sx, sy, sz);
     geo.translate(0, ty, 0);
     return geo;
   };
+  const softTier = (rb, rt, h, y, seed) => {
+    const g = new THREE.CylinderGeometry(rt, rb, h, 6, 1, false);
+    const pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i), py = pos.getY(i), z = pos.getZ(i);
+      const r = Math.hypot(x, z);
+      if (r > 1e-4) {
+        const ang = Math.atan2(z, x);
+        const v = py / h + 0.5;
+        const sc = (1.0 + Math.sin(v * Math.PI) * 0.14) * (1.0 + Math.sin(ang * 3.0 + seed) * 0.10);
+        x *= sc; z *= sc;
+        py -= Math.max(0, Math.sin(ang * 3.0 + seed)) * h * 0.15 * (1.0 - v);
+      }
+      pos.setXYZ(i, x, py + y, z);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
   if (species === "pine") {
     return mergeColoredParts([
-      { geo: mk(new THREE.CylinderGeometry(0.45, 0.85, 4.8, 5), 2.4), bottomHex: 0x4e3525, topHex: 0x734f36, gradient: true },
-      { geo: mk(new THREE.DodecahedronGeometry(4.6, 0), 7.6), bottomHex: 0x1f6448, topHex: 0x4ea86d, gradient: true },
-      { geo: mk(new THREE.DodecahedronGeometry(3.4, 0), 11.4), bottomHex: 0x2d8058, topHex: 0x6ec180, gradient: true },
-      { geo: mk(new THREE.SphereGeometry(1.7, 5, 4), 13.5), bottomHex: 0xd9e8f6, topHex: 0xf8fcff, gradient: true },
+      { geo: mk(new THREE.CylinderGeometry(0.44, 0.84, 4.8, 6), 2.4), bottomHex: 0x3b2619, topHex: 0x5c3c27, gradient: true },
+      { geo: mk(new THREE.SphereGeometry(4.4, 7, 5), 7.4, 1.06, 0.72, 1.0), bottomHex: 0x133e2e, topHex: 0x245e43, gradient: true },
+      { geo: mk(new THREE.SphereGeometry(3.5, 7, 4), 10.6, 0.98, 0.76, 1.06), bottomHex: 0x184b38, topHex: 0x2e6f4e, gradient: true },
+      { geo: mk(new THREE.SphereGeometry(2.1, 6, 3), 13.0, 1.0, 0.65, 1.0), bottomHex: 0xd6e6f5, topHex: 0xf6faff, gradient: true },
     ]);
   }
   if (species === "larch") {
     return mergeColoredParts([
-      { geo: mk(new THREE.CylinderGeometry(0.36, 0.72, 4.6, 5), 2.3), bottomHex: 0x543a28, topHex: 0x7a5438, gradient: true },
-      { geo: mk(new THREE.ConeGeometry(4.7, 6.2, 6), 7.4), bottomHex: 0x3f653c, topHex: 0x749950, gradient: true },
-      { geo: mk(new THREE.ConeGeometry(3.4, 6.0, 6), 11.4), bottomHex: 0x507a45, topHex: 0xa6a85d, gradient: true },
+      { geo: mk(new THREE.CylinderGeometry(0.36, 0.72, 4.6, 6), 2.3), bottomHex: 0x422c1d, topHex: 0x66442c, gradient: true },
+      { geo: softTier(4.8, 2.2, 5.8, 6.8, 0.9), bottomHex: 0x254226, topHex: 0x446736, gradient: true },
+      { geo: softTier(3.6, 1.4, 5.4, 10.8, 2.4), bottomHex: 0x31522e, topHex: 0x60783f, gradient: true },
+      { geo: mk(new THREE.SphereGeometry(1.75, 6, 4), 14.0, 1.0, 1.25, 1.0), bottomHex: 0x4a6337, topHex: 0x89844c, gradient: true },
     ]);
   }
   if (species === "snow_spruce") {
     return mergeColoredParts([
-      { geo: mk(new THREE.CylinderGeometry(0.38, 0.76, 3.8, 5), 1.9), bottomHex: 0x4a3426, topHex: 0x684b36, gradient: true },
-      { geo: mk(new THREE.ConeGeometry(5.1, 5.4, 6), 5.6), bottomHex: 0x1a4c40, topHex: 0x2f745f, gradient: true },
-      { geo: mk(new THREE.ConeGeometry(4.0, 4.8, 6), 8.8), bottomHex: 0x20594a, topHex: 0x4c8e78, gradient: true },
-      { geo: mk(new THREE.ConeGeometry(2.6, 4.0, 6), 11.8), bottomHex: 0x357866, topHex: 0xe6f0f8, gradient: true },
+      { geo: mk(new THREE.CylinderGeometry(0.38, 0.76, 3.8, 6), 1.9), bottomHex: 0x3a261a, topHex: 0x593b28, gradient: true },
+      { geo: softTier(5.3, 2.7, 5.0, 5.3, 1.2), bottomHex: 0x11362c, topHex: 0x1f5042, gradient: true },
+      { geo: softTier(4.1, 1.9, 4.6, 8.7, 2.9), bottomHex: 0x164135, topHex: 0x285e4e, gradient: true },
+      { geo: mk(new THREE.SphereGeometry(2.4, 6, 4), 12.0, 1.0, 0.95, 1.0), bottomHex: 0x225447, topHex: 0xdcebf7, gradient: true },
     ]);
   }
-  // spruce
+  // spruce (lush scalloped Valais spruce — light smooth-shaded organic profile!)
   return mergeColoredParts([
-    { geo: mk(new THREE.CylinderGeometry(0.40, 0.80, 4.2, 5), 2.1), bottomHex: 0x4b3324, topHex: 0x6b4a33, gradient: true },
-    { geo: mk(new THREE.ConeGeometry(5.4, 5.8, 6), 5.8), bottomHex: 0x1b5e42, topHex: 0x388c60, gradient: true },
-    { geo: mk(new THREE.ConeGeometry(4.1, 5.4, 6), 9.4), bottomHex: 0x267450, topHex: 0x4ea56e, gradient: true },
-    { geo: mk(new THREE.ConeGeometry(2.6, 4.4, 6), 12.6), bottomHex: 0x36905e, topHex: 0xf5fafe, gradient: true },
+    { geo: mk(new THREE.CylinderGeometry(0.40, 0.80, 4.2, 6), 2.1), bottomHex: 0x3b2619, topHex: 0x5c3c27, gradient: true },
+    { geo: softTier(5.6, 2.8, 5.2, 5.5, 0.4), bottomHex: 0x123a2c, topHex: 0x225940, gradient: true },
+    { geo: softTier(4.3, 1.9, 4.8, 9.1, 1.8), bottomHex: 0x164534, topHex: 0x2a6748, gradient: true },
+    { geo: mk(new THREE.SphereGeometry(2.2, 6, 4), 12.8, 1.0, 1.15, 1.0), bottomHex: 0x1f563e, topHex: 0x3d7d57, gradient: true },
+    { geo: mk(new THREE.SphereGeometry(1.4, 6, 3), 14.5, 1.0, 0.48, 1.0), bottomHex: 0xd7e7f6, topHex: 0xf6faff, gradient: true },
   ]);
 }
 
-// --- Tier 3 Distant Cross-Billboard Impostor (6 tris/tree, shared by prototype & resort forest) ---
+// --- Tier 3 Distant Cross-Billboard Impostor (6 tris/tree, deep cohesive winter pine palette) ---
 export function buildImpostorTreeGeo(species) {
   const palette = {
-    spruce: [0x1c5c42, 0x3c9163],
-    pine: [0x216549, 0x56af72],
-    larch: [0x446a3f, 0x9aa458],
-    snow_spruce: [0x20594d, 0xdfeefa],
-  }[species] || [0x1c5c42, 0x3c9163];
+    spruce: [0x113628, 0x255b42],
+    pine: [0x133c2c, 0x2b6549],
+    larch: [0x264028, 0x5f6b3e],
+    snow_spruce: [0x13372e, 0xd8e8f5],
+  }[species] || [0x113628, 0x255b42];
 
   const mkFin = (rotY) => {
     const g = new THREE.PlaneGeometry(8.8, 12.6);
@@ -87,54 +115,8 @@ export function buildImpostorTreeGeo(species) {
   ]);
 }
 
-// --- 4 Modular Stylized Valais Gneiss Rock Outcrop Geometries ---
 function buildStylizedRockGeo(variant) {
-  const seed = variant * 13.7 + 1.9;
-  function makeSlab(rx, ry, rz, tx, ty, tz, s) {
-    const g = new THREE.DodecahedronGeometry(1.0, 1);
-    const pos = g.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      let x = pos.getX(i);
-      let y = pos.getY(i);
-      let z = pos.getZ(i);
-      // Sculpted alpine gneiss strata: flattened top shelves, stepped sharp shoulders, deep seating
-      if (y > 0.22) y = 0.22 + (y - 0.22) * 0.35;
-      if (y < -0.25) y -= 0.45; // extend deeply into steep slope so zero floating discs
-      const strataStep = Math.floor((y + 1.0) * 2.2) * 0.04;
-      const n =
-        1.0 +
-        strataStep +
-        Math.sin(x * 3.1 + s) * 0.16 +
-        Math.cos(z * 2.9 - s * 1.1) * 0.15;
-      pos.setXYZ(i, x * rx * n + tx, y * ry * n + ty, z * rz * n + tz);
-    }
-    g.computeVertexNormals();
-    return g;
-  }
-
-  if (variant === 0) {
-    return mergeColoredParts([
-      { geo: makeSlab(7.2, 4.4, 5.6, 0, 2.2, 0, seed), bottomHex: 0x313847, topHex: 0x625d58, gradient: true },
-      { geo: makeSlab(4.8, 3.6, 4.2, -3.2, 3.4, 1.4, seed + 2.1), bottomHex: 0x2c3342, topHex: 0x6d675f, gradient: true },
-    ]);
-  }
-  if (variant === 1) {
-    return mergeColoredParts([
-      { geo: makeSlab(8.6, 3.8, 4.6, 0, 1.8, 0, seed), bottomHex: 0x2e3443, topHex: 0x68625b, gradient: true },
-      { geo: makeSlab(5.2, 5.2, 3.8, 2.6, 3.2, -0.8, seed + 3.4), bottomHex: 0x2a303f, topHex: 0x726b62, gradient: true },
-    ]);
-  }
-  if (variant === 2) {
-    return mergeColoredParts([
-      { geo: makeSlab(6.0, 5.4, 5.2, 0, 2.6, 0, seed), bottomHex: 0x29303f, topHex: 0x5f5a55, gradient: true },
-      { geo: makeSlab(4.4, 2.8, 4.8, 3.4, 1.5, 2.2, seed + 4.7), bottomHex: 0x343a49, topHex: 0x6c665f, gradient: true },
-      { geo: makeSlab(3.6, 3.2, 3.2, -2.8, 2.0, -2.4, seed + 6.2), bottomHex: 0x2b3241, topHex: 0x645f59, gradient: true },
-    ]);
-  }
-  return mergeColoredParts([
-    { geo: makeSlab(9.2, 3.0, 6.2, 0, 1.4, 0, seed), bottomHex: 0x303645, topHex: 0x67615a, gradient: true },
-    { geo: makeSlab(5.8, 3.4, 4.0, -1.8, 3.0, -0.6, seed + 5.1), bottomHex: 0x2c3342, topHex: 0x706960, gradient: true },
-  ]);
+  return buildFacetedRockGeo(variant);
 }
 
 function createProtoTreeMaterial() {
@@ -152,10 +134,20 @@ function createProtoTreeMaterial() {
     shader.uniforms.uTime = uniforms.uTime;
     shader.uniforms.uWindStrength = uniforms.uWindStrength;
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", `#include <common>\nuniform float uTime;\nuniform float uWindStrength;`)
+      .replace("#include <common>", `#include <common>\nuniform float uTime;\nuniform float uWindStrength;\nvarying vec3 vProtoTreeWN;\nvarying float vProtoTreeY;`)
+      .replace(
+        "#include <beginnormal_vertex>",
+        `#include <beginnormal_vertex>
+        #ifdef USE_INSTANCING
+          vProtoTreeWN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);
+        #else
+          vProtoTreeWN = normalize(mat3(modelMatrix) * objectNormal);
+        #endif`
+      )
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
+        vProtoTreeY = transformed.y;
         float hNorm = clamp(transformed.y / 17.0, 0.0, 1.2);
         float bend = hNorm * hNorm * uWindStrength;
         #ifdef USE_INSTANCING
@@ -167,31 +159,24 @@ function createProtoTreeMaterial() {
         transformed.x += gust * bend;
         transformed.z += cos(uTime * 0.85 + phase) * bend * 0.55;`
       );
-    // Natural top-down snow dusting from world normal — replaces harsh white horizontal rings!
-    shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vProtoTreeWN;`)
-      .replace(
-        "#include <beginnormal_vertex>",
-        `#include <beginnormal_vertex>
-        #ifdef USE_INSTANCING
-          vProtoTreeWN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);
-        #else
-          vProtoTreeWN = normalize(mat3(modelMatrix) * objectNormal);
-        #endif`
-      );
     shader.fragmentShader = shader.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vProtoTreeWN;`)
+      .replace("#include <common>", `#include <common>\nvarying vec3 vProtoTreeWN;\nvarying float vProtoTreeY;`)
       .replace(
         "#include <color_fragment>",
         `#include <color_fragment>
-        // Soften bright white horizontal stripes into cohesive emerald/pine, then apply gentle upward snow dusting
-        float isZebraWhite = smoothstep(0.66, 0.86, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.14, 0.34, 0.26), isZebraWhite * 0.78);
-        float topDust = smoothstep(0.62, 0.90, normalize(vProtoTreeWN).y);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.90, 0.94, 0.98), topDust * 0.42);`
+        // Rich deep Valais winter pine tone + rooted base AO + crisp upward snow dusting (matches environment.js!)
+        float isZebraWhite = smoothstep(0.68, 0.88, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.225, 0.175), isZebraWhite * 0.76);
+        vec3 deepPine = diffuseColor.rgb * vec3(0.70, 0.79, 0.83);
+        diffuseColor.rgb = mix(diffuseColor.rgb, deepPine, 0.58);
+        float baseAO = mix(0.66, 1.0, smoothstep(0.5, 5.2, vProtoTreeY));
+        diffuseColor.rgb *= baseAO;
+        float topDust = smoothstep(0.46, 0.84, normalize(vProtoTreeWN).y) * smoothstep(2.2, 5.0, vProtoTreeY);
+        vec3 snowCapCol = mix(vec3(0.84, 0.90, 0.96), vec3(0.96, 0.98, 1.0), topDust);
+        diffuseColor.rgb = mix(diffuseColor.rgb, snowCapCol, topDust * 0.62);`
       );
   };
-  mat.customProgramCacheKey = () => "crans-proto-tree-v2-snowdust";
+  mat.customProgramCacheKey = () => "crans-proto-tree-v4-valaiswinter";
   return { mat, uniforms };
 }
 
@@ -351,25 +336,20 @@ export async function loadPrototypeCorridor(assetRegistry, baseUrl = "/data/prot
   const root = new THREE.Group();
   root.name = "prototype_corridor_group";
 
-  const { mat: treeMat, uniforms: treeUniforms } = createProtoTreeMaterial();
+  const { mat: treeMat, depthMat: treeDepthMat, uniforms: treeUniforms } = createBotanicalConiferMaterial("proto");
   const { mat: rockMat, uniforms: rockUniforms } = createSnowOnRockMaterial();
 
-  // Build shared species geometries per tier
-  const tier1Geos = {
-    spruce: assetRegistry?.spruce?.geometry || buildStandardTreeGeo("spruce"),
-    pine: assetRegistry?.pine?.geometry || buildStandardTreeGeo("pine"),
-    larch: assetRegistry?.larch?.geometry || buildStandardTreeGeo("larch"),
-    snow_spruce: assetRegistry?.snow_spruce?.geometry || buildStandardTreeGeo("snow_spruce"),
-  };
-  const tier2Geos = Object.fromEntries(SPECIES_KEYS.map((k) => [k, buildStandardTreeGeo(k)]));
-  const tier3Geos = Object.fromEntries(SPECIES_KEYS.map((k) => [k, buildImpostorTreeGeo(k)]));
+  // Shared botanical species geometries per LOD tier (zero cupcake/cone stand-ins!)
+  const tier1Geos = Object.fromEntries(SPECIES_KEYS.map((k) => [k, buildBotanicalTreeTier1(k)]));
+  const tier2Geos = Object.fromEntries(SPECIES_KEYS.map((k) => [k, buildBotanicalTreeTier2(k)]));
+  const tier3Geos = Object.fromEntries(SPECIES_KEYS.map((k) => [k, buildBotanicalTreeImpostor(k)]));
   const rockGeos = [0, 1, 2, 3].map((v) => buildStylizedRockGeo(v));
 
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
-  const cDeep = new THREE.Color(0xb8dcd0);
-  const cCool = new THREE.Color(0xdcf0e8);
-  const cWarm = new THREE.Color(0xfffbe8);
+  const cDeep = new THREE.Color(0xa6bfb6);
+  const cCool = new THREE.Color(0xd2e2dc);
+  const cWarm = new THREE.Color(0xf2eedc);
 
   // Organize 12 spatial chunks (3 x 4 grid of 1 km x 1 km matching LV95 bounds)
   const { minX, minZ } = meta.boundsLocal;
@@ -391,16 +371,84 @@ export async function loadPrototypeCorridor(assetRegistry, baseUrl = "/data/prot
   });
 
   // Unpack trees Float32[8]: [x, y, z, scaleXZ, scaleY, yaw, species, chunkIdx]
+  // Also build a 10 m spatial hash for O(1) skiing trunk collision & camera clearance.
+  const TREE_CELL_M = 10;
+  const treeGrid = new Map();
   const treesArr = new Float32Array(treesBuf);
   const totalTrees = treesArr.length / 8;
   for (let i = 0; i < totalTrees; i++) {
     const b = i * 8;
+    const tx = treesArr[b];
+    const ty = treesArr[b + 1];
+    const tz = treesArr[b + 2];
+    const scaleXZ = treesArr[b + 3];
     const sp = Math.min(Math.max(Math.round(treesArr[b + 6]), 0), 3);
     const ci = Math.min(Math.max(Math.round(treesArr[b + 7]), 0), numChunks - 1);
     chunkBuckets[ci].treesBySpecies[sp].push([
-      treesArr[b], treesArr[b + 1], treesArr[b + 2], treesArr[b + 3], treesArr[b + 4], treesArr[b + 5],
+      tx, ty, tz, scaleXZ, treesArr[b + 4], treesArr[b + 5],
       (i * 0.6180339887) % 1.0, // deterministic tint seed
     ]);
+    const cellKey = `${Math.floor(tx / TREE_CELL_M)},${Math.floor(tz / TREE_CELL_M)}`;
+    let bucket = treeGrid.get(cellKey);
+    if (!bucket) {
+      bucket = [];
+      treeGrid.set(cellKey, bucket);
+    }
+    bucket.push(tx, ty, tz, Math.max(0.32, 0.42 * scaleXZ));
+  }
+
+  function queryTreeCollision(x, z, skierRadius = 0.52, out = null) {
+    if (!enabled || !treesVisible) return null;
+    const cx = Math.floor(x / TREE_CELL_M);
+    const cz = Math.floor(z / TREE_CELL_M);
+    let bestOverlap = 0;
+    let bestTx = 0;
+    let bestTy = 0;
+    let bestTz = 0;
+    let bestR = 0;
+    let bestDist = 0;
+    let found = false;
+
+    for (let dz = -1; dz <= 1; dz++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const bucket = treeGrid.get(`${cx + dx},${cz + dz}`);
+        if (!bucket) continue;
+        for (let i = 0; i < bucket.length; i += 4) {
+          const tx = bucket[i];
+          const tz = bucket[i + 2];
+          const tr = bucket[i + 3];
+          const rx = x - tx;
+          const rz = z - tz;
+          const dist = Math.hypot(rx, rz);
+          const minDist = tr + skierRadius;
+          if (dist < minDist) {
+            const overlap = minDist - dist;
+            if (overlap > bestOverlap) {
+              bestOverlap = overlap;
+              bestTx = tx;
+              bestTy = bucket[i + 1];
+              bestTz = tz;
+              bestR = tr;
+              bestDist = dist;
+              found = true;
+            }
+          }
+        }
+      }
+    }
+
+    if (!found) return null;
+    const res = out || {};
+    res.hit = true;
+    res.x = bestTx;
+    res.y = bestTy;
+    res.z = bestTz;
+    res.radius = bestR;
+    res.dx = x - bestTx;
+    res.dz = z - bestTz;
+    res.dist = bestDist;
+    res.overlap = bestOverlap;
+    return res;
   }
 
   // Load single-draw-call contour-aligned terrain-integrated cliff buttress mesh (replaces isolated blobs!)
@@ -433,6 +481,7 @@ export async function loadPrototypeCorridor(assetRegistry, baseUrl = "/data/prot
   function populateTreePool(name, geo, list) {
     const mesh = new THREE.InstancedMesh(geo, treeMat, list.length);
     mesh.name = name;
+    mesh.customDepthMaterial = treeDepthMat;
     mesh.receiveShadow = true;
     mesh.castShadow = false;
     for (let i = 0; i < list.length; i++) {
@@ -519,21 +568,34 @@ export async function loadPrototypeCorridor(assetRegistry, baseUrl = "/data/prot
         tier = dist < TIER1_DIST ? 1 : 2;
       }
       const castSh = treesVisible && dist <= SHADOW_DIST;
-      if (tier !== ch.activeTier || !treesVisible) {
+      const castT2Sh = castSh && dist < 950;
+      if (tier !== ch.activeTier || ch.lastTreesVisible !== treesVisible) {
         ch.activeTier = treesVisible ? tier : -1;
+        ch.lastTreesVisible = treesVisible;
         for (const m of ch.t1Meshes) m.visible = treesVisible && tier === 1;
         for (const m of ch.t2Meshes) m.visible = treesVisible && tier === 2;
         for (const m of ch.t3Meshes) m.visible = treesVisible && tier === 3;
       }
-      for (const m of ch.t1Meshes) m.castShadow = castSh;
-      for (const m of ch.t2Meshes) m.castShadow = castSh && dist < 950;
+      if (ch.lastCastSh !== castSh) {
+        ch.lastCastSh = castSh;
+        for (const m of ch.t1Meshes) m.castShadow = castSh;
+      }
+      if (ch.lastCastT2Sh !== castT2Sh) {
+        ch.lastCastT2Sh = castT2Sh;
+        for (const m of ch.t2Meshes) m.castShadow = castT2Sh;
+      }
       const showRocks = rocksVisible && dist <= ROCK_CULL_DIST;
-      for (const m of ch.rockMeshes) {
-        m.visible = showRocks;
-        m.castShadow = showRocks && dist <= SHADOW_DIST;
+      const rockSh = showRocks && dist <= SHADOW_DIST;
+      if (ch.lastShowRocks !== showRocks || ch.lastRockSh !== rockSh) {
+        ch.lastShowRocks = showRocks;
+        ch.lastRockSh = rockSh;
+        for (const m of ch.rockMeshes) {
+          m.visible = showRocks;
+          m.castShadow = rockSh;
+        }
       }
     }
-    if (cliffMesh) cliffMesh.visible = rocksVisible;
+    if (cliffMesh && cliffMesh.visible !== rocksVisible) cliffMesh.visible = rocksVisible;
   }
 
   return {
@@ -542,6 +604,7 @@ export async function loadPrototypeCorridor(assetRegistry, baseUrl = "/data/prot
     protoForestTex,
     protoPisteTex,
     counts: { trees: totalTrees, rocks: totalRocks, chunks: numChunks },
+    queryTreeCollision,
     update,
     isEnabled: () => enabled,
     setEnabled(val) {

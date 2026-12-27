@@ -2,6 +2,7 @@ import * as THREE from "three";
 import { BUILDING_STYLE, FOREST_STYLE, PISTE_POLE_STYLE, SKIER_STYLE } from "./config.js";
 import {
   buildAlpineLodgeFallback,
+  buildAlpineTowerFallback,
   buildChaletVariantBFallback,
   buildCivicFallback,
   buildHotelFallback,
@@ -9,7 +10,12 @@ import {
   createWindowGlowMaterial,
   mergeColoredParts,
 } from "./assets.js";
-import { buildImpostorTreeGeo, buildStandardTreeGeo } from "./prototypeCorridor.js";
+import {
+  buildBotanicalTreeImpostor,
+  buildBotanicalTreeTier1,
+  buildBotanicalTreeTier2,
+  createBotanicalConiferMaterial,
+} from "./vegetation.js";
 import {
   buildPolylineLut,
   getArchitecturalTextures,
@@ -145,7 +151,7 @@ function createSwayingConiferMaterial() {
   };
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
-    roughness: 0.84,
+    roughness: 0.86,
     metalness: 0.0,
     flatShading: false,
   });
@@ -157,11 +163,23 @@ function createSwayingConiferMaterial() {
         "#include <common>",
         `#include <common>
         uniform float uTime;
-        uniform float uWindStrength;`
+        uniform float uWindStrength;
+        varying vec3 vEnvTreeWN;
+        varying float vEnvTreeY;`
+      )
+      .replace(
+        "#include <beginnormal_vertex>",
+        `#include <beginnormal_vertex>
+        #ifdef USE_INSTANCING
+          vEnvTreeWN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * objectNormal);
+        #else
+          vEnvTreeWN = normalize(mat3(modelMatrix) * objectNormal);
+        #endif`
       )
       .replace(
         "#include <begin_vertex>",
         `#include <begin_vertex>
+        vEnvTreeY = transformed.y;
         // Zero-CPU GPU wind sway: bends upper boughs gently, anchored at base (y <= 0)
         float hNorm = clamp(transformed.y / 17.0, 0.0, 1.2);
         float bend = hNorm * hNorm * uWindStrength;
@@ -174,8 +192,26 @@ function createSwayingConiferMaterial() {
         transformed.x += gust * bend;
         transformed.z += cos(uTime * 0.85 + phase) * bend * 0.55;`
       );
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", `#include <common>\nvarying vec3 vEnvTreeWN;\nvarying float vEnvTreeY;`)
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        // Rich deep Valais winter conifer palette + rooted ground AO + crisp upward snow dusting
+        float isZebraWhite = smoothstep(0.68, 0.88, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.085, 0.225, 0.175), isZebraWhite * 0.76);
+        vec3 deepPine = diffuseColor.rgb * vec3(0.70, 0.79, 0.83);
+        diffuseColor.rgb = mix(diffuseColor.rgb, deepPine, 0.58);
+        // Subtle dark base AO where tree trunks & lower boughs meet winter snow
+        float baseAO = mix(0.66, 1.0, smoothstep(0.5, 5.2, vEnvTreeY));
+        diffuseColor.rgb *= baseAO;
+        // Crisp winter snow resting on upward-facing boughs (never muddy or neon)
+        float topDust = smoothstep(0.46, 0.84, normalize(vEnvTreeWN).y) * smoothstep(2.2, 5.0, vEnvTreeY);
+        vec3 snowCapCol = mix(vec3(0.84, 0.90, 0.96), vec3(0.96, 0.98, 1.0), topDust);
+        diffuseColor.rgb = mix(diffuseColor.rgb, snowCapCol, topDust * 0.62);`
+      );
   };
-  mat.customProgramCacheKey = () => "crans-montana-swaying-conifer-v4-chunked";
+  mat.customProgramCacheKey = () => "crans-montana-swaying-conifer-v6-valaiswinter";
   return { mat, uniforms };
 }
 
@@ -285,29 +321,24 @@ export function createAlpineForest(
     }
   }
 
-  const { mat, uniforms } = createSwayingConiferMaterial();
+  const { mat, depthMat, uniforms } = createBotanicalConiferMaterial("forest");
   const group = new THREE.Group();
   group.name = "environment_forest";
 
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
-  // Bright, harmonious painterly foliage modulation (preserves rich emerald/sage/snow vertex colors!)
-  const cCool = new THREE.Color(0xdcf0e8);
-  const cWarm = new THREE.Color(0xfffbe8);
-  const cDeep = new THREE.Color(0xb8dcd0);
+  // Cohesive cool-emerald Valais winter modulation (rich, natural, zero neon mint specks!)
+  const cCool = new THREE.Color(0xd2e2dc);
+  const cWarm = new THREE.Color(0xf2eedc);
+  const cDeep = new THREE.Color(0xa6bfb6);
 
   // Spatial 1 km x 1 km chunking matching terrain manifest.chunkGrid (9 x 11 = 99 chunks)
-  // Enables per-chunk frustum culling, 3-tier distance LOD w/ hysteresis, and zero-cost prototype hide-box!
+  // Enables per-chunk frustum culling, 3-tier botanical LOD w/ hysteresis, and zero-cost prototype hide-box!
   const chunkSizeM = manifest.chunkGrid?.chunkSizeM || 1000;
   const SPECIES_KEYS = ["spruce", "pine", "larch", "snow_spruce"];
-  const tier1Geos = {
-    spruce: assetRegistry?.spruce?.geometry,
-    pine: assetRegistry?.pine?.geometry,
-    larch: assetRegistry?.larch?.geometry,
-    snow_spruce: assetRegistry?.snow_spruce?.geometry,
-  };
-  const tier2Geos = Object.fromEntries(SPECIES_KEYS.map((k) => [k, buildStandardTreeGeo(k)]));
-  const tier3Geos = Object.fromEntries(SPECIES_KEYS.map((k) => [k, buildImpostorTreeGeo(k)]));
+  const tier1Geos = Object.fromEntries(SPECIES_KEYS.map((k) => [k, buildBotanicalTreeTier1(k)]));
+  const tier2Geos = Object.fromEntries(SPECIES_KEYS.map((k) => [k, buildBotanicalTreeTier2(k)]));
+  const tier3Geos = Object.fromEntries(SPECIES_KEYS.map((k) => [k, buildBotanicalTreeImpostor(k)]));
 
   const chunkMap = new Map();
   function bucketTree(speciesKey, entry) {
@@ -351,6 +382,7 @@ export function createAlpineForest(
   function buildPool(name, geom, list) {
     const mesh = new THREE.InstancedMesh(geom, mat, list.length);
     mesh.name = name;
+    mesh.customDepthMaterial = depthMat;
     mesh.castShadow = false;
     mesh.receiveShadow = true;
     for (let i = 0; i < list.length; i++) {
@@ -392,11 +424,11 @@ export function createAlpineForest(
   }
 
   // Distance LOD thresholds with hysteresis (prevents rapid popping near boundaries)
-  const T1_DIST = 520;
-  const T2_DIST = 2600; // keeps rounded conifer silhouettes clean across village & mid-mountain foreground!
+  let T1_DIST = 520;
+  let T2_DIST = 2600; // keeps rounded conifer silhouettes clean across village & mid-mountain foreground!
   const HYST = 120;
-  const SHADOW_DIST = 1100;
-  const MAX_VISIBLE_DIST = 9500;
+  let SHADOW_DIST = 1100;
+  let MAX_VISIBLE_DIST = 9500;
   let hideEnabled = false;
   let hideBox = null;
   let lastTierStats = { totalChunks: chunks.length, visibleChunks: chunks.length, hiddenByProto: 0, t1: 0, t2: 0, t3: 0 };
@@ -458,6 +490,18 @@ export function createAlpineForest(
     treeCount: spruceList.length + pineList.length + larchList.length + snowSpruceList.length,
     updateForest,
     getStats: () => lastTierStats,
+    setWindStrength(strength) {
+      if (typeof strength === "number" && Number.isFinite(strength)) {
+        uniforms.uWindStrength.value = strength;
+      }
+    },
+    setQualitySettings({ t1Dist, t2Dist, maxVisibleDist, shadowDist } = {}) {
+      if (typeof t1Dist === "number") T1_DIST = t1Dist;
+      if (typeof t2Dist === "number") T2_DIST = t2Dist;
+      if (typeof maxVisibleDist === "number") MAX_VISIBLE_DIST = maxVisibleDist;
+      if (typeof shadowDist === "number") SHADOW_DIST = shadowDist;
+      for (const ch of chunks) ch.activeTier = -1;
+    },
     setHideBox(enabled, boundsLocal) {
       hideEnabled = Boolean(enabled);
       if (boundsLocal) hideBox = boundsLocal;
@@ -490,16 +534,16 @@ export function createPisteMarkerPoles(pistePropsData) {
   // Build authentic Swiss SKUS piste pole geometry (deep -0.8 m base collar + shaft + uphill-facing round disc)
   function buildSwissPoleGeo(isLeftEdge) {
     const parts = [
-      // Dark snow-base collar planted -0.8 m below terrain so zero poles ever float on slopes
-      { geo: new THREE.CylinderGeometry(0.14, 0.16, 1.0, 6), ty: -0.3, hex: 0x262d36 },
-      // Main difficulty-colored shaft (white so instanceColor tints blue/red/black!)
-      { geo: new THREE.CylinderGeometry(0.09, 0.11, 2.35, 6), ty: 1.25, hex: 0xffffff },
+      // Dark snow-base collar planted below terrain so zero poles ever float on slopes
+      { geo: new THREE.CylinderGeometry(0.062, 0.072, 0.9, 6), ty: -0.3, hex: 0x262d36 },
+      // Main difficulty-colored shaft (authentic 1:1 Swiss SKUS proportions)
+      { geo: new THREE.CylinderGeometry(0.036, 0.046, 1.95, 6), ty: 1.0, hex: 0xffffff },
       // High-vis Swiss left-edge neon-orange top band (or crisp white ring on right edge)
-      { geo: new THREE.CylinderGeometry(0.105, 0.105, 0.34, 6), ty: 2.28, hex: isLeftEdge ? 0xff5a1f : 0xf4f7fb },
+      { geo: new THREE.CylinderGeometry(0.045, 0.045, 0.28, 6), ty: 1.84, hex: isLeftEdge ? 0xff5a1f : 0xf4f7fb },
       // White outer rim of round Swiss piste marker disc facing uphill (+Z)
-      { geo: new THREE.CylinderGeometry(0.30, 0.30, 0.06, 10), ty: 2.68, rx: Math.PI / 2, hex: 0xf4f7fb },
+      { geo: new THREE.CylinderGeometry(0.17, 0.17, 0.045, 10), ty: 2.14, rx: Math.PI / 2, hex: 0xf4f7fb },
       // Colored center disc facing oncoming skiers
-      { geo: new THREE.CylinderGeometry(0.24, 0.24, 0.08, 10), ty: 2.68, rx: Math.PI / 2, hex: 0xffffff },
+      { geo: new THREE.CylinderGeometry(0.135, 0.135, 0.055, 10), ty: 2.14, rx: Math.PI / 2, hex: 0xffffff },
     ];
     let vTot = 0, iTot = 0;
     for (const p of parts) {
@@ -730,7 +774,12 @@ export function createSnowSpindrift(particleCount = 1800) {
     uniforms.uTint.value.copy(color);
   }
 
-  return { points, updateSnow, setTint };
+  function setDrawFraction(fraction) {
+    const f = Math.min(Math.max(Number(fraction) || 0, 0), 1);
+    geom.setDrawRange(0, Math.round(particleCount * f));
+  }
+
+  return { points, updateSnow, setTint, setDrawFraction };
 }
 
 export function createAmbientSkiers(pistes, sampleTerrain, assetRegistry) {
@@ -903,12 +952,12 @@ export function createSkyDome() {
   const uniforms = {
     uTime: { value: 0 },
     uSunDir: { value: new THREE.Vector3(0.0, 0.38, 0.92).normalize() },
-    uZenithColor: { value: new THREE.Color(0x6e9ed2) },
-    uHorizonColor: { value: new THREE.Color(0xd2e3f2) },
-    uSunGlowColor: { value: new THREE.Color(0xfff4dd) },
+    uZenithColor: { value: new THREE.Color(0x2561b2) },
+    uHorizonColor: { value: new THREE.Color(0xd6e7f7) },
+    uSunGlowColor: { value: new THREE.Color(0xffe8b8) },
   };
 
-  const geom = new THREE.SphereGeometry(54000, 28, 18);
+  const geom = new THREE.SphereGeometry(54000, 40, 24);
   const mat = new THREE.ShaderMaterial({
     uniforms,
     side: THREE.BackSide,
@@ -930,47 +979,57 @@ export function createSkyDome() {
       uniform vec3 uSunGlowColor;
       varying vec3 vWorldDir;
 
-      float sHash(vec2 p) {
-        p = fract(p * vec2(123.34, 456.21));
-        p += dot(p, p + 45.32);
-        return fract(p.x * p.y);
-      }
-
-      float sNoise(vec2 p) {
-        vec2 i = floor(p);
-        vec2 f = fract(p);
-        f = f * f * (3.0 - 2.0 * f);
-        return mix(
-          mix(sHash(i), sHash(i + vec2(1.0, 0.0)), f.x),
-          mix(sHash(i + vec2(0.0, 1.0)), sHash(i + vec2(1.0, 1.0)), f.x),
-          f.y
-        );
+      // Seamless trigonometric sky cloud field (zero grid/hash discontinuities or square seams!)
+      float cirrusWave(vec2 p) {
+        float v = 0.0;
+        v += sin(p.x * 1.15 + sin(p.y * 0.85) * 1.4) * 0.50;
+        v += sin(p.y * 1.65 - cos(p.x * 1.05 + 1.3) * 1.2) * 0.30;
+        v += sin((p.x + p.y) * 2.45 + 0.7) * 0.14;
+        v += cos((p.x * 1.8 - p.y * 2.1) * 1.9 + 2.1) * 0.06;
+        return v * 0.5 + 0.5;
       }
 
       void main() {
         vec3 d = normalize(vWorldDir);
-        float elev = clamp(d.y, 0.0, 1.0);
-        float grad = pow(elev, 0.46);
+        vec3 sunD = normalize(uSunDir);
+
+        // Smooth symmetric horizon wrap (eliminates infinite-slope seam at d.y = 0 from high altitudes!)
+        float gradT = smoothstep(-0.08, 0.62, d.y);
+        float grad = pow(gradT, 0.85);
         vec3 sky = mix(uHorizonColor, uZenithColor, grad);
-        float sunAmt = max(dot(d, normalize(uSunDir)), 0.0);
+        // Below horizon smoothly melts into soft valley mist color
+        float subH = smoothstep(0.02, -0.22, d.y);
+        sky = mix(sky, mix(uHorizonColor, uZenithColor, 0.08), subH * 0.55);
 
-        // Warm atmospheric horizon scatter toward sun
-        float horizonBand = pow(1.0 - elev, 2.9);
-        float warmHorizon = pow(sunAmt, 2.6) * horizonBand * 0.65;
-        float solarDisk = pow(sunAmt, 18.0) * 0.24 + pow(sunAmt, 240.0) * 0.78;
-        sky = mix(sky, uSunGlowColor, clamp(warmHorizon, 0.0, 0.72));
-        sky += uSunGlowColor * solarDisk;
+        float sunAmt = max(dot(d, sunD), 0.0);
+        // Mie forward-scattering horizon glow & clean solar limb aureole
+        float elevPos = clamp(d.y * 0.85 + 0.15, 0.0, 1.0);
+        float horizonBand = pow(1.0 - elevPos, 2.8);
+        float warmHorizon = pow(sunAmt, 2.0) * horizonBand * 0.58;
+        float aureole = pow(sunAmt, 14.0) * 0.18 + pow(sunAmt, 140.0) * 0.42;
+        float sunDisc = smoothstep(0.9982, 0.9994, sunAmt) * 0.85;
+        sky = mix(sky, uSunGlowColor, clamp(warmHorizon, 0.0, 0.65));
+        sky += uSunGlowColor * (aureole + sunDisc);
 
-        // Subtle high-altitude drifting alpine cirrus wisps
-        if (d.y > 0.04) {
-          vec2 skyUv = (d.xz / (d.y + 0.18)) * 0.75 + vec2(uTime * 0.0045, uTime * 0.0018);
-          float c1 = sNoise(skyUv * 1.8);
-          float c2 = sNoise(skyUv * 4.2 + vec2(3.7, -2.1));
-          float wisp = smoothstep(0.56, 0.88, c1 * 0.68 + c2 * 0.32);
-          float elevFade = smoothstep(0.04, 0.22, d.y) * (1.0 - smoothstep(0.65, 0.95, d.y));
-          vec3 cloudLit = mix(vec3(0.95, 0.97, 1.0), uSunGlowColor, 0.32 + 0.48 * pow(sunAmt, 2.0));
-          sky = mix(sky, cloudLit, wisp * elevFade * 0.38);
+        // Silky, completely seamless high-altitude alpine cirrus wisps
+        if (d.y > -0.02) {
+          float safeY = max(d.y, 0.02) + 0.28;
+          vec2 skyUv = (d.xz / safeY) * 0.95 + vec2(uTime * 0.0040, uTime * 0.0014);
+          vec2 warp = vec2(
+            sin(skyUv.y * 1.1 + uTime * 0.002),
+            cos(skyUv.x * 0.9 - uTime * 0.0015)
+          ) * 0.35;
+          float c1 = cirrusWave(skyUv * 1.35 + warp);
+          float c2 = cirrusWave(skyUv * 2.75 - warp * 0.7 + vec2(2.4, -1.7));
+          float wisp = smoothstep(0.58, 0.92, c1 * 0.65 + c2 * 0.35);
+          float elevFade = smoothstep(0.0, 0.22, d.y) * (1.0 - smoothstep(0.62, 0.94, d.y));
+          vec3 cloudLit = mix(vec3(0.96, 0.98, 1.0), uSunGlowColor, 0.28 + 0.52 * pow(sunAmt, 2.2));
+          sky = mix(sky, cloudLit, wisp * elevFade * 0.30);
         }
+
+        // Subtle screen-space dither to eliminate 8-bit sky banding
+        float dither = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.004;
+        sky = max(sky + vec3(dither), vec3(0.0));
 
         gl_FragColor = vec4(sky, 1.0);
       }
@@ -1007,7 +1066,7 @@ export function createSwissBuildings3DPilot(pilotMeta, binBuffer) {
   const wallFloats = new Float32Array(binBuffer, 0, pilotMeta.wallFloatCount);
   const roofFloats = new Float32Array(binBuffer, pilotMeta.wallFloatCount * 4, pilotMeta.roofFloatCount);
 
-  function buildPartMesh(posArr, kindVal, baseRgb) {
+  function buildPartMesh(posArr, kindVal, ranges, isRoof) {
     const vCount = posArr.length / 3;
     const geom = new THREE.BufferGeometry();
     geom.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
@@ -1015,11 +1074,61 @@ export function createSwissBuildings3DPilot(pilotMeta, binBuffer) {
 
     const cols = new Float32Array(vCount * 3);
     const kinds = new Float32Array(vCount);
-    for (let i = 0; i < vCount; i++) {
-      cols[i * 3] = baseRgb[0];
-      cols[i * 3 + 1] = baseRgb[1];
-      cols[i * 3 + 2] = baseRgb[2];
-      kinds[i] = kindVal;
+    // Exact per-building deterministic UUID colors (eliminates 22-24 m checkerboard patches!)
+    const wallPalette = [
+      [0.60, 0.38, 0.23], // rich weathered Valais larch
+      [0.78, 0.70, 0.59], // warm alpine cream stucco
+      [0.68, 0.54, 0.38], // warm sunlit ochre
+      [0.44, 0.29, 0.20], // deep aged chestnut chalet timber
+      [0.68, 0.66, 0.62], // crisp Swiss alpine limestone
+    ];
+    const roofPalette = [
+      [0.10, 0.13, 0.19], // deep anthracite slate
+      [0.14, 0.18, 0.25], // alpine blue-slate
+      [0.24, 0.14, 0.09], // warm cedar shingle
+      [0.34, 0.15, 0.11], // muted Valais terracotta
+    ];
+
+    if (Array.isArray(ranges) && ranges.length > 0) {
+      let vCursor = 0;
+      for (let bi = 0; bi < ranges.length; bi++) {
+        const [triCnt, wSeed, rSeed, hM] = ranges[bi];
+        const bVerts = Math.min(triCnt * 3, vCount - vCursor);
+        let rgb;
+        if (isRoof) {
+          // Taller residences / civic blocks favor dark slate; chalets mix slate, cedar & muted terracotta
+          if (hM >= 15.0) {
+            rgb = rSeed < 0.72 ? roofPalette[0] : roofPalette[1];
+          } else {
+            rgb = rSeed < 0.42 ? roofPalette[0] : rSeed < 0.64 ? roofPalette[1] : rSeed < 0.85 ? roofPalette[2] : roofPalette[3];
+          }
+        } else {
+          if (hM >= 16.0) {
+            rgb = wSeed < 0.48 ? wallPalette[1] : wSeed < 0.76 ? wallPalette[4] : wallPalette[2];
+          } else {
+            rgb = wSeed < 0.38 ? wallPalette[0] : wSeed < 0.64 ? wallPalette[1] : wSeed < 0.82 ? wallPalette[3] : wallPalette[2];
+          }
+        }
+        for (let k = 0; k < bVerts; k++) {
+          const i = vCursor + k;
+          cols[i * 3] = rgb[0];
+          cols[i * 3 + 1] = rgb[1];
+          cols[i * 3 + 2] = rgb[2];
+          kinds[i] = kindVal;
+        }
+        vCursor += bVerts;
+      }
+      for (let i = vCursor; i < vCount; i++) {
+        const fb = isRoof ? roofPalette[0] : wallPalette[1];
+        cols[i * 3] = fb[0]; cols[i * 3 + 1] = fb[1]; cols[i * 3 + 2] = fb[2];
+        kinds[i] = kindVal;
+      }
+    } else {
+      const fb = isRoof ? roofPalette[0] : wallPalette[0];
+      for (let i = 0; i < vCount; i++) {
+        cols[i * 3] = fb[0]; cols[i * 3 + 1] = fb[1]; cols[i * 3 + 2] = fb[2];
+        kinds[i] = kindVal;
+      }
     }
     geom.setAttribute("color", new THREE.BufferAttribute(cols, 3));
     geom.setAttribute("aKind", new THREE.BufferAttribute(kinds, 1));
@@ -1033,12 +1142,12 @@ export function createSwissBuildings3DPilot(pilotMeta, binBuffer) {
   });
   wallMat.side = THREE.DoubleSide; // swisstopo TIN faces can have mixed winding
 
-  // Dedicated slope-aware winter roof material (matches standing-seam slate + snow blanket on procedural chalets)
+  // Dedicated slope-aware winter roof material (per-building vertex color + standing-seam slate + restrained snow!)
   const archTex = getArchitecturalTextures();
   const roofMat = new THREE.MeshStandardMaterial({
-    color: 0x3b424c,
-    roughness: 0.62,
-    metalness: 0.22,
+    vertexColors: true,
+    roughness: 0.60,
+    metalness: 0.20,
     flatShading: true,
     side: THREE.DoubleSide,
   });
@@ -1083,36 +1192,33 @@ export function createSwissBuildings3DPilot(pilotMeta, binBuffer) {
       .replace(
         "#include <color_fragment>",
         `#include <color_fragment>
-        // Richer handcrafted Valais roof palette: dark slate, warm cedar-brown, and muted terracotta-shingle
-        // with sculpted snow pillows only on gentler upper surfaces so roofs pop crisply against village snow!
+        // Exact per-building roof color (slate / blue-slate / cedar / terracotta) with standing-seam ribs
+        // and patchy wind-drifted snow so flat & pitched village roofs pop crisply against winter snow!
         float roofSlopeY = abs(normalize(vSbRoofNorm).y);
-        float roofPatch = sbHash(floor(vSbRoofPos.xz * 0.045));
         vec3 slateSample = texture2D(uRoofTex, vSbRoofPos.xz * 0.16).rgb;
-        vec3 colSlate = vec3(0.22, 0.26, 0.33);
-        vec3 colTimberRoof = vec3(0.38, 0.25, 0.18);
-        vec3 colTerra = vec3(0.49, 0.26, 0.20);
-        vec3 roofBase = roofPatch < 0.52 ? colSlate : (roofPatch < 0.84 ? colTimberRoof : colTerra);
-        vec3 slateCol = mix(roofBase, roofBase * slateSample * 1.9, 0.45);
-        float drift = sbNoise(vSbRoofPos.xz * 0.11) * 0.6 + sbNoise(vSbRoofPos.xz * 0.31 + vec2(3.7, -2.1)) * 0.4;
-        float snowCov = smoothstep(0.62, 0.90, roofSlopeY + (drift - 0.5) * 0.20) * 0.78;
-        vec3 snowCol = mix(vec3(0.86, 0.90, 0.96), vec3(0.97, 0.98, 1.0), clamp(roofSlopeY * 0.75 + drift * 0.25, 0.0, 1.0));
+        vec3 roofBase = diffuseColor.rgb;
+        vec3 slateCol = mix(roofBase, roofBase * slateSample * 1.85, 0.42);
+        float drift = sbNoise(vSbRoofPos.xz * 0.095) * 0.62 + sbNoise(vSbRoofPos.xz * 0.28 + vec2(3.7, -2.1)) * 0.38;
+        float driftPatch = smoothstep(0.50, 0.86, drift);
+        float snowCov = smoothstep(0.78, 0.97, roofSlopeY) * driftPatch * 0.34;
+        vec3 snowCol = mix(vec3(0.84, 0.89, 0.96), vec3(0.96, 0.98, 1.0), clamp(roofSlopeY * 0.72 + drift * 0.28, 0.0, 1.0));
         diffuseColor.rgb = mix(slateCol, snowCol, snowCov);`
       )
       .replace(
         "#include <roughnessmap_fragment>",
         `#include <roughnessmap_fragment>
-        roughnessFactor = mix(0.46, 0.88, snowCov);`
+        roughnessFactor = mix(0.52, 0.88, snowCov);`
       )
       .replace(
         "#include <metalnessmap_fragment>",
         `#include <metalnessmap_fragment>
-        metalnessFactor = mix(0.36, 0.0, snowCov);`
+        metalnessFactor = mix(0.28, 0.0, snowCov);`
       );
   };
-  roofMat.customProgramCacheKey = () => "crans-montana-sb3d-roof-snow-v1";
+  roofMat.customProgramCacheKey = () => "crans-montana-sb3d-roof-snow-v3-crisp";
 
-  const wallGeo = buildPartMesh(wallFloats, 1.0, [0.80, 0.64, 0.47]);
-  const roofGeo = buildPartMesh(roofFloats, 3.0, [0.28, 0.30, 0.36]);
+  const wallGeo = buildPartMesh(wallFloats, 1.0, pilotMeta.wallRanges, false);
+  const roofGeo = buildPartMesh(roofFloats, 3.0, pilotMeta.roofRanges, true);
 
   const wallMesh = new THREE.Mesh(wallGeo, wallMat);
   wallMesh.name = "swissbuildings3d_walls";
@@ -1149,6 +1255,7 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
   const restaurants = [];
   const stationLandmarks = [];
   const hotels = [];
+  const alpineTowers = [];
   const civicBuildings = [];
   const slopeLodges = [];
   const apartments = [];
@@ -1159,7 +1266,11 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
 
   for (const b of list) {
     if (excludedSet.has(b.osmId)) continue;
-    const arch = b.archetype || "chalet";
+    let arch = b.archetype || "chalet";
+    // Promote major unmatched alpine station landmarks (Les Violettes & Plaine Morte summit)
+    if (b.osmId === "way/214359863" || b.osmId === "way/243101279") {
+      arch = "station_landmark";
+    }
     const isHospitality = arch === "restaurant" || arch === "hotel" || b.tourism === "hotel";
     const isStationLm = arch === "station_landmark";
     const isChetzeron = b.osmId === "way/891557723" || (b.name || "").toLowerCase().includes("chetzeron");
@@ -1187,6 +1298,9 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
       stationLandmarks.push(b);
     } else if (arch === "hotel") {
       hotels.push(b);
+    } else if (arch === "apartment" && (b.h || 0) >= 20.0) {
+      // Iconic Aminona stepped-balcony towers (Diadème, Églantine, Gentianes) & tall residences
+      alpineTowers.push(b);
     } else if (arch === "civic_commercial") {
       civicBuildings.push(b);
     } else if (arch === "mountain_hut" || b.elevM >= 1820) {
@@ -1269,6 +1383,7 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
   populatePool("osm_buildings_restaurants", assetRegistry?.restaurant?.geometry, restaurants, "restaurant");
   populatePool("osm_buildings_station_landmarks", buildStationLandmarkFallback(), stationLandmarks, "station_lm");
   populatePool("osm_buildings_hotels", buildHotelFallback(), hotels, "hotel");
+  populatePool("osm_buildings_alpine_towers", buildAlpineTowerFallback(), alpineTowers, "apartment");
   populatePool("osm_buildings_civic", buildCivicFallback(), civicBuildings, "civic");
   populatePool("osm_buildings_slope_lodges", buildAlpineLodgeFallback(), slopeLodges, "lodge");
   populatePool("osm_buildings_apartments", assetRegistry?.apartment?.geometry, apartments, "apartment");
@@ -1579,11 +1694,16 @@ export function createValleyClouds() {
   }
   syncMatrices();
 
+  let cloudAccum = 0;
   function updateClouds(dt) {
     if (!group.visible) return;
+    cloudAccum += dt;
+    if (cloudAccum < 0.1) return;
+    const step = cloudAccum;
+    cloudAccum = 0;
     for (let i = 0; i < clouds.length; i++) {
       const c = clouds[i];
-      c.x += c.speed * dt;
+      c.x += c.speed * step;
       if (c.x > c.maxX) c.x = c.minX;
     }
     syncMatrices();
@@ -1690,7 +1810,7 @@ export function createSunLensFlare() {
     camera.getWorldDirection(camFwd);
     const align = Math.max(camFwd.dot(sunDir), 0);
     mat.color.copy(sunGlowColor);
-    mat.opacity = baseOpacity * (0.25 + 0.75 * Math.pow(align, 2.2));
+    mat.opacity = baseOpacity * Math.pow(align, 3.5);
 
     // Mirror ghost across center ray when looking within ~50 deg of sun
     ghostDir.copy(camFwd).multiplyScalar(1.45).addScaledVector(sunDir, -0.45).normalize();

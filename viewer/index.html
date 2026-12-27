@@ -6,15 +6,18 @@
     <title>Crans-Montana 3D Topographic Ski Map</title>
     <style>
       :root {
-        --bg-surface: rgba(20, 22, 26, 0.9);
-        --bg-raised: rgba(31, 34, 40, 0.94);
-        --bg-hover: rgba(255, 255, 255, 0.08);
-        --border-hairline: rgba(255, 255, 255, 0.1);
-        --border-strong: rgba(255, 255, 255, 0.18);
-        --text-primary: #f2f4f7;
-        --text-secondary: #c5cdd8;
-        --text-muted: #9aa5b4;
+        --bg-surface: rgba(14, 17, 22, 0.84);
+        --bg-raised: rgba(24, 29, 36, 0.92);
+        --bg-hover: rgba(255, 255, 255, 0.09);
+        --border-hairline: rgba(255, 255, 255, 0.11);
+        --border-strong: rgba(255, 255, 255, 0.22);
+        --text-primary: #f4f6f9;
+        --text-secondary: #d4dce6;
+        --text-muted: #a8b4c4;
         --accent-swiss: #e04848;
+        --accent-carve: #38bdf8;
+        --accent-grind: #34d399;
+        --accent-brake: #f59e0b;
         --radius-panel: 14px;
         --radius-control: 8px;
         --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -136,22 +139,28 @@
         position: absolute;
         top: 0;
         left: 0;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
         white-space: nowrap;
-        font-size: 12px;
+        font-size: 11.5px;
         font-weight: 500;
-        line-height: 1.25;
-        padding: 4px 8px;
-        border-radius: 6px;
-        color: #f2f4f7;
-        background: rgba(20, 23, 28, 0.86);
-        border: 1px solid rgba(242, 244, 247, 0.14);
+        letter-spacing: 0.01em;
+        line-height: 1.2;
+        padding: 4px 9px;
+        border-radius: 7px;
+        color: #f2f5f9;
+        background: rgba(16, 20, 26, 0.82);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(255, 255, 255, 0.14);
         will-change: transform, opacity;
         pointer-events: auto;
         cursor: pointer;
         transition: border-color 120ms var(--ease), background-color 120ms var(--ease), box-shadow 120ms var(--ease);
       }
       .map-label:hover {
-        border-color: rgba(255, 255, 255, 0.65);
+        background: rgba(24, 30, 38, 0.94);
+        border-color: rgba(255, 255, 255, 0.55);
         box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
         z-index: 6;
       }
@@ -164,14 +173,64 @@
         font-size: 12px;
         font-weight: 600;
         padding: 4px 10px;
-        background: rgba(20, 23, 28, 0.92);
-        border-color: rgba(242, 244, 247, 0.28);
+        background: rgba(16, 20, 26, 0.90);
+        border-color: rgba(255, 255, 255, 0.24);
       }
-      .map-label-lift { background: rgba(28, 34, 42, 0.9); border-color: rgba(164, 178, 196, 0.34); }
-      .map-label-blue { background: rgba(24, 78, 152, 0.9); border-color: rgba(152, 200, 255, 0.34); }
-      .map-label-red { background: rgba(152, 36, 36, 0.9); border-color: rgba(255, 176, 176, 0.34); }
-      .map-label-black { background: rgba(24, 27, 32, 0.94); border-color: rgba(204, 212, 222, 0.34); }
-      .map-label-yellow { background: rgba(136, 104, 18, 0.9); border-color: rgba(255, 232, 146, 0.36); }
+      .map-label-sector::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        transform: rotate(45deg);
+        background: #f2f5f9;
+        flex-shrink: 0;
+        opacity: 0.9;
+      }
+      .map-label-elev {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 10.5px;
+        font-weight: 500;
+        color: #9aa7b8;
+        margin-left: 2px;
+      }
+      .map-label-lift {
+        font-size: 11px;
+        font-weight: 500;
+        color: #d6dfe9;
+        padding: 3px 8px;
+        background: rgba(20, 26, 34, 0.72);
+        border-color: rgba(190, 206, 224, 0.20);
+      }
+      .map-label-lift::before {
+        content: "";
+        width: 5px;
+        height: 2px;
+        border-radius: 1px;
+        background: #9fb0c5;
+        flex-shrink: 0;
+      }
+      .map-label-piste {
+        font-size: 11px;
+        font-weight: 500;
+        padding: 3px 8px;
+        background: rgba(16, 20, 26, 0.80);
+        border-color: rgba(255, 255, 255, 0.14);
+      }
+      .map-label-piste::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        background: #9aa7b8;
+      }
+      .map-label-blue::before { background: #3b93ff; }
+      .map-label-red::before { background: #ef4444; }
+      .map-label-black::before { background: #1e2228; border: 1px solid rgba(255, 255, 255, 0.65); }
+      .map-label-yellow::before { background: #eab308; }
+      .map-label-blue { border-color: rgba(59, 147, 255, 0.34); }
+      .map-label-red { border-color: rgba(239, 68, 68, 0.34); }
+      .map-label-black { border-color: rgba(226, 232, 240, 0.28); }
+      .map-label-yellow { border-color: rgba(234, 179, 8, 0.36); }
 
       /* Shared matte graphite chrome */
       .chrome {
@@ -253,6 +312,318 @@
         border-radius: var(--radius-panel);
       }
       .icon-btn:hover, .icon-btn.active { background: var(--bg-raised); border-color: var(--border-strong); }
+      /* Unified 3-mode segmented switcher (Ski / Orbit / Free) */
+      .app-mode-switch {
+        display: inline-flex;
+        padding: 4px;
+        gap: 2px;
+        border-radius: var(--radius-panel);
+        height: 44px;
+        align-items: center;
+      }
+      .app-mode-btn {
+        height: 36px;
+        padding: 0 12px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+      .app-mode-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+      .app-mode-btn.active {
+        background: var(--text-primary);
+        color: #14161a;
+      }
+      .app-mode-btn[data-app-mode="ski"].active {
+        background: #d93232;
+        color: #ffffff;
+      }
+      /* Spectator HUD & utility pill */
+      #spectator-hud {
+        position: fixed;
+        bottom: 18px;
+        left: 18px;
+        z-index: 12;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 12px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+      }
+      #spectator-hud.hidden { opacity: 0; transform: translateY(6px); pointer-events: none; }
+      #spectator-hud .sep { color: rgba(255, 255, 255, 0.24); }
+      #spectator-dock {
+        position: fixed;
+        bottom: 18px;
+        right: 18px;
+        z-index: 12;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 40px;
+        padding: 4px;
+        border-radius: 12px;
+        transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+      }
+      #spectator-dock.hidden { opacity: 0; transform: translateY(6px); pointer-events: none; }
+      #spectator-hint {
+        position: fixed;
+        bottom: 66px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        pointer-events: none;
+        transition: opacity 280ms var(--ease);
+      }
+      #spectator-hint.hidden { display: none; }
+      #spectator-hint.dimmed { opacity: 0; }
+      #spectator-crosshair {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 14px;
+        height: 14px;
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        z-index: 10;
+        opacity: 0.72;
+      }
+      #spectator-crosshair::before,
+      #spectator-crosshair::after {
+        content: "";
+        position: absolute;
+        background: #ffffff;
+        box-shadow: 0 0 2px rgba(0, 0, 0, 0.7);
+      }
+      #spectator-crosshair::before {
+        top: 6px; left: 0; width: 14px; height: 2px; border-radius: 1px;
+      }
+      #spectator-crosshair::after {
+        left: 6px; top: 0; width: 2px; height: 14px; border-radius: 1px;
+      }
+      #spectator-crosshair.hidden { display: none; }
+      @media (max-width: 1080px) {
+        .brand-sub { display: none; }
+        .icon-btn .kbd { display: none; }
+        .app-mode-btn { padding: 0 9px; font-size: 12px; }
+        .preset-btn { padding: 0 9px; font-size: 12px; }
+      }
+      @media (max-width: 780px) {
+        .brand-bar { display: none; }
+        .icon-btn span { display: none; }
+        .icon-btn { width: 40px; padding: 0; justify-content: center; }
+        #top-left { left: 10px; top: 10px; gap: 6px; }
+        #top-right { right: 10px; top: 10px; gap: 6px; }
+      }
+
+      /* Sleek Alpine-Sports Ski Mode HUD (split corner pills + trick toast) */
+      #ski-hud {
+        position: fixed;
+        bottom: 18px;
+        left: 18px;
+        z-index: 12;
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        height: 52px;
+        padding: 0 18px;
+        border-radius: 16px;
+        font-size: 12px;
+        color: var(--text-secondary);
+        transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+      }
+      #ski-hud.hidden { opacity: 0; transform: translateY(6px); pointer-events: none; }
+      .ski-speed-block {
+        display: inline-flex;
+        align-items: baseline;
+        gap: 4px;
+        min-width: 74px;
+      }
+      #ski-hud-speed-val {
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        color: var(--text-primary);
+      }
+      .ski-speed-unit {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+      .ski-hud-divider {
+        width: 1px;
+        height: 22px;
+        background: var(--border-hairline);
+      }
+      .ski-edge-wrap {
+        position: relative;
+        width: 34px;
+        height: 18px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #ski-hud-needle {
+        display: block;
+        width: 28px;
+        height: 3.5px;
+        border-radius: 99px;
+        background: #f2f4f7;
+        transform-origin: center;
+        transition: transform 60ms linear, background-color 140ms var(--ease);
+      }
+      #ski-hud-needle[data-state="carve"] { background: var(--accent-carve); }
+      #ski-hud-needle[data-state="grind"] { background: var(--accent-grind); }
+      #ski-hud-needle[data-state="brake"] { background: var(--accent-brake); }
+      #ski-hud-grip {
+        min-width: 76px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+      #ski-hud-metric {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        min-width: 30px;
+        text-align: right;
+      }
+
+      /* Bottom-right compact utility bar */
+      #ski-controls-dock {
+        position: fixed;
+        bottom: 18px;
+        right: 18px;
+        z-index: 12;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        height: 44px;
+        padding: 4px;
+        border-radius: 14px;
+        transition: opacity 180ms var(--ease), transform 180ms var(--ease);
+      }
+      #ski-controls-dock.hidden { opacity: 0; transform: translateY(6px); pointer-events: none; }
+      .ski-dock-btn {
+        height: 34px;
+        padding: 0 11px;
+        font-size: 12.5px;
+        font-weight: 500;
+        border-radius: 10px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .ski-dock-btn:hover, .ski-dock-btn.active {
+        color: var(--text-primary);
+        background: var(--bg-hover);
+      }
+      #btn-ski-park {
+        color: #f6c9a8;
+        background: rgba(217, 88, 46, 0.22);
+        border: 1px solid rgba(217, 88, 46, 0.38);
+      }
+      #btn-ski-park:hover {
+        color: #fff;
+        background: rgba(217, 88, 46, 0.36);
+      }
+      #btn-ski-mute.muted { color: var(--text-muted); opacity: 0.72; }
+
+      /* Collapsible on-demand Controls popover (replaces cluttered bottom text banner) */
+      #ski-keys-popover {
+        position: fixed;
+        bottom: 72px;
+        right: 18px;
+        width: 248px;
+        padding: 14px 16px;
+        border-radius: var(--radius-panel);
+        z-index: 13;
+        transition: opacity 140ms var(--ease), transform 140ms var(--ease);
+      }
+      #ski-keys-popover.hidden {
+        opacity: 0;
+        transform: translateY(6px);
+        pointer-events: none;
+      }
+
+      /* Top-center Trick & Grind Toast */
+      #ski-trick-toast {
+        position: fixed;
+        top: 72px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 13;
+        padding: 7px 16px;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        color: #f4f6f9;
+        transition: opacity 160ms var(--ease), transform 160ms var(--ease);
+        pointer-events: none;
+      }
+      #ski-trick-toast.hidden {
+        opacity: 0;
+        transform: translateX(-50%) translateY(-6px);
+      }
+      #ski-trick-toast[data-kind="rail"] {
+        color: #a7f3d0;
+        border-color: rgba(52, 211, 153, 0.45);
+      }
+      #ski-trick-toast[data-kind="clean"] {
+        color: #e0f2fe;
+        border-color: rgba(56, 189, 248, 0.42);
+      }
+      #ski-trick-toast[data-kind="heavy"] {
+        color: #fde68a;
+        border-color: rgba(245, 158, 11, 0.45);
+      }
+      #ski-trick-toast[data-kind="wipeout"] {
+        color: #fecaca;
+        border-color: rgba(239, 68, 68, 0.5);
+      }
+
+      #ski-boundary-pill {
+        position: fixed;
+        bottom: 82px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 12;
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        color: #fcd34d;
+        border-color: rgba(245, 165, 36, 0.4);
+      }
+      #ski-boundary-pill.hidden { display: none; }
+      #lift-ride-prompt {
+        position: fixed;
+        bottom: 82px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 12;
+        padding: 7px 16px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        color: #f1f5f9;
+        border-color: rgba(56, 189, 248, 0.48);
+        background: rgba(15, 23, 42, 0.86);
+      }
+      #lift-ride-prompt.hidden { display: none; }
+      #sector-dock.hidden, #telemetry-bar.hidden { display: none; }
 
       /* Top-right Time of Day + Compass + Help */
       #top-right {
@@ -302,7 +673,7 @@
         top: 68px;
         left: 16px;
         width: 296px;
-        max-height: calc(100vh - 184px);
+        max-height: calc(100vh - 136px);
         overflow-y: auto;
         padding: 16px;
         border-radius: var(--radius-panel);
@@ -592,7 +963,7 @@
         color: #14161a;
       }
 
-      /* Live Cartographic Telemetry — zero overlap with bottom dock across all desktop widths */
+      /* Live Cartographic Telemetry — cleanly aligned bottom-left with zero overlap */
       #telemetry-bar {
         position: fixed;
         bottom: 16px;
@@ -600,22 +971,24 @@
         z-index: 10;
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
         height: 36px;
         padding: 0 12px;
         border-radius: 10px;
-        font-size: 12px;
+        font-size: 11.5px;
         color: var(--text-secondary);
+        white-space: nowrap;
       }
       #telemetry-bar .sep { color: rgba(255, 255, 255, 0.24); }
-      @media (max-width: 1480px) {
-        #telemetry-bar { bottom: 64px; left: 16px; }
+      @media (max-width: 1440px) {
+        #telemetry-bar #telem-lv95, #telemetry-bar .sep { display: none; }
       }
-      @media (max-width: 720px) {
+      @media (max-width: 960px) {
         #telemetry-bar { display: none; }
       }
 
       #loading-pill {
+        display: none;
         position: fixed;
         bottom: 68px;
         left: 50%;
@@ -686,15 +1059,19 @@
       .search-item-sub { font-size: 11px; color: var(--text-muted); flex-shrink: 0; }
       .search-empty { padding: 12px 6px; font-size: 12.5px; color: var(--text-muted); text-align: center; }
 
-      /* Shortcuts Popover */
+      /* Context-Sensitive Shortcuts Popover */
       #help-popover {
         position: fixed;
         top: 68px;
         right: 16px;
-        width: 272px;
-        padding: 16px;
+        width: 312px;
+        max-height: calc(100vh - 96px);
+        overflow-y: auto;
+        padding: 14px 16px;
         border-radius: var(--radius-panel);
-        z-index: 13;
+        z-index: 15;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
         transition: opacity 140ms var(--ease), transform 140ms var(--ease);
       }
       #help-popover.hidden {
@@ -702,13 +1079,40 @@
         transform: translateY(-6px);
         pointer-events: none;
       }
+      .help-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        padding: 3px;
+        border-radius: 9px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border-hairline);
+        margin-bottom: 10px;
+      }
+      .help-tab-btn {
+        height: 28px;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 6px;
+        color: var(--text-secondary);
+      }
+      .help-tab-btn:hover { color: var(--text-primary); background: var(--bg-hover); }
+      .help-tab-btn.active { background: var(--text-primary); color: #14161a; }
+      .help-tab-panel.hidden { display: none; }
       .shortcut-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        height: 28px;
-        font-size: 12.5px;
+        gap: 10px;
+        min-height: 28px;
+        padding: 2px 0;
+        font-size: 12px;
         color: var(--text-secondary);
+      }
+      .shortcut-row > span:last-child {
+        white-space: nowrap;
+        flex-shrink: 0;
+        color: var(--text-primary);
       }
     </style>
   </head>
@@ -724,6 +1128,11 @@
           <div class="brand-title">Crans-Montana</div>
           <div class="brand-sub mono">Valais · 1,500–2,927 m</div>
         </div>
+      </div>
+      <div class="app-mode-switch chrome" role="group" aria-label="Interaction mode">
+        <button class="app-mode-btn active" data-app-mode="map" aria-pressed="true" title="Aerial orbit map explorer">Orbit</button>
+        <button class="app-mode-btn" data-app-mode="spectator" aria-pressed="false" title="Free-fly spectator camera (G)">Free</button>
+        <button class="app-mode-btn" data-app-mode="ski" aria-pressed="false" title="Playable skiing mode">Ski</button>
       </div>
       <button id="btn-layers" class="icon-btn chrome" aria-expanded="false" aria-controls="layers-drawer">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -798,7 +1207,7 @@
           <span class="switch"><input type="checkbox" id="toggle-contours" /><span class="switch-track"></span></span>
         </label>
         <label class="toggle-row">
-          <span class="toggle-label">Buildings (2,529) <span class="src-pill">OSM</span></span>
+          <span class="toggle-label"><span id="label-buildings-count">Buildings</span> <span class="src-pill">swisstopo</span></span>
           <span class="switch"><input type="checkbox" id="toggle-buildings" checked /><span class="switch-track"></span></span>
         </label>
         <label class="toggle-row">
@@ -829,8 +1238,8 @@
           <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
         </summary>
         <label class="toggle-row">
-          <span class="toggle-label">Trail color tint <span class="src-pill est">est.</span></span>
-          <span class="switch"><input type="checkbox" id="toggle-ribbons" /><span class="switch-track"></span></span>
+          <span class="toggle-label">Trail color tint <span class="src-pill est">map</span></span>
+          <span class="switch"><input type="checkbox" id="toggle-ribbons" checked /><span class="switch-track"></span></span>
         </label>
         <div class="pill-row" id="piste-diff-filters" role="group" aria-label="Piste difficulty filter">
           <button class="filter-pill active" data-diff="all">All</button>
@@ -871,7 +1280,7 @@
           <span class="switch"><input type="checkbox" id="toggle-cables" checked /><span class="switch-track"></span></span>
         </label>
         <label class="toggle-row">
-          <span class="toggle-label">Pylons (134) <span class="src-pill">OSM</span></span>
+          <span class="toggle-label"><span id="label-pylons-count">Pylons</span> <span class="src-pill">OSM</span></span>
           <span class="switch"><input type="checkbox" id="toggle-pylons" checked /><span class="switch-track"></span></span>
         </label>
         <label class="toggle-row">
@@ -922,22 +1331,63 @@
       <div id="inspector-content"></div>
     </aside>
 
-    <!-- Navigation Controls Popover -->
-    <aside id="help-popover" class="chrome hidden" aria-label="Navigation shortcuts">
-      <div class="section-title" style="margin-top:0;">Navigation</div>
-      <div class="shortcut-row"><span>Grab &amp; Pan mountain</span><span class="mono">Left drag</span></div>
-      <div class="shortcut-row"><span>Orbit &amp; Tilt</span><span class="mono">Right / Middle / Shift+Left</span></div>
-      <div class="shortcut-row"><span>Cursor Zoom</span><span class="mono">Wheel / Pinch</span></div>
-      <div class="shortcut-row"><span>Trackpad Pan / Orbit</span><span class="mono">2-finger / Shift+2-finger</span></div>
-      <div class="shortcut-row"><span>Touch</span><span class="mono">1-f Pan · 2-f Pinch/Twist</span></div>
-      <div class="shortcut-row"><span>Glide In / Out</span><span class="mono">Dbl-Left / Dbl-Right</span></div>
-      <div class="shortcut-row"><span>Aerial Glide</span><span><span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span></span></div>
-      <div class="shortcut-row"><span>Climb / Descend</span><span><span class="kbd">Q</span> <span class="kbd">E</span></span></div>
-      <div class="shortcut-row"><span>Fast glide</span><span class="kbd">Shift</span></div>
-      <div class="shortcut-row"><span>Jump to sector</span><span><span class="kbd">1</span>–<span class="kbd">7</span></span></div>
-      <div class="shortcut-row"><span>Reset overview</span><span class="kbd">R</span></div>
-      <div class="shortcut-row"><span>Toggle layers / labels</span><span><span class="kbd">L</span> <span class="kbd">H</span></span></div>
-      <div class="shortcut-row"><span>Close panels</span><span class="kbd">Esc</span></div>
+    <!-- Context-Sensitive Controls Popover -->
+    <aside id="help-popover" class="chrome hidden" aria-label="Controls reference">
+      <div class="help-tabs" role="tablist" aria-label="Controls by mode">
+        <button type="button" class="help-tab-btn active" data-help-tab="ski">Ski</button>
+        <button type="button" class="help-tab-btn" data-help-tab="map">Orbit</button>
+        <button type="button" class="help-tab-btn" data-help-tab="spectator">Free</button>
+      </div>
+
+      <div class="help-tab-panel" data-help-panel="ski">
+        <div class="shortcut-row"><span>Tuck / Carve / Brake</span><span><span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span></span></div>
+        <div class="shortcut-row"><span>Jump / Rail Pop</span><span class="kbd">Space</span></div>
+        <div class="shortcut-row"><span>Butter / Air Flip</span><span class="mono">Shift+W/S</span></div>
+        <div class="shortcut-row"><span>Grab (in air)</span><span class="kbd">E</span></div>
+        <div class="shortcut-row"><span>Switch stance</span><span class="kbd">Q</span></div>
+        <div class="shortcut-row"><span>Board / Exit lift</span><span class="kbd">F</span></div>
+        <div class="shortcut-row"><span>Camera preset</span><span class="kbd">V</span></div>
+        <div class="shortcut-row"><span>Free look / Zoom</span><span class="mono">RMB · Scroll</span></div>
+        <div class="shortcut-row"><span>Touch look / Zoom</span><span class="mono">1-f · Pinch</span></div>
+        <div class="shortcut-row"><span>Reset / Audio / Dev</span><span><span class="kbd">R</span> <span class="kbd">M</span> <span class="kbd">F3</span></span></div>
+      </div>
+
+      <div class="help-tab-panel hidden" data-help-panel="map">
+        <div class="shortcut-row"><span>Pan terrain</span><span class="mono">Left drag</span></div>
+        <div class="shortcut-row"><span>Orbit &amp; tilt</span><span class="mono">RMB / Shift+Drag</span></div>
+        <div class="shortcut-row"><span>Cursor zoom</span><span class="mono">Wheel / Pinch</span></div>
+        <div class="shortcut-row"><span>Trackpad pan</span><span class="mono">2-finger swipe</span></div>
+        <div class="shortcut-row"><span>Trackpad orbit</span><span class="mono">Alt + 2-finger</span></div>
+        <div class="shortcut-row"><span>Touch rotate</span><span class="mono">1-finger drag</span></div>
+        <div class="shortcut-row"><span>Touch pan &amp; zoom</span><span class="mono">2-finger pinch/pan</span></div>
+        <div class="shortcut-row"><span>Glide in / out</span><span class="mono">Dbl-L / Dbl-R</span></div>
+        <div class="shortcut-row"><span>Move horizontally</span><span><span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span></span></div>
+        <div class="shortcut-row"><span>Climb / Descend</span><span><span class="kbd">Space</span> / <span class="kbd">Ctrl</span></span></div>
+        <div class="shortcut-row"><span>Fast glide</span><span class="kbd">Shift</span></div>
+        <div class="shortcut-row"><span>Sector viewpoints</span><span><span class="kbd">1</span>–<span class="kbd">7</span></span></div>
+        <div class="shortcut-row"><span>Reset view</span><span class="kbd">R</span></div>
+      </div>
+
+      <div class="help-tab-panel hidden" data-help-panel="spectator">
+        <div class="shortcut-row"><span>Fly in look direction</span><span><span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span></span></div>
+        <div class="shortcut-row"><span>Ascend / Descend</span><span><span class="kbd">Space</span> / <span class="kbd">Ctrl</span></span></div>
+        <div class="shortcut-row"><span>Sprint boost (3×)</span><span class="kbd">Shift</span></div>
+        <div class="shortcut-row"><span>Look around</span><span class="mono">Click / Drag</span></div>
+        <div class="shortcut-row"><span>Mouse lock</span><span><span class="kbd">P</span> / Click</span></div>
+        <div class="shortcut-row"><span>Fly speed</span><span class="mono">Scroll / Pinch</span></div>
+        <div class="shortcut-row"><span>Touch look</span><span class="mono">1-finger drag</span></div>
+        <div class="shortcut-row"><span>Touch fly / strafe</span><span class="mono">2-finger pinch/pan</span></div>
+        <div class="shortcut-row"><span>Reset fly speed</span><span class="kbd">R</span></div>
+        <div class="shortcut-row"><span>Exit to Orbit</span><span class="kbd">G</span></div>
+      </div>
+
+      <div class="drawer-note" style="margin-top:10px;padding-top:8px;border-top:1px solid var(--border-hairline);display:flex;flex-wrap:wrap;gap:6px 10px;">
+        <span><span class="kbd">L</span> Layers</span>
+        <span><span class="kbd">/</span> Search</span>
+        <span><span class="kbd">H</span> Labels</span>
+        <span><span class="kbd">G</span> Free Cam</span>
+        <span><span class="kbd">Esc</span> Close</span>
+      </div>
     </aside>
 
     <div id="boot-screen" role="status" aria-live="polite">
@@ -960,6 +1410,59 @@
     </div>
 
     <div id="loading-pill" class="chrome mono">Loading terrain…</div>
+
+    <div id="ski-trick-toast" class="chrome hidden" aria-live="polite"></div>
+
+    <div id="ski-hud" class="chrome hidden" aria-live="polite">
+      <div class="ski-speed-block">
+        <span id="ski-hud-speed-val" class="mono">0</span>
+        <span class="ski-speed-unit">km/h</span>
+      </div>
+      <span class="ski-hud-divider" aria-hidden="true"></span>
+      <span class="ski-edge-wrap" aria-hidden="true"><i id="ski-hud-needle" data-state="idle"></i></span>
+      <span id="ski-hud-grip">Idle</span>
+      <span class="ski-hud-divider" aria-hidden="true"></span>
+      <span id="ski-hud-metric" class="mono">3°</span>
+    </div>
+
+    <div id="ski-controls-dock" class="chrome hidden" role="toolbar" aria-label="Ski controls">
+      <button id="btn-ski-park" class="ski-dock-btn" type="button" title="Warp to verified 7c Snowpark start gate">7c Park</button>
+      <button id="btn-ski-cam" class="ski-dock-btn" type="button" title="Camera preset (V to cycle, double-click to reset zoom)">Default Chase</button>
+      <button id="btn-ski-mute" class="ski-dock-btn" type="button" aria-pressed="true" title="Toggle snow &amp; wind audio (M)">Audio</button>
+      <button id="btn-ski-keys" class="ski-dock-btn" type="button" aria-expanded="false" aria-controls="ski-keys-popover" title="Show skiing controls">Keys</button>
+    </div>
+
+    <aside id="ski-keys-popover" class="chrome hidden" aria-label="Skiing keybindings">
+      <div class="section-title" style="margin-top:0;">Controls</div>
+      <div class="shortcut-row"><span>Tuck / Carve / Stop</span><span><span class="kbd">W</span> <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">D</span></span></div>
+      <div class="shortcut-row"><span>Jump / Rail Pop</span><span class="kbd">Space</span></div>
+      <div class="shortcut-row"><span>Butter / Air Flip</span><span class="mono">Shift+W/S</span></div>
+      <div class="shortcut-row"><span>Grab (in air)</span><span class="kbd">E</span></div>
+      <div class="shortcut-row"><span>Switch Stance</span><span class="kbd">Q</span></div>
+      <div class="shortcut-row"><span>Board / Exit Lift</span><span class="kbd">F</span></div>
+      <div class="shortcut-row"><span>Camera / Reset</span><span><span class="kbd">V</span> · <span class="kbd">R</span></span></div>
+      <div class="shortcut-row"><span>Audio / Telemetry</span><span><span class="kbd">M</span> · <span class="kbd">F3</span></span></div>
+    </aside>
+
+    <div id="ski-boundary-pill" class="chrome mono hidden">Playable boundary reached</div>
+    <div id="lift-ride-prompt" class="chrome mono hidden">F · Board lift</div>
+
+    <div id="spectator-crosshair" class="hidden" aria-hidden="true"></div>
+    <div id="spectator-hint" class="chrome hidden">Click canvas or press P to lock mouse · WASD fly · Space/Ctrl up/down · Scroll speed</div>
+
+    <div id="spectator-hud" class="chrome mono hidden" aria-live="polite">
+      <span id="spec-elev">— m</span>
+      <span class="sep">·</span>
+      <span id="spec-agl">AGL —</span>
+      <span class="sep">·</span>
+      <span id="spec-speed">65 m/s</span>
+    </div>
+
+    <div id="spectator-dock" class="chrome hidden" role="toolbar" aria-label="Spectator camera controls">
+      <button id="btn-spec-lock" class="ski-dock-btn" type="button" title="Toggle pointer lock (P or double-click canvas)">Lock Mouse</button>
+      <button id="btn-spec-reset-speed" class="ski-dock-btn" type="button" title="Reset fly speed (R)">Reset Speed</button>
+      <button id="btn-spec-keys" class="ski-dock-btn" type="button" title="Show free camera controls">Keys</button>
+    </div>
 
     <div id="telemetry-bar" class="chrome mono" aria-live="polite">
       <span id="telem-elev">Hover terrain</span>

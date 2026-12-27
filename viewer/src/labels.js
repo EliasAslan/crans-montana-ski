@@ -52,12 +52,16 @@ export function createWorldLabels(pistes, lifts, overlayEl, onSelect = null) {
   let selectedId = null;
   const tierEnabled = { 1: true, 2: true, 3: true }; // 1=sectors, 2=lifts, 3=pistes
 
-  function addLabel(text, posArr, tierClass, priority, distCfg, featureMeta = null) {
+  function addLabel(text, posArr, tierClass, priority, distCfg, featureMeta = null, subText = "") {
     const el = document.createElement("button");
     el.type = "button";
     el.className = `map-label ${tierClass}`;
-    el.textContent = text;
-    el.title = `Inspect & focus ${text}`;
+    if (subText) {
+      el.innerHTML = `<span>${text}</span><span class="map-label-elev">${subText}</span>`;
+    } else {
+      el.textContent = text;
+    }
+    el.title = `Inspect & focus ${text}${subText ? ` (${subText})` : ""}`;
     el.style.display = "none";
     const fId = featureMeta?.data?.id || featureMeta?.data?.osmId || null;
     if (featureMeta && onSelect) {
@@ -74,7 +78,7 @@ export function createWorldLabels(pistes, lifts, overlayEl, onSelect = null) {
       pos: new THREE.Vector3(posArr[0], posArr[1], posArr[2]),
       priority,
       ...distCfg,
-      halfW: Math.max(26, text.length * 3.6 + 10),
+      halfW: Math.max(28, (text.length + subText.length * 0.85) * 3.8 + 14),
       halfH: 11,
       lastVisible: false,
       lastOpacity: "",
@@ -83,9 +87,11 @@ export function createWorldLabels(pistes, lifts, overlayEl, onSelect = null) {
     });
   }
 
-  // Tier 1 (highest priority): 12 grounded sectors/peaks
+  // Tier 1 (highest priority): 12 grounded sectors/peaks with elevation
   const sectors = buildGroundedSectorAnchors(pistes, lifts);
   for (const s of sectors) {
+    const approxElev = Math.round(1500 + (s.pos[1] - 60));
+    const elevStr = approxElev > 1000 && approxElev < 3200 ? `${approxElev.toLocaleString("en-US")} m` : "";
     addLabel(
       s.name,
       s.pos,
@@ -94,8 +100,8 @@ export function createWorldLabels(pistes, lifts, overlayEl, onSelect = null) {
       {
         minDist: 180,
         fadeInEnd: 450,
-        fadeOutStart: 10500,
-        maxDist: 15500,
+        fadeOutStart: 12000,
+        maxDist: 17500,
       },
       {
         featureType: "sector",
@@ -105,11 +111,12 @@ export function createWorldLabels(pistes, lifts, overlayEl, onSelect = null) {
           pointsLocal: [s.pos],
           posLocal: s.pos,
         },
-      }
+      },
+      elevStr
     );
   }
 
-  // Tier 2: Named aerial lifts
+  // Tier 2: Named aerial lifts (scale-smart: reveals below ~4.2 km)
   let liftLabelCount = 0;
   for (const l of lifts) {
     if (!l.name || l.isSurfaceLift) continue;
@@ -122,16 +129,16 @@ export function createWorldLabels(pistes, lifts, overlayEl, onSelect = null) {
       2,
       {
         minDist: 120,
-        fadeInEnd: 300,
-        fadeOutStart: 3800,
-        maxDist: 5200,
+        fadeInEnd: 280,
+        fadeOutStart: 2800,
+        maxDist: 4200,
       },
       { featureType: "lift", data: l }
     );
     liftLabelCount++;
   }
 
-  // Tier 3: Deduplicated named downhill pistes (longest segment per name)
+  // Tier 3: Deduplicated named downhill pistes (scale-smart: reveals below ~2.4 km)
   const bestByName = new Map();
   for (const p of pistes) {
     if (p.pisteType !== "downhill" || !p.name || !p.pointsLocal?.length) continue;
@@ -157,8 +164,8 @@ export function createWorldLabels(pistes, lifts, overlayEl, onSelect = null) {
       {
         minDist: 70,
         fadeInEnd: 180,
-        fadeOutStart: 2000,
-        maxDist: 2800,
+        fadeOutStart: 1600,
+        maxDist: 2400,
       },
       { featureType: "piste", data: p }
     );
@@ -211,6 +218,12 @@ export function createWorldLabels(pistes, lifts, overlayEl, onSelect = null) {
 
       const sx = (proj.x * 0.5 + 0.5) * width;
       const sy = (-proj.y * 0.5 + 0.5) * height;
+
+      // Keep world labels clear of top header chrome and bottom sector dock
+      if (sy < 70 || sy > height - 74) {
+        hideEntry(e);
+        continue;
+      }
 
       const x0 = sx - e.halfW - pad;
       const x1 = sx + e.halfW + pad;

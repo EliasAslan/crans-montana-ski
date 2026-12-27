@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crans-Montana — AI 3D Asset Preview Gallery (Dev)</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11161d;
+      --panel: rgba(20, 27, 36, 0.90);
+      --border: rgba(255, 255, 255, 0.12);
+      --text: #eef3f8;
+      --muted: #9aa7b8;
+      --accent: #e03e36;
+      --ok: #2ecc71;
+      --warn: #f1c40f;
+      --bad: #e74c3c;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    #canvas-host { position: fixed; inset: 0; }
+    #sidebar {
+      position: fixed; top: 14px; left: 14px; bottom: 14px; width: 320px;
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 14px; background: var(--panel); backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 14px;
+      overflow-y: auto; z-index: 10;
+    }
+    h1 { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: 0.01em; }
+    .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .section-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 4px 0 4px; }
+    .asset-list { display: flex; flex-direction: column; gap: 6px; }
+    .asset-btn {
+      width: 100%; text-align: left; padding: 8px 10px; border-radius: 10px;
+      background: rgba(255,255,255,0.04); border: 1px solid transparent; color: var(--text);
+      cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px;
+    }
+    .asset-btn:hover { background: rgba(255,255,255,0.08); }
+    .asset-btn.active { background: rgba(224,62,54,0.18); border-color: rgba(224,62,54,0.65); }
+    .badge {
+      font-size: 11px; font-weight: 600; text-transform: uppercase; padding: 2px 7px; border-radius: 999px;
+      letter-spacing: 0.03em; white-space: nowrap;
+    }
+    .badge-raw { background: rgba(154,167,184,0.18); color: #cbd5e1; }
+    .badge-ok { background: rgba(46,204,113,0.18); color: #7ef0a9; }
+    .badge-warn { background: rgba(241,196,15,0.18); color: #fae078; }
+    .badge-bad { background: rgba(231,76,60,0.22); color: #ffa096; }
+    .row-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .pill {
+      padding: 5px 9px; border-radius: 8px; font-size: 12px; cursor: pointer;
+      background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border);
+    }
+    .pill.active { background: #fff; color: #11161d; border-color: #fff; font-weight: 600; }
+    .stats {
+      background: rgba(0,0,0,0.24); border: 1px solid var(--border); border-radius: 10px;
+      padding: 9px 10px; font-size: 12px; line-height: 1.5;
+    }
+    .stats-grid { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
+    .stats-k { color: var(--muted); }
+    .stats-v { font-variant-numeric: tabular-nums; text-align: right; color: #f4f7fb; }
+    #ref-thumb {
+      width: 100%; height: 145px; object-fit: contain; background: #0b0f14;
+      border: 1px solid var(--border); border-radius: 10px;
+    }
+    #status { font-size: 12px; color: var(--muted); }
+    #topright {
+      position: fixed; top: 14px; right: 14px; padding: 8px 12px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      font-size: 12px; color: var(--muted); z-index: 10;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-host"></div>
+  <aside id="sidebar">
+    <div>
+      <h1>AI Asset Preview Gallery</h1>
+      <div class="sub">Dev-only inspection · EPSG:2056 game pipeline</div>
+    </div>
+
+    <div>
+      <div class="section-title">Supplied Models</div>
+      <div id="asset-list" class="asset-list"></div>
+    </div>
+
+    <div>
+      <div class="section-title">Source Format</div>
+      <div class="row-btns">
+        <button class="pill active" data-source="glb">Processed GLB</button>
+        <button class="pill" data-source="fbx">Raw FBX</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Lighting Preset</div>
+      <div class="row-btns">
+        <button class="pill active" data-light="studio">Studio</button>
+        <button class="pill" data-light="noon">Alpine Noon</button>
+        <button class="pill" data-light="golden">Golden Hour</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Inspection Overlays</div>
+      <div class="row-btns">
+        <button class="pill" id="btn-wire">Wireframe</button>
+        <button class="pill active" id="btn-axes">Axes</button>
+        <button class="pill active" id="btn-bbox">Bounds</button>
+        <button class="pill" id="btn-reset">Reset View</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Reference Image (Gemini)</div>
+      <img id="ref-thumb" src="/ai-raw/Gemini_Generated_Image_04435e1797e91234.jpeg" alt="Source reference image" />
+    </div>
+
+    <div>
+      <div class="section-title">Geometry &amp; Material Stats</div>
+      <div id="stats" class="stats">Loading…</div>
+    </div>
+
+    <div id="status">Ready</div>
+  </aside>
+  <div id="topright">Drag: Orbit · Scroll: Zoom · Right-drag: Pan · Keys 1–4: Switch</div>
+  <script type="module" src="/src/gallery.js"></script>
+</body>
+</html>

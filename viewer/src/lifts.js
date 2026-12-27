@@ -105,6 +105,7 @@ export function createLiftLayers(lifts, assetRegistry) {
   const gondolaSlots = [];
   const chairSlots = [];
   const funitelSlots = [];
+  const rideableLifts = [];
 
   for (const lift of lifts) {
     const pathPts =
@@ -147,6 +148,38 @@ export function createLiftLayers(lifts, assetRegistry) {
       }
     }
     cableMeshesById.set(lift.id, { meshes: liftCableMeshes, material: cableMat, baseColor: baseHex });
+
+    // Expose exact sagged uphill strand LUT + real pylon distances for Phase 6 rideable lifts
+    const upPts = buildCatenaryStrandPoints(pathPts, isSurface, isSurface ? 0 : -gaugeHalf);
+    const upLut = buildPolylineLut(upPts);
+    const totalUp = Math.max(upLut.total, 1);
+    const pylonDists = [];
+    for (const py of lift.pylonsLocal || []) {
+      const [px, , pz] = py.groundLocal;
+      // Approximate along-cable distance using closest vertex projection ratio
+      let bestD = Infinity;
+      let bestDist = 0;
+      for (let j = 0; j < upLut.points.length; j++) {
+        const pt = upLut.points[j];
+        const dd = (px - pt[0]) * (px - pt[0]) + (pz - pt[2]) * (pz - pt[2]);
+        if (dd < bestD) {
+          bestD = dd;
+          bestDist = upLut.cum[j];
+        }
+      }
+      if (bestDist > 2 && bestDist < totalUp - 2) pylonDists.push(bestDist);
+    }
+    pylonDists.sort((a, b) => a - b);
+    rideableLifts.push({
+      id: lift.id,
+      name: lift.name || lift.id,
+      liftType: lift.liftType,
+      isSurfaceLift: isSurface,
+      baseStationLocal: lift.baseStationLocal,
+      topStationLocal: lift.topStationLocal,
+      upLut,
+      pylonDistances: pylonDists,
+    });
 
     if (!isSurface && strandLuts.length === 2) {
       const spacing = lift.liftType === "funitel" ? 300 : 125;
@@ -333,6 +366,7 @@ export function createLiftLayers(lifts, assetRegistry) {
   }
 
   // Single InstancedMesh for all 134 steel pylons
+  let pylonMesh = null;
   if (pylonInstances.length > 0 && assetRegistry?.pylon?.geometry) {
     const metalTex = getGalvanizedMetalTexture();
     const pylonMat = new THREE.MeshStandardMaterial({
@@ -344,7 +378,7 @@ export function createLiftLayers(lifts, assetRegistry) {
       metalness: 0.48,
       envMapIntensity: 0.95,
     });
-    const pylonMesh = new THREE.InstancedMesh(assetRegistry.pylon.geometry, pylonMat, pylonInstances.length);
+    pylonMesh = new THREE.InstancedMesh(assetRegistry.pylon.geometry, pylonMat, pylonInstances.length);
     pylonMesh.name = "lifts_pylons_instanced";
     pylonMesh.castShadow = true;
     pylonMesh.receiveShadow = true;
@@ -358,6 +392,21 @@ export function createLiftLayers(lifts, assetRegistry) {
     }
     pylonMesh.instanceMatrix.needsUpdate = true;
     pylonGroup.add(pylonMesh);
+  }
+
+  function setPylonHiddenNear(x, z, hidden) {
+    if (!pylonMesh) return;
+    for (let i = 0; i < pylonInstances.length; i++) {
+      const py = pylonInstances[i];
+      if (Math.hypot(py.x - x, py.z - z) < 3.0) {
+        dummy.position.set(py.x, py.y, py.z);
+        dummy.rotation.set(0, py.yaw, 0);
+        dummy.scale.set(hidden ? 0 : py.gaugeScale, hidden ? 0 : py.h, hidden ? 0 : 1.0);
+        dummy.updateMatrix();
+        pylonMesh.setMatrixAt(i, dummy.matrix);
+      }
+    }
+    pylonMesh.instanceMatrix.needsUpdate = true;
   }
 
   // Distinct InstancedMesh pools for gondolas, chairlifts, and Funitel cabins
@@ -423,10 +472,12 @@ export function createLiftLayers(lifts, assetRegistry) {
     qaStationGroup,
     stationExcludeZones,
     pickables,
+    getRideableLifts: () => rideableLifts,
     updateCarriers,
     setWindowGlow(intensity) {
       stationGlowUniforms.uWindowGlow.value = intensity;
     },
+    setPylonHiddenNear,
     highlight(selectedId) {
       for (const [id, entry] of cableMeshesById.entries()) {
         if (id === selectedId) {

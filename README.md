@@ -1,103 +1,198 @@
-# Crans-Montana Ski
+<div align="center">
 
-Geographically accurate, explorable 3D reconstruction of the **Crans-Montana** ski resort in Valais, Switzerland — built on Swiss federal elevation data (`swissALTI3D` 2 m), verified OpenStreetMap pistes, lifts, pylons, and buildings, and an interactive Three.js / WebGL viewer.
+# Crans-Montana 3D
 
-> **Current Status:** **Phase 3 complete** (verified Tier 1 terrain pipeline, seamless LOD0–LOD3 chunks, 154 pistes, 25 lifts with 134 pylons, 2,529 buildings, PBR alpine terrain & atmosphere, and multi-device navigation with first-person zoom). **Next:** Phase 4 (Playable Ski Mode & Lifts-as-Transport).
+**A whole Swiss ski resort in your browser — built from real Alpine data, flown like a camera drone, and skied down at 120 Hz.**
 
-## Highlights
+<br/>
 
-- **Verified Swiss Topography (`swissALTI3D` 2 m)**
-  - `99` official 2024/2025 COG tiles covering a `9 × 11 km` Tier 1 domain (plateau villages around `1,500 m` up to Plaine Morte Glacier at `2,927 m`).
-  - `99` seamless `1000 × 1000 m` chunks × `4` nested LODs (`LOD0`–`LOD3`, `58.16 MB` total), with **0.0 m** height/nesting seam error and **0** normal seam delta across **712** boundary pairs.
-  - Surrounded by a unified-PBR `16 km` Valais Alps horizon ring, Rhône valley mist, and drifting cirrus clouds.
-- **Pistes, Lifts & Architecture**
-  - **154** OSM pistes (`137` downhill, `80.35 km` 3D downhill length) with groomed corduroy ribbons, rounded caps, and QA centerlines (`0.056 m` mean terrain delta).
-  - **25** lifts (`4` gondolas, `6` chairlifts, `1` funitel, `9` platters, `1` t-bar, `4` magic carpets) routed across **134** verified OSM pylons with **0 / 25** lifts clipping the DEM.
-  - **2,529** verified OSM building footprints rendered as instanced Valais chalets, apartments, and mountain restaurants, plus de-duplicated modern concrete/glass lift terminals.
-  - Optional drop-in `.glb` asset slots in [viewer/public/models/](viewer/public/models/README.md).
-- **Atmosphere & Navigation**
-  - Mid-January solar lighting (`46.31° N, 7.48° E`) with `Morning`, `Noon`, and `Golden` presets, dynamic 3-preset PMREM sky reflections, `1536×1536` zoom-adaptive on-demand shadows, billowing domed valley clouds, optical sun flare ghost, GPU falling snow, summit ridge spindrift, restaurant chimney smoke wisps, `19,484` swaying snow-dusted conifers, and ambient skiers with carved snow-spray plumes.
-  - Procedural PBR textures across terrain and props: view-dependent snow crystal glitter, dual-scale fractured Valais granite on cliffs and distant peaks, board-formed concrete/timber/standing-seam roof/glass shaders with per-surface roughness/metalness, galvanized steel pylons, textured umbrellas and Swiss trail signposts, and see-through alpine safety B-netting.
-  - Multi-device camera rig supporting mouse, trackpad, touch, and smart adaptive `WASD` terrain-following flight down to eye-level (`+2.2 m` ground floor, auto-horizon tilt below `75 m`).
-  - Swiss-cartographic HUD with collapsible `Layers` drawer (`Showcase` / `QA` modes), sector fly-to dock (`1–7`), Feature Inspector with provenance, North compass, and live LV95/elevation cursor telemetry.
+![Crans-Montana 3D at Golden Hour](docs/media/hero_golden.png)
 
-## Quick Start
+*Real `swissALTI3D` terrain · 154 mapped pistes · 25 lifts · 4,830 buildings · one giant playable mountain.*
 
-> **Note:** Raw and processed geospatial datasets (`data/raw/`, `data/processed/`) are excluded from Git (see `.gitignore`). Run the data pipeline locally once before launching the viewer.
+<br/>
 
-### Prerequisites
-- [uv](https://docs.astral.sh/uv/) (manages Python ≥ 3.11 and geospatial dependencies)
-- [Node.js](https://nodejs.org/) (with `npm`)
+[**Quick Start**](#run-it-in-30-seconds) · [**The 3 Modes**](#three-ways-to-explore-the-mountain) · [**Controls**](#controls) · [**How It's Made**](#how-its-actually-made)
 
-### 1. Generate Geospatial Data (`data/processed/tier1/`)
+</div>
 
-```powershell
-uv sync
-uv run python scripts/acquire_tier1_dem.py
-uv run python scripts/process_m2_vectors.py
-uv run python scripts/build_terrain_m4a.py
-uv run python scripts/export_m4b_features.py
-uv run python scripts/build_m4g_buildings_and_audit.py
-uv run python scripts/grade_game_terrain.py
-uv run python scripts/bake_terrain_maps.py
-```
+---
 
-*(Discovery scripts `scripts/run_discovery.py`, `scripts/discover_osm.py`, `scripts/discover_swisstopo.py`, `scripts/compare_lifts.py`, and `scripts/poc_dem_m1b.py` were used to produce the reports in `reports/`.)*
+## Wait, what is this?
 
-### 2. Run the 3D Viewer
+It's the **entire Crans-Montana ski resort** (Valais, Switzerland — roughly `9 × 11 km`, from the valley villages at `1,500 m` all the way up to the *Plaine Morte* glacier plateau at `2,927 m`) rebuilt in Three.js as a crisp, interactive 3D world.
 
-```powershell
+You don't just stare at a flat trail map. You start in a smooth **3D Orbit map** where you can zoom right down onto *Cry d'Er*, *Bella Lui*, *Les Violettes*, or *Aminona*. Switch to **Free** mode and fly around like you're in Minecraft spectator mode — then the moment you hover close to a run you like, hit **Ski**, and you drop straight onto that exact spot on the snow facing the direction you were looking.
+
+No account. No cloud server. No heavy game engine install. Just Vite, Three.js, and real Swiss open geodata.
+
+<br/>
+
+![Carving down Piste Nationale](docs/media/skiing_nationale.png)
+
+---
+
+## Three ways to explore the mountain
+
+### 1. Orbit *(the default map)*
+A giant interactive 3D diorama of the resort. Pan around with your mouse, pinch-zoom on a trackpad or phone, spin smoothly with one finger on touchscreens, click any piste, lift, peak, or restaurant to inspect real slope stats and jump straight to it, or hit `1`–`7` to glide across the major sectors.
+
+![Les Violettes and Bella Lui map view](docs/media/violettes_map.png)
+
+### 2. Free *(spectator fly-cam)*
+Unrestricted 3D camera movement inspired by Minecraft spectator mode. Click the canvas (or press `P`) to lock your mouse and look around freely, fly straight toward wherever you're pointing with `WASD`, climb/drop with `Space`/`Ctrl`, hold `Shift` to blast across valleys, and scroll to dial your fly speed from `6 m/s` up to `600 m/s`.
+
+Spot a cool chute or ridge? Stay within `260 m` of the mountain and click **Ski** — you land *right there*, pointing the exact same way.
+
+![Free mode panorama](docs/media/free_mode_panorama.png)
+
+### 3. Ski *(playable downhill & freestyle)*
+Switch to **Ski** and the map ribbons melt away into clean snow. It's a custom pure-JS **120 Hz** carving engine with sidecut physics, hockey stops, snowplough wedges on flat benches, hold-to-charge jumps, `Shift + W/S` butters and flips, `A/D` spins, `E` grabs, `Q` switch stance, **rideable lifts** (`F`), carved tracks, powder spray, synthesized snow/wind audio, and a full **7c Snowpark** with boxes, rails, and kickers.
+
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/media/pine_forest.png" alt="Off-piste botanical pine forest" />
+      <p align="center"><em>Off-piste glades through snow-dusted Alpine spruces</em></p>
+    </td>
+    <td width="50%">
+      <img src="docs/media/snowpark_7c.png" alt="7c Snowpark start gate" />
+      <p align="center"><em>The verified 7c Snowpark corridor: boxes, rails &amp; kickers</em></p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Run it in 30 seconds
+
+You just need **Node.js 18+**.
+
+```bash
+git clone https://github.com/EliasAslan/crans-montana-ski.git
+cd crans-montana-ski
+
 npm --prefix viewer install
 npm --prefix viewer run dev
 ```
 
-Open the local Vite URL printed in the terminal (default `http://localhost:5173`).
+Open the local URL Vite prints (usually `http://localhost:5173`).
 
-To verify a production build:
+Want to build and run the production bundle instead?
 
-```powershell
+```bash
 npm --prefix viewer run build
+npm --prefix viewer run preview
 ```
 
-## Controls Overview
+> **Quick tip:** Append `?mode=ski` or `?mode=spectator` to the URL if you want to launch straight into skiing or Free camera. Append `?debug=1` (or press `F3`) for live physics sliders and telemetry.
 
-| Input | Action |
+---
+
+## Controls
+
+<details open>
+<summary><strong>Orbit Map Mode</strong></summary>
+
+| Action | Control |
 | --- | --- |
-| Left / Middle Drag | Orbit camera |
-| Right Drag | 1:1 ground pan |
-| Scroll / Pinch | Cursor-anchored zoom (down to `8 m`) |
-| `1`–`7` | Fly to resort sector |
-| `WASD` / `Q` / `E` | Terrain-following glide & vertical lift |
-| Double-click / Double-tap | Focus / zoom to point |
+| Pan terrain | Left drag · 2-finger trackpad swipe |
+| Orbit & tilt | Right / Middle drag · `Shift` + Left drag · `Alt` + 2-finger |
+| Zoom | Mouse wheel · Trackpad pinch · `Dbl-Left` / `Dbl-Right` |
+| Touch | `1-finger` rotate · `2-finger` pinch + pan simultaneously |
+| Move around | `W` `A` `S` `D` / Arrow keys (`Shift` faster) |
+| Climb / Descend | `Space` / `Ctrl` (or `E` / `Q`) |
+| Jump to sectors | `1`–`7` · `R` resets to overview |
 
-## Repository Layout
+</details>
 
-| Path | Description |
+<details open>
+<summary><strong>Free Camera (Spectator)</strong></summary>
+
+| Action | Control |
 | --- | --- |
-| `config/` | Frozen coordinate system (`world_coords.json`) and Tier 1 boundary (`tier1_boundary.geojson`) |
-| `scripts/` | Python (`uv`) data acquisition, DEM mosaicking, vector processing, chunking, baking, and audit scripts |
-| `viewer/` | Three.js + Vite interactive 3D viewer (`src/`, `public/models/`, `vite.config.js`) |
-| `reports/` | Generated JSON, Markdown, and GeoJSON verification reports for milestones M1A–M4G |
-| `data/` | *(Git-ignored)* Raw downloads (`data/raw/`) and processed terrain/feature outputs (`data/processed/`) |
+| Fly in look direction | `W` `A` `S` `D` / Arrow keys |
+| Ascend / Descend | `Space` / `Ctrl` (`E` / `Q` aliases) |
+| Sprint (3× speed) | `Shift` |
+| Lock / Unlock mouse | Click canvas · `P` · `Esc` to unlock |
+| Adjust fly speed | Scroll wheel / Pinch (`6–600 m/s`, `R` resets) |
+| Drop into Ski here | Click **Ski** while close to a slope |
 
-## Documentation Map
+</details>
 
-| File | Purpose |
+<details open>
+<summary><strong>Ski Mode</strong></summary>
+
+| Action | Control |
 | --- | --- |
-| [PROGRESS.md](./PROGRESS.md) | Environment audit, completed milestones (M0–Phase 3), connection audit, and roadmap |
-| [ARCHITECTURE.md](./ARCHITECTURE.md) | Tech stack evaluation, alternatives, risks, and pipeline design |
-| [GEOGRAPHY.md](./GEOGRAPHY.md) | Resort bounds, sectors, elevation profile, and LV95 coordinate strategy |
-| [DATA_SOURCES.md](./DATA_SOURCES.md) | Source data availability, formats, STAC IDs, licensing, and storage |
-| [DATA_SCHEMA.md](./DATA_SCHEMA.md) | Canonical data structures for terrain, pistes, lifts, landmarks, and provenance |
-| [VALIDATION.md](./VALIDATION.md) | QA methodology and measurable verification criteria |
+| Tuck / Carve / Brake | `W` `A` `S` `D` / Arrow keys |
+| Jump / Rail Pop | `Space` (hold to charge, release to pop) |
+| Butter / Air Flip | `Shift` + `W` / `S` |
+| Grab (in air) | `E` |
+| Switch stance | `Q` |
+| Board / Exit lift | `F` near a base station |
+| Camera presets | `V` (Default, Close, Wide, Front, First Person) |
+| Free look / Zoom | Hold Right Mouse · Scroll |
+| Reset / Mute / Debug | `R` · `M` · `F3` |
 
-## Roadmap
+</details>
 
-- **Phase 4 — Playable Ski Mode & Lifts-as-Transport** (Pending): Drop-in station picker, Ski / Snowboard / Walk physics on verified `LOD0` terrain, and rideable catenary lifts.
-- **Phase 5 — Snowpark & Tricks** (Pending): Crans-Montana snowpark with kickers, rails, halfpipe, and trick physics.
+**Global shortcuts:** `L` Layers · `/` Search pistes, lifts & restaurants · `H` Toggle labels · `G` Toggle Free Cam · `Esc` Close overlays / Unlock mouse.
 
-## Data Attribution
+---
 
-- Elevation data: © swisstopo (`swissALTI3D` 2 m).
-- Pistes, lifts, pylons, and building footprints: © OpenStreetMap contributors (ODbL).
-- Cableway cross-check metadata: Swiss Federal Office of Transport (BAV).
+## Noon vs Golden Hour
+
+One click flips the whole mountain's solar elevation, PMREM sky map, volumetric snow shading, window lights, and cloud sea tint — calibrated to real January sun angles at `46.31° N, 7.48° E`.
+
+![Crans-Montana 3D Noon overview](docs/media/hero_overview.png)
+
+---
+
+## How it's actually made
+
+Instead of sculpting a fake fantasy mountain, this started with real Swiss geospatial datasets:
+
+- **Terrain:** `swissALTI3D` 2 m DEM split into **99 spatial chunks** with dynamic `LOD0–LOD3` streaming, LRU caching, and a **4-zone budget** (playable slopes get full 2 m precision; distant scenery stays light).
+- **Pistes & Lifts:** **154 OpenStreetMap pistes** and **25 aerial/surface lifts** with sagged catenary cables, pylon positions, moving gondolas/chairs/funitel cabins, and real polygon-sampled piste widths where mapped.
+- **Buildings:** **2,301 real `swissBUILDINGS3D 3.0`** meshes batched into just 2 draw calls + OSM village chalets and restaurant landmarks with slope-aware snow roofs and Golden Hour interior glow.
+- **Forest:** **36,007** high-detail corridor trees + **110k+** outer mountain trees driven by `swissTLM3D` forest masks and canopy height data — rendered with a procedural **`1024×1024` botanical needle-spray atlas**, drooping spruce whorls, spherical crown normals, rooted wind sway, and alpha-tested shadows (zero cupcake cones).
+- **Skiing & Park:** Pure-JS deterministic **120 Hz** fixed-timestep physics (`viewer/src/skiing/skiPhysics.js`) with zero Three.js dependency, driving a **28-bone rigged freestyle skier (`freestyle_skier.glb`)** via analytical 2-bone leg IK and exact terrain-normal alignment.
+- **Audio:** Zero external audio files — snow hiss, edge carving, wind rush, and landing thuds are synthesized live via the Web Audio API.
+
+### Project layout
+
+```text
+viewer/
+  src/
+    main.js              # Scene, lighting, shadow budget & mode orchestration
+    navigation.js        # Unified Orbit + Free spectator camera, trackpad & touch
+    terrain.js           # 99-chunk LOD streaming, snow/rock/forest strata shaders
+    vegetation.js        # Botanical spruce/pine/larch atlas, LOD tiers & gneiss rocks
+    pistes.js / lifts.js # Mapped ski runs, catenary cables, pylons & carriers
+    labels.js / ui.js    # Swiss cartographic labels, Search, Layers & tabbed Help
+    skiing/              # Decoupled 120 Hz physics, IK rig, camera, audio & 7c Snowpark
+config/                  # Coordinate system (`LV95` ↔ local metric Y-up)
+data/                    # Processed terrain, features, buildings & showcase assets
+scripts/                 # Data pipeline + automated headless Edge/CDP QA tests
+docs/media/              # README showcase screenshots
+```
+
+---
+
+## Being honest about the rough edges
+
+- It runs great on modern laptops and integrated GPUs (we test on an Intel Arc 140V target, `medium` profile by default), and you can pass `?quality=integrated` or `?quality=high` to tweak shadow resolution, forest LOD, and cache budgets.
+- Map Overview draws the whole mountain + ~140 individual piste ribbon meshes at once, so draw calls are higher there than in Ski or Free mode (batching those ribbons is an easy future win).
+- The `7c Snowpark` corridor, lift pairing, and elevations are verified against Swiss geodata, while the exact seasonal placement of individual boxes, rails, and kickers is stylized.
+- Real-world multi-touch and trackpad momentum were tested via automated CDP events; feel free to open an issue if your specific device feels slightly off.
+
+---
+
+<div align="center">
+
+Built with **Three.js**, **Vite**, and real **swisstopo / OpenStreetMap** data.
+
+*Map data © OpenStreetMap contributors · Geodata © swisstopo (`swissALTI3D`, `swissBUILDINGS3D 3.0`, `swissTLM3D`, `SWISSIMAGE`).*
+
+</div>

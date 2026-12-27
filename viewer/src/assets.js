@@ -267,6 +267,30 @@ export function buildStationLandmarkFallback() {
   return mergeColoredParts(parts);
 }
 
+// --- 2e. Iconic Aminona Modernist Alpine Residence Tower (Diadème, Églantine, Gentianes) ---
+export function buildAlpineTowerFallback() {
+  const parts = [
+    // Heavy concrete plinth extending into steep hillside
+    { geo: prim(new THREE.BoxGeometry(1.02, 0.90, 1.02), 0, -0.24, 0), colorHex: 0x707782, kind: 0 },
+    { geo: prim(new THREE.BoxGeometry(1.10, 0.08, 1.10), 0, 0.01, 0), colorHex: 0xeef4fb, kind: 0 },
+    // Recessed dark panoramic ground lobby
+    { geo: prim(new THREE.BoxGeometry(0.95, 0.14, 0.95), 0, 0.12, 0), colorHex: 0xffffff, kind: 2 },
+    // Tall main architectural concrete & glass slab body
+    { geo: prim(new THREE.BoxGeometry(0.92, 0.84, 0.92), 0, 0.58, 0), colorHex: 0xd9d2c5, kind: 1 },
+    // Bold horizontal Valais concrete balcony tiers (distinctive stepped tower rhythm!)
+    { geo: prim(new THREE.BoxGeometry(1.04, 0.032, 1.04), 0, 0.28, 0), colorHex: 0x625042, kind: 0 },
+    { geo: prim(new THREE.BoxGeometry(1.04, 0.032, 1.04), 0, 0.44, 0), colorHex: 0x625042, kind: 0 },
+    { geo: prim(new THREE.BoxGeometry(1.04, 0.032, 1.04), 0, 0.60, 0), colorHex: 0x625042, kind: 0 },
+    { geo: prim(new THREE.BoxGeometry(1.04, 0.032, 1.04), 0, 0.76, 0), colorHex: 0x625042, kind: 0 },
+    { geo: prim(new THREE.BoxGeometry(1.04, 0.032, 1.04), 0, 0.92, 0), colorHex: 0x625042, kind: 0 },
+    // Dark standing-seam recessed penthouse band + flat snow cap
+    { geo: prim(new THREE.BoxGeometry(0.84, 0.09, 0.84), 0, 1.03, 0), colorHex: 0x2c333d, kind: 3 },
+    { geo: prim(new THREE.BoxGeometry(1.02, 0.04, 1.02), 0, 1.00, 0), colorHex: 0x2c333d, kind: 3 },
+    { geo: prim(new THREE.BoxGeometry(0.80, 0.03, 0.80), 0, 1.09, 0), bottomHex: 0xe3edf7, topHex: 0xf8fbff, gradient: true, kind: 0 },
+  ];
+  return mergeColoredParts(parts);
+}
+
 // --- 2. Crans-Montana Village Apartment / Hotel (Quieter cohesive Valais cream & concrete) ---
 function buildApartmentFallback() {
   const parts = [
@@ -530,9 +554,9 @@ function buildFunitelFallback() {
 
 // --- 8. Handcrafted Stylized Organic Alpine Trees (4 distinct rounded silhouettes) ---
 function buildOrganicBoughTier(radiusBottom, radiusTop, height, yCenter, radialSegs, scallops, wobble, seed) {
-  // Single height segment keeps smooth pillowy normals at ~3x fewer triangles across 50k+ forest instances
-  const rSegs = Math.max(6, Math.min(radialSegs, 7));
-  const geo = new THREE.CylinderGeometry(radiusTop, radiusBottom, height, rSegs, 1, false);
+  // Smooth organic drooping conifer skirts (2 height segments give natural bell curve vs flat straight cones!)
+  const rSegs = Math.max(8, Math.min(radialSegs, 9));
+  const geo = new THREE.CylinderGeometry(radiusTop, radiusBottom, height, rSegs, 2, false);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
@@ -542,13 +566,14 @@ function buildOrganicBoughTier(radiusBottom, radiusTop, height, yCenter, radialS
     if (r > 1e-4) {
       const ang = Math.atan2(z, x);
       const vNorm = (y / height) + 0.5;
-      const belly = 1.0 + Math.sin(vNorm * Math.PI) * 0.16;
-      const scallop = 1.0 + Math.sin(ang * scallops + seed) * wobble * (1.0 - vNorm * 0.45);
-      const asym = 1.0 + Math.cos(ang * 2.0 - seed * 1.7) * 0.08;
+      // Gently flared drooping outer skirt, rounded tucked upper shoulder
+      const belly = 1.0 + Math.sin(vNorm * Math.PI) * 0.14 + (1.0 - vNorm) * 0.08;
+      const scallop = 1.0 + Math.sin(ang * scallops + seed) * wobble * (1.0 - vNorm * 0.55);
+      const asym = 1.0 + Math.cos(ang * 2.0 - seed * 1.7) * 0.07;
       const scale = belly * scallop * asym;
       x *= scale;
       z *= scale;
-      y -= Math.max(0, Math.sin(ang * scallops + seed)) * wobble * height * 0.35 * (1.0 - vNorm);
+      y -= Math.max(0, Math.sin(ang * scallops + seed)) * wobble * height * 0.42 * (1.0 - vNorm);
     }
     pos.setXYZ(i, x, y + yCenter, z);
   }
@@ -557,68 +582,66 @@ function buildOrganicBoughTier(radiusBottom, radiusTop, height, yCenter, radialS
 }
 
 function buildOrganicLobe(rx, ry, rz, tx, ty, tz, seed) {
-  // Detail 0 (20 tris smooth-shaded) vs detail 1 (80 tris): 4x triangle reduction with identical rounded read
-  const geo = new THREE.IcosahedronGeometry(1, 0);
+  // Smooth rounded organic pillow (detail 1 = 80 tris) — eliminates blocky icosahedron crowns up close
+  const geo = new THREE.IcosahedronGeometry(1, 1);
   const pos = geo.attributes.position;
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i);
     const y = pos.getY(i);
     const z = pos.getZ(i);
-    const n = 1.0 + Math.sin(x * 3.1 + seed) * 0.09 + Math.cos(z * 2.7 - seed * 1.3) * 0.09 + Math.sin(y * 3.5 + seed * 0.7) * 0.06;
+    const n = 1.0 + Math.sin(x * 3.1 + seed) * 0.08 + Math.cos(z * 2.7 - seed * 1.3) * 0.08 + Math.sin(y * 3.5 + seed * 0.7) * 0.05;
     pos.setXYZ(i, x * rx * n + tx, y * ry * n + ty, z * rz * n + tz);
   }
   geo.computeVertexNormals();
   return geo;
 }
 
-// 1. Lush Tiered Valais Alpine Spruce (rounded drooping scalloped boughs + emerald gradient)
+// 1. Lush Tiered Valais Alpine Spruce (deep pine drooping scalloped boughs + winter snow pillow)
 function buildSpruceFallback() {
   const parts = [
-    { geo: prim(new THREE.CylinderGeometry(0.42, 0.85, 4.4, 7), 0, 2.1, 0), bottomHex: 0x4b3324, topHex: 0x6b4a33, gradient: true },
-    { geo: buildOrganicBoughTier(5.9, 3.2, 4.8, 5.4, 9, 5, 0.14, 0.4), bottomHex: 0x1b5e42, topHex: 0x33865b, gradient: true },
-    { geo: buildOrganicBoughTier(4.7, 2.4, 4.5, 8.6, 9, 5, 0.13, 1.8), bottomHex: 0x226e4b, topHex: 0x3e9664, gradient: true },
-    { geo: buildOrganicBoughTier(3.4, 1.5, 4.2, 11.7, 8, 4, 0.12, 3.1), bottomHex: 0x2b7e54, topHex: 0x52ad72, gradient: true },
-    { geo: buildOrganicLobe(1.9, 2.2, 1.9, 0, 14.5, 0, 2.2), bottomHex: 0x3e9662, topHex: 0x72c284, gradient: true },
-    // Subtle soft snow pillow perched only on top crown shoulder
-    { geo: buildOrganicLobe(1.35, 0.65, 1.35, 0.1, 15.85, -0.05, 5.1), bottomHex: 0xd9e8f6, topHex: 0xf7fbff, gradient: true },
+    { geo: prim(new THREE.CylinderGeometry(0.38, 0.80, 4.6, 7), 0, 2.2, 0), bottomHex: 0x3b2619, topHex: 0x5c3c27, gradient: true },
+    { geo: buildOrganicBoughTier(5.8, 2.8, 4.8, 5.2, 9, 5, 0.16, 0.4), bottomHex: 0x123a2c, topHex: 0x225a41, gradient: true },
+    { geo: buildOrganicBoughTier(4.6, 2.1, 4.5, 8.5, 9, 5, 0.15, 1.8), bottomHex: 0x164433, topHex: 0x2a6849, gradient: true },
+    { geo: buildOrganicBoughTier(3.3, 1.3, 4.2, 11.6, 8, 4, 0.14, 3.1), bottomHex: 0x1b4f3a, topHex: 0x347551, gradient: true },
+    { geo: buildOrganicLobe(1.7, 2.3, 1.7, 0, 14.3, 0, 2.2), bottomHex: 0x215b42, topHex: 0x3f825b, gradient: true },
+    { geo: buildOrganicLobe(1.2, 0.55, 1.2, 0.06, 15.8, -0.04, 5.1), bottomHex: 0xd9e8f6, topHex: 0xf7fbff, gradient: true },
   ];
   return mergeColoredParts(parts);
 }
 
-// 2. Rounded Swiss Stone Pine / Arolle (plump clustered organic foliage pillows)
+// 2. Rounded Swiss Stone Pine / Arolle (deep emerald clustered organic foliage pillows)
 export function buildPineFallback() {
   const parts = [
-    { geo: prim(new THREE.CylinderGeometry(0.48, 0.92, 5.2, 7), 0, 2.5, 0), bottomHex: 0x4e3525, topHex: 0x734f36, gradient: true },
-    { geo: buildOrganicLobe(4.8, 3.1, 4.5, -0.6, 6.6, 0.3, 1.1), bottomHex: 0x1f6448, topHex: 0x3d9462, gradient: true },
-    { geo: buildOrganicLobe(4.2, 2.9, 4.0, 1.8, 7.6, -1.1, 2.7), bottomHex: 0x236f4d, topHex: 0x469f68, gradient: true },
-    { geo: buildOrganicLobe(3.9, 2.8, 3.8, 0.3, 9.8, 0.7, 4.2), bottomHex: 0x2b7d55, topHex: 0x54b072, gradient: true },
-    { geo: buildOrganicLobe(2.8, 2.3, 2.7, -0.4, 12.1, -0.3, 5.9), bottomHex: 0x38905f, topHex: 0x6ec180, gradient: true },
-    // Delicate snow cushion on top lobe
-    { geo: buildOrganicLobe(1.9, 0.72, 1.8, -0.3, 13.5, -0.2, 7.4), bottomHex: 0xdceaf7, topHex: 0xf8fcff, gradient: true },
+    { geo: prim(new THREE.CylinderGeometry(0.46, 0.88, 5.4, 7), 0, 2.6, 0), bottomHex: 0x3d281b, topHex: 0x61402a, gradient: true },
+    { geo: buildOrganicLobe(4.7, 3.0, 4.4, -0.6, 6.6, 0.3, 1.1), bottomHex: 0x133e2e, topHex: 0x245e43, gradient: true },
+    { geo: buildOrganicLobe(4.1, 2.8, 3.9, 1.7, 7.6, -1.0, 2.7), bottomHex: 0x164634, topHex: 0x2b694a, gradient: true },
+    { geo: buildOrganicLobe(3.8, 2.7, 3.7, 0.2, 9.8, 0.6, 4.2), bottomHex: 0x1b503b, topHex: 0x347652, gradient: true },
+    { geo: buildOrganicLobe(2.7, 2.2, 2.6, -0.4, 12.1, -0.2, 5.9), bottomHex: 0x235f45, topHex: 0x42875e, gradient: true },
+    { geo: buildOrganicLobe(1.85, 0.68, 1.75, -0.3, 13.5, -0.2, 7.4), bottomHex: 0xdceaf7, topHex: 0xf8fcff, gradient: true },
   ];
   return mergeColoredParts(parts);
 }
 
-// 3. Graceful Subalpine Larch (warm sage-olive & muted bronze-gold winter needles)
+// 3. Graceful Subalpine Larch (deep olive-pine & muted bronze-gold winter needles)
 function buildLarchFallback() {
   const parts = [
-    { geo: prim(new THREE.CylinderGeometry(0.38, 0.76, 5.0, 7), 0, 2.4, 0), bottomHex: 0x543a28, topHex: 0x7a5438, gradient: true },
-    { geo: buildOrganicBoughTier(4.8, 2.6, 4.8, 6.5, 8, 5, 0.16, 0.9), bottomHex: 0x3f653c, topHex: 0x688f4c, gradient: true },
-    { geo: buildOrganicBoughTier(3.7, 1.9, 4.5, 10.0, 8, 4, 0.15, 2.4), bottomHex: 0x4c7443, topHex: 0x829f54, gradient: true },
-    { geo: buildOrganicBoughTier(2.6, 1.1, 4.0, 13.2, 7, 4, 0.13, 3.8), bottomHex: 0x5d8247, topHex: 0x9ca459, gradient: true },
-    { geo: buildOrganicLobe(1.45, 2.0, 1.45, 0, 15.8, 0, 6.3), bottomHex: 0x738f4e, topHex: 0xb5ab64, gradient: true },
+    { geo: prim(new THREE.CylinderGeometry(0.36, 0.74, 5.2, 7), 0, 2.5, 0), bottomHex: 0x422c1d, topHex: 0x66442c, gradient: true },
+    { geo: buildOrganicBoughTier(4.7, 2.4, 4.8, 6.4, 8, 5, 0.17, 0.9), bottomHex: 0x274528, topHex: 0x446736, gradient: true },
+    { geo: buildOrganicBoughTier(3.6, 1.7, 4.5, 9.9, 8, 4, 0.16, 2.4), bottomHex: 0x31522e, topHex: 0x5c753d, gradient: true },
+    { geo: buildOrganicBoughTier(2.5, 1.0, 4.0, 13.1, 8, 4, 0.14, 3.8), bottomHex: 0x3f5e34, topHex: 0x777f45, gradient: true },
+    { geo: buildOrganicLobe(1.35, 2.0, 1.35, 0, 15.7, 0, 6.3), bottomHex: 0x526b3b, topHex: 0x918c52, gradient: true },
   ];
   return mergeColoredParts(parts);
 }
 
-// 4. Snow-Laden High-Slope Conifer (rich dark spruce with gentle crown snow cap — zero horizontal stripes!)
+// 4. Snow-Laden High-Slope Conifer (rich deep spruce with clean organic crown snow cap)
 export function buildSnowSpruceFallback() {
   const parts = [
-    { geo: prim(new THREE.CylinderGeometry(0.40, 0.80, 4.0, 5), 0, 1.9, 0), bottomHex: 0x4a3426, topHex: 0x684b36, gradient: true },
-    { geo: buildOrganicBoughTier(5.3, 3.0, 4.4, 4.9, 7, 5, 0.14, 1.2), bottomHex: 0x1a4c40, topHex: 0x2f745f, gradient: true },
-    { geo: buildOrganicBoughTier(4.0, 2.0, 4.1, 8.3, 7, 4, 0.13, 2.9), bottomHex: 0x20594a, topHex: 0x3b866d, gradient: true },
-    { geo: buildOrganicLobe(2.2, 2.2, 2.2, 0, 11.7, 0, 4.4), bottomHex: 0x2e7560, topHex: 0x63a691, gradient: true },
-    { geo: buildOrganicLobe(1.65, 0.82, 1.65, 0, 13.0, 0, 6.1), bottomHex: 0xdceaf7, topHex: 0xf7fbff, gradient: true },
+    { geo: prim(new THREE.CylinderGeometry(0.38, 0.78, 4.2, 7), 0, 2.0, 0), bottomHex: 0x3a261a, topHex: 0x593b28, gradient: true },
+    { geo: buildOrganicBoughTier(5.3, 2.7, 4.5, 4.9, 8, 5, 0.16, 1.2), bottomHex: 0x11362c, topHex: 0x205244, gradient: true },
+    { geo: buildOrganicBoughTier(4.0, 1.9, 4.2, 8.3, 8, 4, 0.15, 2.9), bottomHex: 0x164135, topHex: 0x29604f, gradient: true },
+    { geo: buildOrganicLobe(2.15, 2.25, 2.15, 0, 11.7, 0, 4.4), bottomHex: 0x1e4e40, topHex: 0x3a7765, gradient: true },
+    { geo: buildOrganicLobe(1.65, 0.78, 1.65, 0, 13.0, 0, 6.1), bottomHex: 0xdceaf7, topHex: 0xf7fbff, gradient: true },
   ];
   return mergeColoredParts(parts);
 }
@@ -734,39 +757,32 @@ export function createWindowGlowMaterial(baseOpts = {}) {
             diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * conc * 1.65, 0.52);
           }
         } else if (vKind < 1.5 && abs(bwn.y) < 0.40) {
-          // Wall facades: weathered Valais larch timber or warm cream/ochre stucco + crisp Swiss windows
-          // Add subtle world-space per-building tint variation so batched swissBUILDINGS3D read as distinct handcrafted houses
-          float bldgSeed = wHash(floor(vBldgWorldPos.xz * 0.042));
-          vec3 tintLarch = vec3(0.76, 0.52, 0.35);
-          vec3 tintCream = vec3(0.95, 0.89, 0.79);
-          vec3 tintOchre = vec3(0.88, 0.75, 0.56);
-          vec3 tintChestnut = vec3(0.58, 0.39, 0.27);
-          vec3 bldgTint = bldgSeed < 0.38 ? tintLarch : (bldgSeed < 0.70 ? tintCream : (bldgSeed < 0.88 ? tintOchre : tintChestnut));
-          diffuseColor.rgb = mix(diffuseColor.rgb, bldgTint, 0.48);
-
+          // Wall facades: unified per-building Valais larch timber / warm cream / ochre stucco!
+          // For batched swissBUILDINGS3D, diffuseColor carries exact per-building UUID tint (no checkerboard grid!).
           float isWarmTimber = smoothstep(0.03, 0.12, diffuseColor.r - diffuseColor.b);
           vec3 plankTex = texture2D(uTimberTex, vec2(wallU, wallV) * 0.16).rgb;
           archLum = dot(plankTex, vec3(0.333));
-          diffuseColor.rgb = mix(diffuseColor.rgb * (0.94 + 0.08 * sin(wallV * 7.5)), plankTex * 1.12, isWarmTimber * 0.68);
+          diffuseColor.rgb = mix(diffuseColor.rgb * (0.95 + 0.06 * sin(wallV * 6.8)), plankTex * 1.08, isWarmTimber * 0.62);
 
-          vec2 cellSize = vec2(3.4, 3.1);
+          vec2 cellSize = vec2(3.8, 3.3);
           vec2 cellId = floor(vec2(wallU, wallV) / cellSize);
           vec2 cellF = fract(vec2(wallU, wallV) / cellSize);
 
-          float inFrame = step(0.20, cellF.x) * step(cellF.x, 0.80) * step(0.24, cellF.y) * step(cellF.y, 0.80);
-          float inGlass = step(0.25, cellF.x) * step(cellF.x, 0.75) * step(cellF.y, 0.75) * step(0.29, cellF.y);
+          float inFrame = step(0.24, cellF.x) * step(cellF.x, 0.76) * step(0.27, cellF.y) * step(cellF.y, 0.77);
+          float inGlass = step(0.29, cellF.x) * step(cellF.x, 0.71) * step(cellF.y, 0.72) * step(0.32, cellF.y);
           float mullion = step(0.48, cellF.x) * step(cellF.x, 0.52);
 
           if (inFrame > 0.5) {
-            vec3 frameCol = vec3(0.20, 0.16, 0.13);
-            float litSeed = wHash(cellId + floor(vBldgWorldPos.xz * 0.03));
-            float isLit = step(0.32, litSeed);
-            vec3 darkGlass = vec3(0.15, 0.22, 0.30);
-            vec3 warmGlass = vec3(0.92, 0.76, 0.48);
-            vec3 glassCol = mix(darkGlass, warmGlass, isLit * clamp(0.35 + uWindowGlow * 0.55, 0.0, 1.0));
+            vec3 frameCol = vec3(0.18, 0.15, 0.12);
+            float litSeed = wHash(cellId + floor(vBldgWorldPos.xz * 0.028));
+            // Selective cozy Alpine lighting (~32% lit panes instead of noisy 68% orange honeycomb!)
+            float isLit = step(0.68, litSeed);
+            vec3 darkGlass = vec3(0.14, 0.21, 0.29);
+            vec3 warmGlass = vec3(0.92, 0.74, 0.44);
+            vec3 glassCol = mix(darkGlass, warmGlass, isLit * clamp(0.18 + uWindowGlow * 0.62, 0.0, 1.0));
             diffuseColor.rgb = mix(frameCol, glassCol, inGlass * (1.0 - mullion));
             isGlassPane = inGlass * (1.0 - mullion);
-            winEmitMask = isGlassPane * isLit * (0.45 + 0.55 * litSeed);
+            winEmitMask = isGlassPane * isLit * (0.40 + 0.60 * (litSeed - 0.68) / 0.32);
           }
         } else if (vKind < 2.5) {
           // Gridded panoramic glass curtain wall (Cry d'Er / Les Violettes / restaurants)
@@ -847,7 +863,7 @@ export function createWindowGlowMaterial(baseOpts = {}) {
         }`
       );
   };
-  mat.customProgramCacheKey = () => `crans-montana-arch-pbr-v4-${baseOpts.flatShading ? "flat" : "smooth"}`;
+  mat.customProgramCacheKey = () => `crans-montana-arch-pbr-v5-unified-${baseOpts.flatShading ? "flat" : "smooth"}`;
   return { material: mat, uniforms };
 }
 
