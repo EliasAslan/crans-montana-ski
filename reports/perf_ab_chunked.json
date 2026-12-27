@@ -1,0 +1,141 @@
+{
+  "timestamp": "2026-12-27T12:03:13.805Z",
+  "viewport": "1280x800",
+  "targetUrl": "http://localhost:5175/",
+  "webglRenderer": "ANGLE (Intel, Intel(R) Arc(TM) 140V GPU (16GB) (0x000064A0) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "results": [
+    {
+      "name": "1_orig_stationary",
+      "frames": 132,
+      "avgFps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "calls": 222,
+      "triangles": 2617704,
+      "shadowUpdatesDelta": 1,
+      "shadowExtent": 1250,
+      "lodCounts": {
+        "0": 5,
+        "1": 25,
+        "2": 47,
+        "3": 22
+      },
+      "jsHeapMB": 175.5
+    },
+    {
+      "name": "2_orig_moving",
+      "frames": 132,
+      "avgFps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "calls": 415,
+      "triangles": 3423696,
+      "shadowUpdatesDelta": 2,
+      "shadowExtent": 2500,
+      "lodCounts": {
+        "0": 5,
+        "1": 21,
+        "2": 50,
+        "3": 23
+      },
+      "jsHeapMB": 153.7
+    },
+    {
+      "name": "3_proto_stationary",
+      "frames": 132,
+      "avgFps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "calls": 249,
+      "triangles": 2797920,
+      "shadowUpdatesDelta": 3,
+      "shadowExtent": 1250,
+      "lodCounts": {
+        "0": 5,
+        "1": 25,
+        "2": 47,
+        "3": 22
+      },
+      "jsHeapMB": 169.8
+    },
+    {
+      "name": "4_proto_moving",
+      "frames": 132,
+      "avgFps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "calls": 449,
+      "triangles": 3619060,
+      "shadowUpdatesDelta": 3,
+      "shadowExtent": 2500,
+      "lodCounts": {
+        "0": 5,
+        "1": 21,
+        "2": 50,
+        "3": 23
+      },
+      "jsHeapMB": 164.4
+    },
+    {
+      "name": "5_proto_no_shadows_moving",
+      "frames": 133,
+      "avgFps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "calls": 449,
+      "triangles": 3619060,
+      "shadowUpdatesDelta": 0,
+      "shadowExtent": 2500,
+      "lodCounts": {
+        "0": 5,
+        "1": 21,
+        "2": 50,
+        "3": 23
+      },
+      "jsHeapMB": 174.3
+    },
+    {
+      "name": "6_proto_no_trees_moving",
+      "frames": 132,
+      "avgFps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "calls": 406,
+      "triangles": 3311922,
+      "shadowUpdatesDelta": 0,
+      "shadowExtent": 2500,
+      "lodCounts": {
+        "0": 5,
+        "1": 21,
+        "2": 50,
+        "3": 23
+      },
+      "jsHeapMB": 167.5
+    },
+    {
+      "name": "7_proto_no_rocks_moving",
+      "frames": 132,
+      "avgFps": 60,
+      "avgMs": 16.7,
+      "medianMs": 16.7,
+      "p95Ms": 16.8,
+      "calls": 414,
+      "triangles": 3429844,
+      "shadowUpdatesDelta": 0,
+      "shadowExtent": 2500,
+      "lodCounts": {
+        "0": 5,
+        "1": 21,
+        "2": 50,
+        "3": 23
+      },
+      "jsHeapMB": 163
+    }
+  ]
+}

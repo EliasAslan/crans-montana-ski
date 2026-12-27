@@ -24,13 +24,17 @@ function buildGroundedSectorAnchors(pistes, lifts) {
       add("Cry d'Er", l.topStationLocal, 75);
       add("Arnouva", l.baseStationLocal, 55);
     }
-    if (nm.includes("chetseron")) add("Chetseron", l.topStationLocal, 55);
     if (nm.includes("marolires - violettes")) add("Les Violettes", l.topStationLocal, 65);
     if (nm.includes("barzettes - marolires")) add("Les Barzettes", l.baseStationLocal, 55);
     if (nm.includes("crans-merb")) add("Crans", l.baseStationLocal, 60);
     if (nm.includes("montana - arnouva")) add("Montana", l.baseStationLocal, 60);
     if (nm.includes("toula")) add("Mont Bonvin", l.topStationLocal, 70);
     if (nm.includes("tsa")) add("La Tsa", l.baseStationLocal, 50);
+  }
+  // Add Chetseron after primary hub Cry d'Er so Cry d'Er wins overlap checks in Overview
+  for (const l of lifts) {
+    const nm = (l.name || "").toLowerCase();
+    if (nm.includes("chetseron")) add("Chetseron", l.topStationLocal, 55);
   }
   for (const p of pistes) {
     const nm = (p.name || "").toLowerCase();
@@ -41,20 +45,32 @@ function buildGroundedSectorAnchors(pistes, lifts) {
   return anchors;
 }
 
-export function createWorldLabels(pistes, lifts, overlayEl) {
+export function createWorldLabels(pistes, lifts, overlayEl, onSelect = null) {
   overlayEl.innerHTML = "";
   const entries = [];
   let visible = true;
+  let selectedId = null;
   const tierEnabled = { 1: true, 2: true, 3: true }; // 1=sectors, 2=lifts, 3=pistes
 
-  function addLabel(text, posArr, tierClass, priority, distCfg) {
-    const el = document.createElement("div");
+  function addLabel(text, posArr, tierClass, priority, distCfg, featureMeta = null) {
+    const el = document.createElement("button");
+    el.type = "button";
     el.className = `map-label ${tierClass}`;
     el.textContent = text;
+    el.title = `Inspect & focus ${text}`;
     el.style.display = "none";
+    const fId = featureMeta?.data?.id || featureMeta?.data?.osmId || null;
+    if (featureMeta && onSelect) {
+      el.addEventListener("pointerdown", (e) => e.stopPropagation());
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        onSelect(featureMeta, { focus: true });
+      });
+    }
     overlayEl.appendChild(el);
     entries.push({
       el,
+      featureId: fId,
       pos: new THREE.Vector3(posArr[0], posArr[1], posArr[2]),
       priority,
       ...distCfg,
@@ -70,12 +86,27 @@ export function createWorldLabels(pistes, lifts, overlayEl) {
   // Tier 1 (highest priority): 12 grounded sectors/peaks
   const sectors = buildGroundedSectorAnchors(pistes, lifts);
   for (const s of sectors) {
-    addLabel(s.name, s.pos, "map-label-sector", 1, {
-      minDist: 180,
-      fadeInEnd: 450,
-      fadeOutStart: 10500,
-      maxDist: 15500,
-    });
+    addLabel(
+      s.name,
+      s.pos,
+      "map-label-sector",
+      1,
+      {
+        minDist: 180,
+        fadeInEnd: 450,
+        fadeOutStart: 10500,
+        maxDist: 15500,
+      },
+      {
+        featureType: "sector",
+        data: {
+          id: `sector_${s.name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`,
+          name: s.name,
+          pointsLocal: [s.pos],
+          posLocal: s.pos,
+        },
+      }
+    );
   }
 
   // Tier 2: Named aerial lifts
@@ -84,12 +115,19 @@ export function createWorldLabels(pistes, lifts, overlayEl) {
     if (!l.name || l.isSurfaceLift) continue;
     const pts = l.cablePathLocal || l.cableEndpointsLocal;
     const mid = pts[Math.floor(pts.length / 2)];
-    addLabel(l.name, [mid[0], mid[1] + 28, mid[2]], "map-label-lift", 2, {
-      minDist: 120,
-      fadeInEnd: 300,
-      fadeOutStart: 3800,
-      maxDist: 5200,
-    });
+    addLabel(
+      l.name,
+      [mid[0], mid[1] + 28, mid[2]],
+      "map-label-lift",
+      2,
+      {
+        minDist: 120,
+        fadeInEnd: 300,
+        fadeOutStart: 3800,
+        maxDist: 5200,
+      },
+      { featureType: "lift", data: l }
+    );
     liftLabelCount++;
   }
 
@@ -111,12 +149,19 @@ export function createWorldLabels(pistes, lifts, overlayEl) {
       : p.difficulty === "black" ? "map-label-black"
       : p.difficulty === "yellow_itinerary" ? "map-label-yellow"
       : "map-label-piste";
-    addLabel(labelText, [mid[0], mid[1] + 16, mid[2]], `map-label-piste ${diffClass}`, 3, {
-      minDist: 70,
-      fadeInEnd: 180,
-      fadeOutStart: 2000,
-      maxDist: 2800,
-    });
+    addLabel(
+      labelText,
+      [mid[0], mid[1] + 16, mid[2]],
+      `map-label-piste ${diffClass}`,
+      3,
+      {
+        minDist: 70,
+        fadeInEnd: 180,
+        fadeOutStart: 2000,
+        maxDist: 2800,
+      },
+      { featureType: "piste", data: p }
+    );
   }
 
   // Entries are already ordered by priority (1 -> 2 -> 3).
@@ -212,6 +257,15 @@ export function createWorldLabels(pistes, lifts, overlayEl) {
     }
   }
 
+  function setSelected(id) {
+    selectedId = id || null;
+    for (let i = 0; i < entries.length; i++) {
+      const e = entries[i];
+      const isSel = Boolean(selectedId && e.featureId === selectedId);
+      e.el.classList.toggle("selected", isSel);
+    }
+  }
+
   return {
     counts: {
       sectors: sectors.length,
@@ -219,8 +273,10 @@ export function createWorldLabels(pistes, lifts, overlayEl) {
       pistes: bestByName.size,
       total: entries.length,
     },
+    sectors,
     setVisible,
     setTierVisible,
+    setSelected,
     updateLabels,
   };
 }

@@ -50,7 +50,8 @@ const WIDTH_PRESETS = {
 
 function smoothChaikinXZ(points, passes = 2) {
   // Visual-only corner smoothing for groomed ribbons (raw OSM pointsLocal stays untouched).
-  let pts = points.map((p) => [p[0], p[1], p[2]]);
+  // Preserves optional 4th component (variable width in meters).
+  let pts = points.map((p) => (p.length >= 4 ? [p[0], p[1], p[2], p[3]] : [p[0], p[1], p[2], 0]));
   for (let pass = 0; pass < passes; pass++) {
     if (pts.length < 3) break;
     const next = [pts[0]];
@@ -62,6 +63,7 @@ function smoothChaikinXZ(points, passes = 2) {
           a[0] * 0.75 + b[0] * 0.25,
           a[1] * 0.75 + b[1] * 0.25,
           a[2] * 0.75 + b[2] * 0.25,
+          a[3] * 0.75 + b[3] * 0.25,
         ]);
       }
       if (i < pts.length - 2) {
@@ -69,6 +71,7 @@ function smoothChaikinXZ(points, passes = 2) {
           a[0] * 0.25 + b[0] * 0.75,
           a[1] * 0.25 + b[1] * 0.75,
           a[2] * 0.25 + b[2] * 0.75,
+          a[3] * 0.25 + b[3] * 0.75,
         ]);
       }
     }
@@ -96,18 +99,24 @@ function densifyPolylineXZ(points, maxStepM = 3.5) {
         a[0] + (b[0] - a[0]) * t,
         a[1] + (b[1] - a[1]) * t,
         a[2] + (b[2] - a[2]) * t,
+        a[3] + (b[3] - a[3]) * t,
       ]);
     }
   }
   return out;
 }
 
-function buildGroomedRibbonGeometry(pointsLocal, widthM, sampleTerrain, liftOffset) {
-  // Visual-only groomed ribbon:
+function buildGroomedRibbonGeometry(pointsLocal, fallbackWidthM, sampleTerrain, liftOffset, widthProfile = null) {
+  // Variable-width groomed ribbon:
+  // - Uses evidence-based per-vertex widths from piste_widths.json when available
   // - 2-pass Chaikin corner smoothing + <=3.5 m longitudinal subdivision
-  // - 5-point terrain-sampled cross-section to eliminate convex-ridge LOD0 snow poking
-  // - Rounded/tapered start & end caps over 16 m (no blunt rectangular tape ends)
-  const smoothed = smoothChaikinXZ(pointsLocal, 2);
+  // - 5-point terrain-sampled cross-section to eliminate convex-ridge snow poking
+  // - Keeps FULL width at true connected junctions (no pinched gaps!); rounded taper only on free ends
+  const vWidths = widthProfile?.vertexWidthsM;
+  const hasPerVertex = Array.isArray(vWidths) && vWidths.length === pointsLocal.length;
+  const ptsWithW = pointsLocal.map((p, i) => [p[0], p[1], p[2], hasPerVertex ? vWidths[i] : fallbackWidthM]);
+
+  const smoothed = smoothChaikinXZ(ptsWithW, 2);
   const dense = densifyPolylineXZ(smoothed, 3.5);
   const n = dense.length;
   const cols = 5; // [-1, -0.5, 0, +0.5, +1] * halfW
@@ -119,6 +128,8 @@ function buildGroomedRibbonGeometry(pointsLocal, widthM, sampleTerrain, liftOffs
   }
   const totalLen = Math.max(cumDist[n - 1], 1);
   const taperLen = Math.min(16.0, totalLen * 0.18);
+  const joinStart = Boolean(widthProfile?.junctionStart);
+  const joinEnd = Boolean(widthProfile?.junctionEnd);
 
   const segRight = [];
   for (let i = 0; i < n - 1; i++) {
@@ -130,7 +141,6 @@ function buildGroomedRibbonGeometry(pointsLocal, widthM, sampleTerrain, liftOffs
 
   const positions = new Float32Array(n * cols * 3);
   const indices = new Uint32Array((n - 1) * (cols - 1) * 6);
-  const halfWBase = widthM * 0.5;
 
   for (let i = 0; i < n; i++) {
     let rx, rz, miterScale = 1.0;
@@ -157,16 +167,20 @@ function buildGroomedRibbonGeometry(pointsLocal, widthM, sampleTerrain, liftOffs
       }
     }
 
-    // Smooth rounded end-cap taper at start & end of each piste
+    // Rounded end-cap taper ONLY at unconnected endpoints; keep full width at true junctions!
     const dStart = cumDist[i];
     const dEnd = totalLen - cumDist[i];
-    const dEdge = Math.min(dStart, dEnd);
     let capFactor = 1.0;
-    if (dEdge < taperLen) {
-      const u = Math.min(Math.max(dEdge / Math.max(taperLen, 0.1), 0), 1);
-      capFactor = 0.14 + 0.86 * Math.sin(u * Math.PI * 0.5);
+    if (!joinStart && dStart < taperLen) {
+      const u = Math.min(Math.max(dStart / Math.max(taperLen, 0.1), 0), 1);
+      capFactor = Math.min(capFactor, 0.14 + 0.86 * Math.sin(u * Math.PI * 0.5));
+    }
+    if (!joinEnd && dEnd < taperLen) {
+      const u = Math.min(Math.max(dEnd / Math.max(taperLen, 0.1), 0), 1);
+      capFactor = Math.min(capFactor, 0.14 + 0.86 * Math.sin(u * Math.PI * 0.5));
     }
 
+    const halfWBase = Math.max(dense[i][3] || fallbackWidthM, 4.0) * 0.5;
     const effHalf = halfWBase * miterScale * capFactor;
     const [cx, cy, cz] = dense[i];
 
@@ -208,7 +222,9 @@ function buildGroomedRibbonGeometry(pointsLocal, widthM, sampleTerrain, liftOffs
   return geom;
 }
 
-export function createPisteLayers(pistes, sampleTerrain) {
+export function createPisteLayers(pistes, sampleTerrain, pisteWidths = null) {
+  const outlineIds = new Set(pisteWidths?.polygonOutlineIds || []);
+  const perPisteW = pisteWidths?.perPiste || {};
   const downhillGroup = new THREE.Group();
   downhillGroup.name = "pistes_downhill";
 
@@ -302,6 +318,22 @@ export function createPisteLayers(pistes, sampleTerrain) {
 
   for (const piste of pistes) {
     if (!piste.pointsLocal || piste.pointsLocal.length < 2) continue;
+    const wInfo = perPisteW[piste.id] || null;
+    if (outlineIds.has(piste.id) || wInfo?.isAreaPolygonOutline) {
+      // Closed OSM `area=yes` polygon outlines are rendered in the baked terrain snowpack,
+      // not as bogus looping centerline ribbons/tubes.
+      continue;
+    }
+    const pisteMeta = wInfo
+      ? {
+          ...piste,
+          widthSource: wInfo.widthSource,
+          widthConfidence: wInfo.confidence,
+          widthMinM: wInfo.minM,
+          widthMedianM: wInfo.medianM,
+          widthMaxM: wInfo.maxM,
+        }
+      : piste;
     const isDownhill = piste.pisteType === "downhill";
     const liftY = isDownhill
       ? DIFFICULTY_LIFT_Y[piste.difficulty] ?? 1.5
@@ -325,7 +357,7 @@ export function createPisteLayers(pistes, sampleTerrain) {
 
     const mesh = new THREE.Mesh(thinGeom, mat);
     mesh.name = piste.id;
-    mesh.userData = { featureType: "piste", data: piste, baseMaterial: mat };
+    mesh.userData = { featureType: "piste", data: pisteMeta, baseMaterial: mat };
 
     if (isDownhill) {
       downhillGroup.add(mesh);
@@ -336,18 +368,19 @@ export function createPisteLayers(pistes, sampleTerrain) {
           piste.pointsLocal,
           ribbonW,
           sampleTerrain,
-          ribbonLiftByDiff[piste.difficulty] ?? 0.6
+          ribbonLiftByDiff[piste.difficulty] ?? 0.6,
+          wInfo
         );
         const rMat = getRibbonMat(piste.difficulty);
         const rMesh = new THREE.Mesh(rGeom, rMat);
         rMesh.name = `${piste.id}_ribbon`;
-        rMesh.userData = { featureType: "piste", data: piste, baseMaterial: rMat };
+        rMesh.userData = { featureType: "piste", data: pisteMeta, baseMaterial: rMat };
         ribbonGroup.add(rMesh);
         pickables.push(rMesh);
         registerMesh(piste.id, rMesh);
       } else if (piste.difficulty === "yellow_itinerary") {
         const yMesh = new THREE.Mesh(thinGeom, mat);
-        yMesh.userData = { featureType: "piste", data: piste, baseMaterial: mat };
+        yMesh.userData = { featureType: "piste", data: pisteMeta, baseMaterial: mat };
         ribbonGroup.add(yMesh);
         pickables.push(yMesh);
         registerMesh(piste.id, yMesh);

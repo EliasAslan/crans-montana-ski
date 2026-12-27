@@ -1,6 +1,15 @@
 import * as THREE from "three";
 import { BUILDING_STYLE, FOREST_STYLE, PISTE_POLE_STYLE, SKIER_STYLE } from "./config.js";
-import { buildAlpineLodgeFallback, createWindowGlowMaterial, mergeColoredParts } from "./assets.js";
+import {
+  buildAlpineLodgeFallback,
+  buildChaletVariantBFallback,
+  buildCivicFallback,
+  buildHotelFallback,
+  buildStationLandmarkFallback,
+  createWindowGlowMaterial,
+  mergeColoredParts,
+} from "./assets.js";
+import { buildImpostorTreeGeo, buildStandardTreeGeo } from "./prototypeCorridor.js";
 import {
   buildPolylineLut,
   getArchitecturalTextures,
@@ -38,8 +47,9 @@ function groveNoise(x, z) {
   return n1 * 0.68 + n2 * 0.32;
 }
 
-function buildCorridorMaskGrid(pistes, lifts, buildings = [], cellSize = 40) {
+function buildCorridorMaskGrid(pistes, lifts, buildings = [], pisteWidthsData = null, cellSize = 40) {
   const grid = new Map();
+  const perPiste = pisteWidthsData?.perPiste || {};
 
   function addEntry(minX, minZ, maxX, maxZ, entry) {
     const minCx = Math.floor(minX / cellSize);
@@ -71,9 +81,13 @@ function buildCorridorMaskGrid(pistes, lifts, buildings = [], cellSize = 40) {
 
   for (const p of pistes) {
     if (p.pisteType !== "downhill" || !p.pointsLocal || p.pointsLocal.length < 2) continue;
-    const hw = (PISTE_MASK_HALF_WIDTH[p.difficulty] ?? 12) + 8;
     const pts = p.pointsLocal;
+    const wInfo = perPiste[p.id];
+    const vWidths = wInfo?.vertexWidthsM;
+    const hasVw = Array.isArray(vWidths) && vWidths.length === pts.length;
+    const fallbackHw = (PISTE_MASK_HALF_WIDTH[p.difficulty] ?? 12) + 8;
     for (let i = 0; i < pts.length - 1; i++) {
+      const hw = hasVw ? 0.5 * (vWidths[i] + vWidths[i + 1]) * 0.5 + 7.5 : fallbackHw;
       addSegment(pts[i][0], pts[i][2], pts[i + 1][0], pts[i + 1][2], hw);
     }
   }
@@ -129,15 +143,11 @@ function createSwayingConiferMaterial() {
     uTime: { value: 0 },
     uWindStrength: { value: FOREST_STYLE.windStrength },
   };
-  const coniferTex = getConiferTexture();
   const mat = new THREE.MeshStandardMaterial({
     vertexColors: true,
-    map: coniferTex,
-    bumpMap: coniferTex,
-    bumpScale: 0.35,
-    roughness: 0.88,
+    roughness: 0.84,
     metalness: 0.0,
-    flatShading: true,
+    flatShading: false,
   });
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = uniforms.uTime;
@@ -153,7 +163,7 @@ function createSwayingConiferMaterial() {
         "#include <begin_vertex>",
         `#include <begin_vertex>
         // Zero-CPU GPU wind sway: bends upper boughs gently, anchored at base (y <= 0)
-        float hNorm = clamp(transformed.y / 18.0, 0.0, 1.2);
+        float hNorm = clamp(transformed.y / 17.0, 0.0, 1.2);
         float bend = hNorm * hNorm * uWindStrength;
         #ifdef USE_INSTANCING
           float phase = instanceMatrix[3][0] * 0.045 + instanceMatrix[3][2] * 0.038;
@@ -165,12 +175,21 @@ function createSwayingConiferMaterial() {
         transformed.z += cos(uTime * 0.85 + phase) * bend * 0.55;`
       );
   };
-  mat.customProgramCacheKey = () => "crans-montana-swaying-conifer-v1";
+  mat.customProgramCacheKey = () => "crans-montana-swaying-conifer-v4-chunked";
   return { mat, uniforms };
 }
 
-export function createAlpineForest(manifest, sampleTerrain, pistes, lifts, buildings, assetRegistry) {
-  const isMasked = buildCorridorMaskGrid(pistes, lifts, buildings);
+export function createAlpineForest(
+  manifest,
+  sampleTerrain,
+  pistes,
+  lifts,
+  buildings,
+  assetRegistry,
+  pisteWidthsData = null,
+  forestMaskGrid = null
+) {
+  const isMasked = buildCorridorMaskGrid(pistes, lifts, buildings, pisteWidthsData);
 
   const bFirst = manifest.chunks[0].boundsLocal;
   const bLast = manifest.chunks[manifest.chunks.length - 1].boundsLocal;
@@ -178,15 +197,27 @@ export function createAlpineForest(manifest, sampleTerrain, pistes, lifts, build
   const maxX = Math.max(bFirst.maxX, bLast.maxX);
   const minZ = Math.min(bFirst.minZ, bLast.minZ);
   const maxZ = Math.max(bFirst.maxZ, bLast.maxZ);
+  const spanX = maxX - minX;
+  const spanZ = maxZ - minZ;
+
+  // O(1) lookup into real OSM forest mask grid (256x256 Uint8)
+  function sampleRealForestMask(x, z) {
+    if (!forestMaskGrid || forestMaskGrid.length !== 256 * 256) return null;
+    const gx = Math.min(Math.max(Math.floor(((x - minX) / spanX) * 256), 0), 255);
+    const gz = Math.min(Math.max(Math.floor(((z - minZ) / spanZ) * 256), 0), 255);
+    return forestMaskGrid[gz * 256 + gx] / 255.0;
+  }
 
   const spacing = FOREST_STYLE.gridSpacingM;
   const spruceList = [];
+  const pineList = [];
   const larchList = [];
+  const snowSpruceList = [];
 
-  for (let gx = minX + 20; gx < maxX - 20; gx += spacing) {
-    for (let gz = minZ + 20; gz < maxZ - 20; gz += spacing) {
-      const jx = (hash2(gx, gz) - 0.5) * spacing * 0.86;
-      const jz = (hash2(gx + 19.3, gz - 7.1) - 0.5) * spacing * 0.86;
+  for (let gx = minX + 18; gx < maxX - 18; gx += spacing) {
+    for (let gz = minZ + 18; gz < maxZ - 18; gz += spacing) {
+      const jx = (hash2(gx, gz) - 0.5) * spacing * 0.90;
+      const jz = (hash2(gx + 19.3, gz - 7.1) - 0.5) * spacing * 0.90;
       const x = gx + jx;
       const z = gz + jz;
 
@@ -198,27 +229,59 @@ export function createAlpineForest(manifest, sampleTerrain, pistes, lifts, build
       if (sample.slopeDeg > FOREST_STYLE.maxSlopeDeg) continue;
 
       const gVal = groveNoise(x, z);
-      const elevFade = Math.min(Math.max((treeline - sample.absElev) / 280, 0.2), 1.0);
-      const groveProb = Math.min(Math.max((gVal - 0.36) * 2.5, 0), 1) * elevFade;
-      if (groveProb <= 0.02 || hash2(gx * 1.7, gz * 2.3) > groveProb * 0.88) continue;
+      const realMask = sampleRealForestMask(x, z);
+      const elevFade = Math.min(Math.max((treeline - sample.absElev) / 260, 0.22), 1.0);
 
+      let keepProb = 0.0;
+      if (realMask !== null) {
+        // Real geographic forest polygon drives dense interior, feathered edge, and clearings!
+        if (realMask < 0.06) {
+          // Rare isolated sentinel pine near open subalpine clearings below treeline
+          if (sample.absElev < treeline - 90 && gVal > 0.72 && hash2(gx * 2.1, gz * 1.9) < 0.05) {
+            keepProb = 1.0;
+          } else {
+            continue;
+          }
+        } else {
+          // Irregular internal clustering & natural small clearings inside real forest stands
+          const clusterMod = 0.62 + 0.52 * gVal;
+          keepProb = Math.min(1.0, Math.pow(realMask, 0.72) * clusterMod * (0.48 + elevFade * 0.58));
+        }
+      } else {
+        keepProb = Math.min(Math.max((gVal - 0.36) * 2.5, 0), 1) * elevFade * 0.88;
+      }
+
+      if (keepProb <= 0.03 || hash2(gx * 1.7, gz * 2.3) > keepProb) continue;
       if (isMasked(x, z)) continue;
 
       const sRand = hash2(gx + 5.2, gz + 3.1);
-      const scale = (0.76 + sRand * 0.68) * (0.78 + elevFade * 0.28);
+      // Trees in dense interiors grow taller; edge & high-elevation trees are naturally smaller
+      const edgeScale = realMask !== null ? 0.76 + Math.min(realMask, 1.0) * 0.34 : 0.9;
+      const scale = (0.72 + sRand * 0.66) * (0.72 + elevFade * 0.34) * edgeScale;
       const entry = {
         x,
-        y: sample.y - 0.65,
+        y: sample.y - 0.75,
         z,
         scale,
         yaw: hash2(gx - 2.9, gz + 8.4) * Math.PI * 2,
         tint: hash2(gx + 11.1, gz - 4.7),
       };
 
-      // Higher subalpine groves mix ~28% alpine larch with ~72% dense spruce
-      const speciesRoll = hash2(gx * 3.1 + 7.2, gz * 2.7 - 4.1);
-      if (speciesRoll > 0.72) larchList.push(entry);
-      else spruceList.push(entry);
+      // Ecological species zoning by elevation & noise:
+      // - High treeline (> 1,860 m): more snow-laden spruce & alpine larch
+      // - Mid/lower forest: lush spruce + rounded Swiss stone pine (arolle) + larch pockets
+      const highFactor = Math.min(Math.max((sample.absElev - 1700) / 360, 0), 1);
+      const spRoll = hash2(gx * 3.1 + 7.2, gz * 2.7 - 4.1);
+      const larchPocket = valueNoise2(x * 0.0045 - 5.1, z * 0.0045 + 3.3);
+      if (spRoll < 0.14 + highFactor * 0.36) {
+        snowSpruceList.push(entry);
+      } else if (larchPocket > 0.62 && spRoll < 0.64) {
+        larchList.push(entry);
+      } else if (spRoll > 0.72 - (1.0 - highFactor) * 0.10) {
+        pineList.push(entry);
+      } else {
+        spruceList.push(entry);
+      }
     }
   }
 
@@ -228,44 +291,187 @@ export function createAlpineForest(manifest, sampleTerrain, pistes, lifts, build
 
   const dummy = new THREE.Object3D();
   const color = new THREE.Color();
-  const cCool = new THREE.Color(0xdce6e4);
-  const cWarm = new THREE.Color(0xf4f7f2);
-  const cDeep = new THREE.Color(0xc2d1cc);
+  // Bright, harmonious painterly foliage modulation (preserves rich emerald/sage/snow vertex colors!)
+  const cCool = new THREE.Color(0xdcf0e8);
+  const cWarm = new THREE.Color(0xfffbe8);
+  const cDeep = new THREE.Color(0xb8dcd0);
 
-  function buildTreeInstanced(name, geom, list) {
-    if (!geom || list.length === 0) return;
+  // Spatial 1 km x 1 km chunking matching terrain manifest.chunkGrid (9 x 11 = 99 chunks)
+  // Enables per-chunk frustum culling, 3-tier distance LOD w/ hysteresis, and zero-cost prototype hide-box!
+  const chunkSizeM = manifest.chunkGrid?.chunkSizeM || 1000;
+  const SPECIES_KEYS = ["spruce", "pine", "larch", "snow_spruce"];
+  const tier1Geos = {
+    spruce: assetRegistry?.spruce?.geometry,
+    pine: assetRegistry?.pine?.geometry,
+    larch: assetRegistry?.larch?.geometry,
+    snow_spruce: assetRegistry?.snow_spruce?.geometry,
+  };
+  const tier2Geos = Object.fromEntries(SPECIES_KEYS.map((k) => [k, buildStandardTreeGeo(k)]));
+  const tier3Geos = Object.fromEntries(SPECIES_KEYS.map((k) => [k, buildImpostorTreeGeo(k)]));
+
+  const chunkMap = new Map();
+  function bucketTree(speciesKey, entry) {
+    const cx = Math.floor((entry.x - minX) / chunkSizeM);
+    const cz = Math.floor((entry.z - minZ) / chunkSizeM);
+    const key = `${cx},${cz}`;
+    let ch = chunkMap.get(key);
+    if (!ch) {
+      ch = {
+        key,
+        cx,
+        cz,
+        minX: minX + cx * chunkSizeM,
+        maxX: minX + (cx + 1) * chunkSizeM,
+        minZ: minZ + cz * chunkSizeM,
+        maxZ: minZ + (cz + 1) * chunkSizeM,
+        center: new THREE.Vector3(minX + (cx + 0.5) * chunkSizeM, 0, minZ + (cz + 0.5) * chunkSizeM),
+        ySum: 0,
+        yCnt: 0,
+        lists: { spruce: [], pine: [], larch: [], snow_spruce: [] },
+        group: new THREE.Group(),
+        t1Meshes: [],
+        t2Meshes: [],
+        t3Meshes: [],
+        activeTier: -1,
+        inHideBox: false,
+      };
+      ch.group.name = `forest_chunk_${cx}_${cz}`;
+      chunkMap.set(key, ch);
+    }
+    ch.lists[speciesKey].push(entry);
+    ch.ySum += entry.y;
+    ch.yCnt++;
+  }
+
+  for (const t of spruceList) bucketTree("spruce", t);
+  for (const t of pineList) bucketTree("pine", t);
+  for (const t of larchList) bucketTree("larch", t);
+  for (const t of snowSpruceList) bucketTree("snow_spruce", t);
+
+  function buildPool(name, geom, list) {
     const mesh = new THREE.InstancedMesh(geom, mat, list.length);
     mesh.name = name;
-    mesh.castShadow = true;
+    mesh.castShadow = false;
     mesh.receiveShadow = true;
     for (let i = 0; i < list.length; i++) {
       const t = list[i];
       dummy.position.set(t.x, t.y, t.z);
       dummy.rotation.set(0, t.yaw, 0);
-      dummy.scale.set(t.scale, t.scale * (0.92 + t.tint * 0.26), t.scale);
+      dummy.scale.set(t.scale, t.scale * (0.90 + t.tint * 0.28), t.scale);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
-
       if (t.tint < 0.5) color.lerpColors(cDeep, cCool, t.tint * 2.0);
       else color.lerpColors(cCool, cWarm, (t.tint - 0.5) * 2.0);
       mesh.setColorAt(i, color);
     }
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    group.add(mesh);
+    mesh.computeBoundingSphere();
+    return mesh;
   }
 
-  buildTreeInstanced("alpine_forest_spruce", assetRegistry?.spruce?.geometry, spruceList);
-  buildTreeInstanced("alpine_forest_larch", assetRegistry?.larch?.geometry, larchList);
+  const chunks = Array.from(chunkMap.values());
+  for (const ch of chunks) {
+    if (ch.yCnt > 0) ch.center.y = ch.ySum / ch.yCnt;
+    for (const spKey of SPECIES_KEYS) {
+      const list = ch.lists[spKey];
+      if (list.length === 0) continue;
+      if (tier1Geos[spKey]) {
+        const m1 = buildPool(`f_${ch.key}_t1_${spKey}`, tier1Geos[spKey], list);
+        ch.t1Meshes.push(m1);
+        ch.group.add(m1);
+      }
+      const m2 = buildPool(`f_${ch.key}_t2_${spKey}`, tier2Geos[spKey], list);
+      const m3 = buildPool(`f_${ch.key}_t3_${spKey}`, tier3Geos[spKey], list);
+      ch.t2Meshes.push(m2);
+      ch.t3Meshes.push(m3);
+      ch.group.add(m2, m3);
+    }
+    delete ch.lists;
+    group.add(ch.group);
+  }
+
+  // Distance LOD thresholds with hysteresis (prevents rapid popping near boundaries)
+  const T1_DIST = 520;
+  const T2_DIST = 2600; // keeps rounded conifer silhouettes clean across village & mid-mountain foreground!
+  const HYST = 120;
+  const SHADOW_DIST = 1100;
+  const MAX_VISIBLE_DIST = 9500;
+  let hideEnabled = false;
+  let hideBox = null;
+  let lastTierStats = { totalChunks: chunks.length, visibleChunks: chunks.length, hiddenByProto: 0, t1: 0, t2: 0, t3: 0 };
 
   let windClock = 0;
-  function updateForest(dt) {
+  function updateForest(dt, cameraPos, targetPos) {
     if (!group.visible) return;
     windClock += dt * FOREST_STYLE.windSpeed;
     uniforms.uTime.value = windClock;
+    if (!cameraPos) return;
+
+    let vis = 0, hiddenProto = 0, t1 = 0, t2 = 0, t3 = 0;
+    for (let i = 0; i < chunks.length; i++) {
+      const ch = chunks[i];
+      if (hideEnabled && ch.inHideBox) {
+        ch.group.visible = false;
+        hiddenProto++;
+        continue;
+      }
+      const dCam = ch.center.distanceTo(cameraPos);
+      const dTgt = targetPos ? ch.center.distanceTo(targetPos) : dCam;
+      const dist = Math.min(dCam, dTgt);
+      if (dist > MAX_VISIBLE_DIST) {
+        ch.group.visible = false;
+        continue;
+      }
+      ch.group.visible = true;
+      vis++;
+
+      let tier = ch.activeTier;
+      if (tier < 1) {
+        tier = dist < T1_DIST ? 1 : dist < T2_DIST ? 2 : 3;
+      } else if (tier === 1) {
+        if (dist > T1_DIST + HYST) tier = dist > T2_DIST + HYST ? 3 : 2;
+      } else if (tier === 2) {
+        if (dist < T1_DIST - HYST) tier = 1;
+        else if (dist > T2_DIST + HYST) tier = 3;
+      } else {
+        if (dist < T2_DIST - HYST) tier = dist < T1_DIST - HYST ? 1 : 2;
+      }
+
+      if (tier !== ch.activeTier) {
+        ch.activeTier = tier;
+        for (const m of ch.t1Meshes) m.visible = tier === 1;
+        for (const m of ch.t2Meshes) m.visible = tier === 2;
+        for (const m of ch.t3Meshes) m.visible = tier === 3;
+        const sh = tier === 1 && dist <= SHADOW_DIST;
+        for (const m of ch.t1Meshes) m.castShadow = sh;
+      }
+      if (tier === 1) t1++;
+      else if (tier === 2) t2++;
+      else t3++;
+    }
+    lastTierStats = { totalChunks: chunks.length, visibleChunks: vis, hiddenByProto: hiddenProto, t1, t2, t3 };
   }
 
-  return { group, treeCount: spruceList.length + larchList.length, updateForest };
+  return {
+    group,
+    treeCount: spruceList.length + pineList.length + larchList.length + snowSpruceList.length,
+    updateForest,
+    getStats: () => lastTierStats,
+    setHideBox(enabled, boundsLocal) {
+      hideEnabled = Boolean(enabled);
+      if (boundsLocal) hideBox = boundsLocal;
+      for (const ch of chunks) {
+        ch.inHideBox = Boolean(
+          hideBox &&
+          ch.minX >= hideBox.minX - 1 &&
+          ch.maxX <= hideBox.maxX + 1 &&
+          ch.minZ >= hideBox.minZ - 1 &&
+          ch.maxZ <= hideBox.maxZ + 1
+        );
+      }
+    },
+  };
 }
 
 export function createPisteMarkerPoles(pistePropsData) {
@@ -789,7 +995,147 @@ function buildTerraceUmbrellaGeometry() {
   ]);
 }
 
-export function createBuildingLayer(buildingsData, assetRegistry, stationExcludeZones = []) {
+export function createSwissBuildings3DPilot(pilotMeta, binBuffer) {
+  // Real swisstopo swissBUILDINGS3D 3.0 layer (2 batched draw calls: Walls + Snow-Dusted Roofs).
+  // Walls reuse createWindowGlowMaterial() for exact PBR lighting, shadows & Golden Hour glow.
+  // Roofs add slope-aware winter snow coverage on upward-facing planes while keeping dark slate
+  // eaves, steep gables, and standing-seam texture intact across Noon / Morning / Golden Hour.
+  const group = new THREE.Group();
+  group.name = "swissbuildings3d_expanded";
+  if (!pilotMeta || !binBuffer) return { group, buildingCount: 0, setWindowGlow() {} };
+
+  const wallFloats = new Float32Array(binBuffer, 0, pilotMeta.wallFloatCount);
+  const roofFloats = new Float32Array(binBuffer, pilotMeta.wallFloatCount * 4, pilotMeta.roofFloatCount);
+
+  function buildPartMesh(posArr, kindVal, baseRgb) {
+    const vCount = posArr.length / 3;
+    const geom = new THREE.BufferGeometry();
+    geom.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
+    geom.computeVertexNormals();
+
+    const cols = new Float32Array(vCount * 3);
+    const kinds = new Float32Array(vCount);
+    for (let i = 0; i < vCount; i++) {
+      cols[i * 3] = baseRgb[0];
+      cols[i * 3 + 1] = baseRgb[1];
+      cols[i * 3 + 2] = baseRgb[2];
+      kinds[i] = kindVal;
+    }
+    geom.setAttribute("color", new THREE.BufferAttribute(cols, 3));
+    geom.setAttribute("aKind", new THREE.BufferAttribute(kinds, 1));
+    return geom;
+  }
+
+  const { material: wallMat, uniforms: glowUniforms } = createWindowGlowMaterial({
+    roughness: 0.84,
+    metalness: 0.04,
+    flatShading: true,
+  });
+  wallMat.side = THREE.DoubleSide; // swisstopo TIN faces can have mixed winding
+
+  // Dedicated slope-aware winter roof material (matches standing-seam slate + snow blanket on procedural chalets)
+  const archTex = getArchitecturalTextures();
+  const roofMat = new THREE.MeshStandardMaterial({
+    color: 0x3b424c,
+    roughness: 0.62,
+    metalness: 0.22,
+    flatShading: true,
+    side: THREE.DoubleSide,
+  });
+  roofMat.onBeforeCompile = (shader) => {
+    shader.uniforms.uRoofTex = { value: archTex.metalRoof };
+    shader.vertexShader = shader.vertexShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        varying vec3 vSbRoofPos;
+        varying vec3 vSbRoofNorm;`
+      )
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+        vSbRoofPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
+        vSbRoofNorm = normalize(mat3(modelMatrix) * objectNormal);`
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+        uniform sampler2D uRoofTex;
+        varying vec3 vSbRoofPos;
+        varying vec3 vSbRoofNorm;
+        float sbHash(vec2 p) {
+          p = fract(p * vec2(127.1, 311.7));
+          p += dot(p, p + 34.5);
+          return fract(p.x * p.y);
+        }
+        float sbNoise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(
+            mix(sbHash(i), sbHash(i + vec2(1.0, 0.0)), f.x),
+            mix(sbHash(i + vec2(0.0, 1.0)), sbHash(i + vec2(1.0, 1.0)), f.x),
+            f.y
+          );
+        }`
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+        // Richer handcrafted Valais roof palette: dark slate, warm cedar-brown, and muted terracotta-shingle
+        // with sculpted snow pillows only on gentler upper surfaces so roofs pop crisply against village snow!
+        float roofSlopeY = abs(normalize(vSbRoofNorm).y);
+        float roofPatch = sbHash(floor(vSbRoofPos.xz * 0.045));
+        vec3 slateSample = texture2D(uRoofTex, vSbRoofPos.xz * 0.16).rgb;
+        vec3 colSlate = vec3(0.22, 0.26, 0.33);
+        vec3 colTimberRoof = vec3(0.38, 0.25, 0.18);
+        vec3 colTerra = vec3(0.49, 0.26, 0.20);
+        vec3 roofBase = roofPatch < 0.52 ? colSlate : (roofPatch < 0.84 ? colTimberRoof : colTerra);
+        vec3 slateCol = mix(roofBase, roofBase * slateSample * 1.9, 0.45);
+        float drift = sbNoise(vSbRoofPos.xz * 0.11) * 0.6 + sbNoise(vSbRoofPos.xz * 0.31 + vec2(3.7, -2.1)) * 0.4;
+        float snowCov = smoothstep(0.62, 0.90, roofSlopeY + (drift - 0.5) * 0.20) * 0.78;
+        vec3 snowCol = mix(vec3(0.86, 0.90, 0.96), vec3(0.97, 0.98, 1.0), clamp(roofSlopeY * 0.75 + drift * 0.25, 0.0, 1.0));
+        diffuseColor.rgb = mix(slateCol, snowCol, snowCov);`
+      )
+      .replace(
+        "#include <roughnessmap_fragment>",
+        `#include <roughnessmap_fragment>
+        roughnessFactor = mix(0.46, 0.88, snowCov);`
+      )
+      .replace(
+        "#include <metalnessmap_fragment>",
+        `#include <metalnessmap_fragment>
+        metalnessFactor = mix(0.36, 0.0, snowCov);`
+      );
+  };
+  roofMat.customProgramCacheKey = () => "crans-montana-sb3d-roof-snow-v1";
+
+  const wallGeo = buildPartMesh(wallFloats, 1.0, [0.80, 0.64, 0.47]);
+  const roofGeo = buildPartMesh(roofFloats, 3.0, [0.28, 0.30, 0.36]);
+
+  const wallMesh = new THREE.Mesh(wallGeo, wallMat);
+  wallMesh.name = "swissbuildings3d_walls";
+  wallMesh.castShadow = true;
+  wallMesh.receiveShadow = true;
+
+  const roofMesh = new THREE.Mesh(roofGeo, roofMat);
+  roofMesh.name = "swissbuildings3d_roofs";
+  roofMesh.castShadow = true;
+  roofMesh.receiveShadow = true;
+
+  group.add(wallMesh, roofMesh);
+
+  return {
+    group,
+    buildingCount: pilotMeta.buildingCount || pilotMeta.pilotBuildingCount || 0,
+    setWindowGlow(intensity) {
+      glowUniforms.uWindowGlow.value = intensity;
+    },
+  };
+}
+
+export function createBuildingLayer(buildingsData, assetRegistry, stationExcludeZones = [], excludeOsmIds = null) {
   // Enriched verified OSM building footprints rendered via 4 cohesive InstancedMesh pools:
   // 1. Mountain restaurants & iconic slope hotel Chetzeron (plus true-scale terrace umbrellas!)
   // 2. Low-slung Valais alpine lodges / buvettes (>= 1,820 m) — no tall urban blocks on ski slopes
@@ -801,12 +1147,21 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
   if (list.length === 0) return { group, buildingCount: 0, setWindowGlow() {} };
 
   const restaurants = [];
+  const stationLandmarks = [];
+  const hotels = [];
+  const civicBuildings = [];
   const slopeLodges = [];
   const apartments = [];
-  const chalets = [];
+  const chaletsA = [];
+  const chaletsB = [];
+
+  const excludedSet = excludeOsmIds instanceof Set ? excludeOsmIds : new Set(excludeOsmIds || []);
 
   for (const b of list) {
-    const isHospitality = b.archetype === "restaurant" || b.tourism === "hotel";
+    if (excludedSet.has(b.osmId)) continue;
+    const arch = b.archetype || "chalet";
+    const isHospitality = arch === "restaurant" || arch === "hotel" || b.tourism === "hotel";
+    const isStationLm = arch === "station_landmark";
     const isChetzeron = b.osmId === "way/891557723" || (b.name || "").toLowerCase().includes("chetzeron");
 
     let overlapsStation = false;
@@ -815,10 +1170,10 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
       const dx = b.x - z.x;
       const dz = b.z - z.z;
       const d2 = dx * dx + dz * dz;
-      // Suppress duplicate station shells; preserve verified mountain restaurants/hotels if >= 16 m away
+      // Suppress duplicate station shells; preserve verified restaurants/hotels/distinct landmarks >= 16 m away
       if (d2 < z.r2) {
-        const keepMin = z.keepMinR2 ?? 16 * 16;
-        if (!isHospitality || d2 < keepMin) {
+        const keepMin = isStationLm ? 18 * 18 : (z.keepMinR2 ?? 16 * 16);
+        if ((!isHospitality && !isStationLm) || d2 < keepMin) {
           overlapsStation = true;
           break;
         }
@@ -826,14 +1181,22 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
     }
     if (overlapsStation) continue;
 
-    if (b.archetype === "restaurant" || isChetzeron) {
+    if (arch === "restaurant" || isChetzeron) {
       restaurants.push(b);
-    } else if (b.elevM >= 1820) {
+    } else if (isStationLm) {
+      stationLandmarks.push(b);
+    } else if (arch === "hotel") {
+      hotels.push(b);
+    } else if (arch === "civic_commercial") {
+      civicBuildings.push(b);
+    } else if (arch === "mountain_hut" || b.elevM >= 1820) {
       slopeLodges.push(b);
-    } else if (b.archetype === "apartment" || b.archetype === "hotel") {
+    } else if (arch === "apartment") {
       apartments.push(b);
     } else {
-      chalets.push(b);
+      // Deterministic 50/50 split across two gable-axis chalet variants to break village repetition
+      if (hash2(b.x * 0.31, b.z * 0.29) > 0.5) chaletsB.push(b);
+      else chaletsA.push(b);
     }
   }
 
@@ -863,6 +1226,10 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
         hScale = Math.min(Math.max(b.h, 7.5), 11.5);
       } else if (kind === "lodge") {
         hScale = Math.min(b.h, 8.8);
+      } else if (kind === "station_lm") {
+        hScale = Math.min(Math.max(b.h, 7.0), 12.5);
+      } else if (kind === "hotel") {
+        hScale = Math.min(Math.max(b.h, 11.0), 22.0);
       }
 
       dummy.position.set(b.x, b.y, b.z);
@@ -874,6 +1241,12 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
       const t = hash2(b.x * 0.13, b.z * 0.17);
       if (kind === "restaurant") {
         col.copy(t < 0.65 ? timberCols[0] : timberCols[1]);
+      } else if (kind === "station_lm") {
+        col.setHex(0xffffff);
+      } else if (kind === "hotel") {
+        col.copy(t < 0.5 ? plasterCols[0] : timberCols[2]);
+      } else if (kind === "civic") {
+        col.copy(t < 0.5 ? plasterCols[1] : slateCols[1]);
       } else if (kind === "lodge") {
         col.copy(t < 0.72 ? timberCols[Math.floor(t * 10) % timberCols.length] : slateCols[0]);
       } else if (kind === "apartment") {
@@ -894,9 +1267,13 @@ export function createBuildingLayer(buildingsData, assetRegistry, stationExclude
   }
 
   populatePool("osm_buildings_restaurants", assetRegistry?.restaurant?.geometry, restaurants, "restaurant");
+  populatePool("osm_buildings_station_landmarks", buildStationLandmarkFallback(), stationLandmarks, "station_lm");
+  populatePool("osm_buildings_hotels", buildHotelFallback(), hotels, "hotel");
+  populatePool("osm_buildings_civic", buildCivicFallback(), civicBuildings, "civic");
   populatePool("osm_buildings_slope_lodges", buildAlpineLodgeFallback(), slopeLodges, "lodge");
   populatePool("osm_buildings_apartments", assetRegistry?.apartment?.geometry, apartments, "apartment");
-  populatePool("osm_buildings_chalets", assetRegistry?.chalet?.geometry, chalets, "chalet");
+  populatePool("osm_buildings_chalets_a", assetRegistry?.chalet?.geometry, chaletsA, "chalet");
+  populatePool("osm_buildings_chalets_b", buildChaletVariantBFallback(), chaletsB, "chalet");
 
   // Un-stretched world-scale ski-terrace umbrellas on sunny +Z decks of mountain restaurants (>= 1,650 m)
   const umbrellaSlots = [];

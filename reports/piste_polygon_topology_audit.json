@@ -1,0 +1,2755 @@
+{
+  "generatedAtUtc": "2026-12-27T00:33:08.121571+00:00",
+  "polygonSummary": {
+    "totalAreaPolygons": 19,
+    "usableForDownhillWidth": 17,
+    "snowParkPolygons": 1,
+    "tinyOrUnmatchedPolygons": 2,
+    "matchedDownhillPistes": 45,
+    "totalDownhillPistes": 137,
+    "downhillLengthTotalM": 77911.6,
+    "polygonOverlapLengthApproxM": 20104.6,
+    "coverageFractionApprox": 0.258,
+    "pairwisePolygonOverlaps": 0,
+    "overlaps": []
+  },
+  "polygons": [
+    {
+      "osmId": "way/29920237",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "intermediate",
+      "areaM2": 27692.2,
+      "vertexCount": 69,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        1582.2,
+        -1936.5
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_480709970",
+          "name": "La Rouge",
+          "difficulty": "red",
+          "overlapM": 1186.2,
+          "overlapFraction": 1.0,
+          "widthSamplesM": {
+            "count": 30,
+            "min": 8.6,
+            "median": 25.5,
+            "max": 44.3
+          }
+        },
+        {
+          "pisteId": "osm_way_29920237",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 1157.1,
+          "overlapFraction": 0.467,
+          "widthSamplesM": {
+            "count": 32,
+            "min": 7.2,
+            "median": 18.0,
+            "max": 107.8
+          }
+        },
+        {
+          "pisteId": "osm_way_263072066",
+          "name": "Dahu",
+          "difficulty": "blue",
+          "overlapM": 68.8,
+          "overlapFraction": 0.032,
+          "widthSamplesM": {
+            "count": 2,
+            "min": 18.8,
+            "median": 35.1,
+            "max": 35.1
+          }
+        },
+        {
+          "pisteId": "osm_way_206829483",
+          "name": "La Noire",
+          "difficulty": "black",
+          "overlapM": 32.3,
+          "overlapFraction": 0.055,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 137.2,
+            "median": 137.2,
+            "max": 137.2
+          }
+        },
+        {
+          "pisteId": "osm_way_263072076",
+          "name": "Taules",
+          "difficulty": "red",
+          "overlapM": 14.4,
+          "overlapFraction": 0.065,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 20.4,
+            "median": 20.4,
+            "max": 20.4
+          }
+        },
+        {
+          "pisteId": "osm_way_197648368",
+          "name": null,
+          "difficulty": "blue",
+          "overlapM": 5.1,
+          "overlapFraction": 0.023,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/31678817",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "advanced",
+      "areaM2": 17522.4,
+      "vertexCount": 51,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -516.3,
+        387.4
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_31678817",
+          "name": null,
+          "difficulty": "black",
+          "overlapM": 634.8,
+          "overlapFraction": 0.536,
+          "widthSamplesM": {
+            "count": 11,
+            "min": 14.8,
+            "median": 30.5,
+            "max": 44.9
+          }
+        },
+        {
+          "pisteId": "osm_way_471962120",
+          "name": "Mont Lachaux",
+          "difficulty": "black",
+          "overlapM": 562.0,
+          "overlapFraction": 0.748,
+          "widthSamplesM": {
+            "count": 15,
+            "min": 10.0,
+            "median": 31.9,
+            "max": 45.0
+          }
+        },
+        {
+          "pisteId": "osm_way_470376136",
+          "name": "Chemin des Dames",
+          "difficulty": "blue",
+          "overlapM": 56.1,
+          "overlapFraction": 0.06,
+          "widthSamplesM": {
+            "count": 2,
+            "min": 31.6,
+            "median": 89.1,
+            "max": 89.1
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/31748631",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "areaM2": 46134.4,
+      "vertexCount": 41,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -821.1,
+        -111.2
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_214297633",
+          "name": "Merbé",
+          "difficulty": "red",
+          "overlapM": 941.5,
+          "overlapFraction": 0.397,
+          "widthSamplesM": {
+            "count": 23,
+            "min": 24.3,
+            "median": 36.1,
+            "max": 112.2
+          }
+        },
+        {
+          "pisteId": "osm_way_470377955",
+          "name": "Skivideo",
+          "difficulty": "red",
+          "overlapM": 28.5,
+          "overlapFraction": 0.167,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_470376137",
+          "name": "Cry d'Er",
+          "difficulty": "red",
+          "overlapM": 19.5,
+          "overlapFraction": 0.02,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_471959530",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 18.8,
+          "overlapFraction": 0.116,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_470376133",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 18.4,
+          "overlapFraction": 0.152,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_471962121",
+          "name": "Pas du Loup",
+          "difficulty": "red",
+          "overlapM": 16.4,
+          "overlapFraction": 0.017,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_464508341",
+          "name": "Chemin des Jeep",
+          "difficulty": "red",
+          "overlapM": 5.2,
+          "overlapFraction": 0.008,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/31748632",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "intermediate",
+      "areaM2": 15395.5,
+      "vertexCount": 18,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -1040.6,
+        -726.7
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_31748632",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 769.1,
+          "overlapFraction": 0.611,
+          "widthSamplesM": {
+            "count": 21,
+            "min": 10.4,
+            "median": 27.9,
+            "max": 29.2
+          }
+        },
+        {
+          "pisteId": "osm_way_470386064",
+          "name": "Bellalui",
+          "difficulty": "red",
+          "overlapM": 596.3,
+          "overlapFraction": 0.388,
+          "widthSamplesM": {
+            "count": 15,
+            "min": 9.2,
+            "median": 27.3,
+            "max": 29.5
+          }
+        },
+        {
+          "pisteId": "osm_way_394930676",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 87.1,
+          "overlapFraction": 0.145,
+          "widthSamplesM": {
+            "count": 2,
+            "min": 23.0,
+            "median": 27.5,
+            "max": 27.5
+          }
+        },
+        {
+          "pisteId": "osm_way_470386061",
+          "name": "Ski Club",
+          "difficulty": "red",
+          "overlapM": 72.3,
+          "overlapFraction": 0.224,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 20.8,
+            "median": 20.8,
+            "max": 20.8
+          }
+        },
+        {
+          "pisteId": "osm_way_207101998",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 36.8,
+          "overlapFraction": 0.013,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 38.1,
+            "median": 38.1,
+            "max": 38.1
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/31792225",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "areaM2": 5069.1,
+      "vertexCount": 15,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        992.3,
+        -1149.5
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_473310434",
+          "name": "Barmaz",
+          "difficulty": "red",
+          "overlapM": 183.3,
+          "overlapFraction": 0.823,
+          "widthSamplesM": {
+            "count": 5,
+            "min": 24.1,
+            "median": 29.4,
+            "max": 30.9
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/31822714",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "areaM2": 6206.7,
+      "vertexCount": 5,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -986.7,
+        219.3
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_470376137",
+          "name": "Cry d'Er",
+          "difficulty": "red",
+          "overlapM": 217.7,
+          "overlapFraction": 0.226,
+          "widthSamplesM": {
+            "count": 6,
+            "min": 24.2,
+            "median": 30.1,
+            "max": 34.0
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/31956458",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "advanced",
+      "areaM2": 10260.5,
+      "vertexCount": 19,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        989.4,
+        -760.5
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_31956458",
+          "name": "Gina",
+          "difficulty": "black",
+          "overlapM": 707.6,
+          "overlapFraction": 0.591,
+          "widthSamplesM": {
+            "count": 19,
+            "min": 10.6,
+            "median": 18.6,
+            "max": 22.1
+          }
+        },
+        {
+          "pisteId": "osm_way_473309162",
+          "name": "Gina",
+          "difficulty": "black",
+          "overlapM": 573.9,
+          "overlapFraction": 0.96,
+          "widthSamplesM": {
+            "count": 14,
+            "min": 11.0,
+            "median": 19.0,
+            "max": 22.9
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/31956460",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "areaM2": 14767.5,
+      "vertexCount": 19,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        675.6,
+        -230.7
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_205760112",
+          "name": "Brigitte",
+          "difficulty": "red",
+          "overlapM": 458.2,
+          "overlapFraction": 0.324,
+          "widthSamplesM": {
+            "count": 12,
+            "min": 29.3,
+            "median": 31.1,
+            "max": 37.2
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/96044548",
+      "name": null,
+      "pisteType": "snow_park",
+      "difficulty": null,
+      "areaM2": 32064.5,
+      "vertexCount": 5,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -953.1,
+        -199.6
+      ],
+      "usableForDownhillWidth": false,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_462136144",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 380.7,
+          "overlapFraction": 0.673,
+          "widthSamplesM": {
+            "count": 10,
+            "min": 63.4,
+            "median": 86.3,
+            "max": 101.7
+          }
+        },
+        {
+          "pisteId": "osm_way_471959530",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 45.6,
+          "overlapFraction": 0.28,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 107.6,
+            "median": 107.6,
+            "max": 107.6
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/105070937",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "areaM2": 8175.9,
+      "vertexCount": 28,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -1157.3,
+        -523.0
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_470386062",
+          "name": "T2",
+          "difficulty": "red",
+          "overlapM": 299.7,
+          "overlapFraction": 0.947,
+          "widthSamplesM": {
+            "count": 7,
+            "min": 15.3,
+            "median": 27.4,
+            "max": 32.0
+          }
+        },
+        {
+          "pisteId": "osm_way_394930679",
+          "name": "T2",
+          "difficulty": "red",
+          "overlapM": 62.3,
+          "overlapFraction": 0.881,
+          "widthSamplesM": {
+            "count": 2,
+            "min": 6.8,
+            "median": 11.6,
+            "max": 11.6
+          }
+        },
+        {
+          "pisteId": "osm_way_105070938",
+          "name": "T2",
+          "difficulty": "red",
+          "overlapM": 34.3,
+          "overlapFraction": 0.646,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 29.8,
+            "median": 29.8,
+            "max": 29.8
+          }
+        },
+        {
+          "pisteId": "osm_way_470386064",
+          "name": "Bellalui",
+          "difficulty": "red",
+          "overlapM": 20.5,
+          "overlapFraction": 0.013,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 9.5,
+            "median": 9.5,
+            "max": 9.5
+          }
+        },
+        {
+          "pisteId": "osm_way_471959531",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 8.2,
+          "overlapFraction": 0.505,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 3.9,
+            "median": 3.9,
+            "max": 3.9
+          }
+        },
+        {
+          "pisteId": "osm_way_31748632",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 3.9,
+          "overlapFraction": 0.003,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_207101998",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 3.2,
+          "overlapFraction": 0.001,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 8.2,
+            "median": 8.2,
+            "max": 8.2
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/144266463",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "areaM2": 6432.5,
+      "vertexCount": 14,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        741.0,
+        -1385.8
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_473309163",
+          "name": "Le Geiger",
+          "difficulty": "red",
+          "overlapM": 184.2,
+          "overlapFraction": 0.783,
+          "widthSamplesM": {
+            "count": 4,
+            "min": 35.3,
+            "median": 36.3,
+            "max": 36.9
+          }
+        },
+        {
+          "pisteId": "osm_way_263070225",
+          "name": "Col du Pochet",
+          "difficulty": "black",
+          "overlapM": 14.0,
+          "overlapFraction": 0.008,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/207101996",
+      "name": "Nationale",
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "areaM2": 116197.1,
+      "vertexCount": 79,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -129.1,
+        128.1
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_208126913",
+          "name": "Piste Nationale",
+          "difficulty": "red",
+          "overlapM": 2597.4,
+          "overlapFraction": 0.863,
+          "widthSamplesM": {
+            "count": 65,
+            "min": 21.9,
+            "median": 43.5,
+            "max": 72.7
+          }
+        },
+        {
+          "pisteId": "osm_way_31792231",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 104.0,
+          "overlapFraction": 0.499,
+          "widthSamplesM": {
+            "count": 3,
+            "min": 28.0,
+            "median": 36.4,
+            "max": 39.2
+          }
+        },
+        {
+          "pisteId": "osm_way_910616546",
+          "name": null,
+          "difficulty": "black",
+          "overlapM": 75.9,
+          "overlapFraction": 0.107,
+          "widthSamplesM": {
+            "count": 2,
+            "min": 70.2,
+            "median": 76.7,
+            "max": 76.7
+          }
+        },
+        {
+          "pisteId": "osm_way_1551970028",
+          "name": null,
+          "difficulty": "black",
+          "overlapM": 58.5,
+          "overlapFraction": 0.207,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 65.2,
+            "median": 65.2,
+            "max": 65.2
+          }
+        },
+        {
+          "pisteId": "osm_way_471962110",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 48.3,
+          "overlapFraction": 0.197,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 92.2,
+            "median": 92.2,
+            "max": 92.2
+          }
+        },
+        {
+          "pisteId": "osm_way_29920242",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 40.4,
+          "overlapFraction": 0.871,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 51.7,
+            "median": 51.7,
+            "max": 51.7
+          }
+        },
+        {
+          "pisteId": "osm_way_214359870",
+          "name": "Marmottes",
+          "difficulty": "red",
+          "overlapM": 37.7,
+          "overlapFraction": 0.027,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 71.8,
+            "median": 71.8,
+            "max": 71.8
+          }
+        },
+        {
+          "pisteId": "osm_way_1551970027",
+          "name": null,
+          "difficulty": "black",
+          "overlapM": 34.1,
+          "overlapFraction": 0.082,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 48.1,
+            "median": 48.1,
+            "max": 48.1
+          }
+        },
+        {
+          "pisteId": "osm_way_471962113",
+          "name": "Mont Lachaux",
+          "difficulty": "black",
+          "overlapM": 27.7,
+          "overlapFraction": 0.065,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 39.5,
+            "median": 39.5,
+            "max": 39.5
+          }
+        },
+        {
+          "pisteId": "osm_way_29909982",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 22.0,
+          "overlapFraction": 0.154,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_977870201",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 19.6,
+          "overlapFraction": 0.277,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_513761602",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 11.7,
+          "overlapFraction": 0.999,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_152005056",
+          "name": "Ancienne Nationale",
+          "difficulty": "red",
+          "overlapM": 9.5,
+          "overlapFraction": 0.009,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/207101998",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "intermediate",
+      "areaM2": 45775.9,
+      "vertexCount": 44,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -642.7,
+        -1224.5
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_207101998",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 1241.7,
+          "overlapFraction": 0.455,
+          "widthSamplesM": {
+            "count": 31,
+            "min": 6.0,
+            "median": 45.3,
+            "max": 58.4
+          }
+        },
+        {
+          "pisteId": "osm_way_470386064",
+          "name": "Bellalui",
+          "difficulty": "red",
+          "overlapM": 914.9,
+          "overlapFraction": 0.595,
+          "widthSamplesM": {
+            "count": 23,
+            "min": 4.2,
+            "median": 45.9,
+            "max": 57.0
+          }
+        },
+        {
+          "pisteId": "osm_way_208126913",
+          "name": "Piste Nationale",
+          "difficulty": "red",
+          "overlapM": 167.6,
+          "overlapFraction": 0.056,
+          "widthSamplesM": {
+            "count": 4,
+            "min": 6.7,
+            "median": 13.5,
+            "max": 16.4
+          }
+        },
+        {
+          "pisteId": "osm_way_910616546",
+          "name": null,
+          "difficulty": "black",
+          "overlapM": 106.3,
+          "overlapFraction": 0.15,
+          "widthSamplesM": {
+            "count": 3,
+            "min": 13.4,
+            "median": 18.2,
+            "max": 28.9
+          }
+        },
+        {
+          "pisteId": "osm_way_1551970029",
+          "name": null,
+          "difficulty": "black",
+          "overlapM": 55.7,
+          "overlapFraction": 0.682,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 10.6,
+            "median": 10.6,
+            "max": 10.6
+          }
+        },
+        {
+          "pisteId": "osm_way_1551970027",
+          "name": null,
+          "difficulty": "black",
+          "overlapM": 48.1,
+          "overlapFraction": 0.115,
+          "widthSamplesM": {
+            "count": 2,
+            "min": 11.0,
+            "median": 11.4,
+            "max": 11.4
+          }
+        },
+        {
+          "pisteId": "osm_way_394930676",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 30.3,
+          "overlapFraction": 0.05,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 15.1,
+            "median": 15.1,
+            "max": 15.1
+          }
+        },
+        {
+          "pisteId": "osm_way_977870203",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 21.8,
+          "overlapFraction": 0.836,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 14.5,
+            "median": 14.5,
+            "max": 14.5
+          }
+        },
+        {
+          "pisteId": "osm_way_470386061",
+          "name": "Ski Club",
+          "difficulty": "red",
+          "overlapM": 17.3,
+          "overlapFraction": 0.054,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 19.4,
+            "median": 19.4,
+            "max": 19.4
+          }
+        },
+        {
+          "pisteId": "osm_way_471959531",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 8.0,
+          "overlapFraction": 0.495,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/207103296",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "easy",
+      "areaM2": 389.0,
+      "vertexCount": 6,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -1007.5,
+        -548.1
+      ],
+      "usableForDownhillWidth": false,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_207103296",
+          "name": null,
+          "difficulty": "blue",
+          "overlapM": 77.1,
+          "overlapFraction": 0.966,
+          "widthSamplesM": {
+            "count": 2,
+            "min": 11.7,
+            "median": 20.0,
+            "max": 20.0
+          }
+        },
+        {
+          "pisteId": "osm_way_470386062",
+          "name": "T2",
+          "difficulty": "red",
+          "overlapM": 16.6,
+          "overlapFraction": 0.053,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 19.0,
+            "median": 19.0,
+            "max": 19.0
+          }
+        },
+        {
+          "pisteId": "osm_way_977870200",
+          "name": "T2",
+          "difficulty": "red",
+          "overlapM": 6.6,
+          "overlapFraction": 0.429,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 14.8,
+            "median": 14.8,
+            "max": 14.8
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/207104377",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "areaM2": 23832.7,
+      "vertexCount": 29,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -1032.4,
+        -90.5
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_470376137",
+          "name": "Cry d'Er",
+          "difficulty": "red",
+          "overlapM": 599.1,
+          "overlapFraction": 0.623,
+          "widthSamplesM": {
+            "count": 15,
+            "min": 13.2,
+            "median": 36.2,
+            "max": 48.6
+          }
+        },
+        {
+          "pisteId": "osm_way_470376133",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 102.4,
+          "overlapFraction": 0.848,
+          "widthSamplesM": {
+            "count": 3,
+            "min": 30.6,
+            "median": 35.1,
+            "max": 38.7
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/207104740",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "easy",
+      "areaM2": 36769.6,
+      "vertexCount": 32,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -1380.0,
+        -82.0
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_462136141",
+          "name": "Boulevard",
+          "difficulty": "blue",
+          "overlapM": 1218.3,
+          "overlapFraction": 0.954,
+          "widthSamplesM": {
+            "count": 30,
+            "min": 13.0,
+            "median": 30.0,
+            "max": 40.7
+          }
+        },
+        {
+          "pisteId": "osm_way_470376137",
+          "name": "Cry d'Er",
+          "difficulty": "red",
+          "overlapM": 125.5,
+          "overlapFraction": 0.13,
+          "widthSamplesM": {
+            "count": 3,
+            "min": 18.0,
+            "median": 24.6,
+            "max": 35.1
+          }
+        },
+        {
+          "pisteId": "osm_way_977870199",
+          "name": null,
+          "difficulty": "blue",
+          "overlapM": 42.1,
+          "overlapFraction": 0.565,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 48.4,
+            "median": 48.4,
+            "max": 48.4
+          }
+        },
+        {
+          "pisteId": "osm_way_207101998",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 16.8,
+          "overlapFraction": 0.006,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 23.3,
+            "median": 23.3,
+            "max": 23.3
+          }
+        },
+        {
+          "pisteId": "osm_way_144276101",
+          "name": "Chetseron",
+          "difficulty": "black",
+          "overlapM": 14.3,
+          "overlapFraction": 0.016,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 26.0,
+            "median": 26.0,
+            "max": 26.0
+          }
+        },
+        {
+          "pisteId": "osm_way_977870202",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 9.0,
+          "overlapFraction": 0.406,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_977870200",
+          "name": "T2",
+          "difficulty": "red",
+          "overlapM": 8.8,
+          "overlapFraction": 0.571,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_977870203",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 4.3,
+          "overlapFraction": 0.164,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/254522229",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "areaM2": 7842.7,
+      "vertexCount": 30,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -689.7,
+        114.6
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_471962121",
+          "name": "Pas du Loup",
+          "difficulty": "red",
+          "overlapM": 575.3,
+          "overlapFraction": 0.582,
+          "widthSamplesM": {
+            "count": 15,
+            "min": 11.1,
+            "median": 13.4,
+            "max": 18.1
+          }
+        },
+        {
+          "pisteId": "osm_way_31678817",
+          "name": null,
+          "difficulty": "black",
+          "overlapM": 15.3,
+          "overlapFraction": 0.013,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_471962120",
+          "name": "Mont Lachaux",
+          "difficulty": "black",
+          "overlapM": 8.6,
+          "overlapFraction": 0.011,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/255079834",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "easy",
+      "areaM2": 54527.0,
+      "vertexCount": 52,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        811.5,
+        -768.3
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_31956456",
+          "name": "Cabane de Bois",
+          "difficulty": "blue",
+          "overlapM": 1306.1,
+          "overlapFraction": 0.721,
+          "widthSamplesM": {
+            "count": 33,
+            "min": 23.7,
+            "median": 41.5,
+            "max": 68.6
+          }
+        },
+        {
+          "pisteId": "osm_way_205760112",
+          "name": "Brigitte",
+          "difficulty": "red",
+          "overlapM": 66.1,
+          "overlapFraction": 0.047,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 140.4,
+            "median": 140.4,
+            "max": 140.4
+          }
+        },
+        {
+          "pisteId": "osm_way_473310434",
+          "name": "Barmaz",
+          "difficulty": "red",
+          "overlapM": 39.4,
+          "overlapFraction": 0.177,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 37.7,
+            "median": 37.7,
+            "max": 37.7
+          }
+        },
+        {
+          "pisteId": "osm_way_473309163",
+          "name": "Le Geiger",
+          "difficulty": "red",
+          "overlapM": 38.5,
+          "overlapFraction": 0.164,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 45.3,
+            "median": 45.3,
+            "max": 45.3
+          }
+        },
+        {
+          "pisteId": "osm_way_473309162",
+          "name": "Gina",
+          "difficulty": "black",
+          "overlapM": 23.7,
+          "overlapFraction": 0.04,
+          "widthSamplesM": {
+            "count": 1,
+            "min": 51.5,
+            "median": 51.5,
+            "max": 51.5
+          }
+        },
+        {
+          "pisteId": "osm_way_473310433",
+          "name": "Tarzan",
+          "difficulty": "yellow_itinerary",
+          "overlapM": 21.7,
+          "overlapFraction": 0.11,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_480017320",
+          "name": "Le Plat",
+          "difficulty": "blue",
+          "overlapM": 11.6,
+          "overlapFraction": 0.007,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        },
+        {
+          "pisteId": "osm_way_31956458",
+          "name": "Gina",
+          "difficulty": "black",
+          "overlapM": 3.5,
+          "overlapFraction": 0.003,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        }
+      ]
+    },
+    {
+      "osmId": "way/394930676",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "intermediate",
+      "areaM2": 5365.7,
+      "vertexCount": 14,
+      "wasInvalidFixed": false,
+      "centroidLocalXZ": [
+        -1087.2,
+        -608.6
+      ],
+      "usableForDownhillWidth": true,
+      "matchedCenterlines": [
+        {
+          "pisteId": "osm_way_394930676",
+          "name": null,
+          "difficulty": "red",
+          "overlapM": 276.6,
+          "overlapFraction": 0.459,
+          "widthSamplesM": {
+            "count": 5,
+            "min": 10.8,
+            "median": 23.0,
+            "max": 24.9
+          }
+        },
+        {
+          "pisteId": "osm_way_470386061",
+          "name": "Ski Club",
+          "difficulty": "red",
+          "overlapM": 233.7,
+          "overlapFraction": 0.723,
+          "widthSamplesM": {
+            "count": 6,
+            "min": 11.6,
+            "median": 23.5,
+            "max": 25.7
+          }
+        },
+        {
+          "pisteId": "osm_way_394930678",
+          "name": "Ski Club",
+          "difficulty": "red",
+          "overlapM": 21.1,
+          "overlapFraction": 0.624,
+          "widthSamplesM": {
+            "count": 0,
+            "min": null,
+            "median": null,
+            "max": null
+          }
+        }
+      ]
+    }
+  ],
+  "topology": {
+    "summary": {
+      "endpointJunctionClusters": 58,
+      "byKind": {
+        "branch_start": 7,
+        "continuation": 36,
+        "merge": 8,
+        "multi_junction": 3,
+        "split": 3,
+        "branch_end": 1
+      },
+      "interiorCrossings": 36
+    },
+    "junctionClusters": [
+      {
+        "kind": "branch_start",
+        "degree": 2,
+        "starts": 2,
+        "ends": 0,
+        "posLocal": [
+          -846.2,
+          749.3,
+          -452.2
+        ],
+        "members": [
+          "osm_way_29909982:start",
+          "osm_way_471962121:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          1475.7,
+          852.4,
+          -2378.8
+        ],
+        "members": [
+          "osm_way_29920235:end",
+          "osm_way_206829483:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          1513.7,
+          641.5,
+          -1861.4
+        ],
+        "members": [
+          "osm_way_29920237:start",
+          "osm_way_29920237:end"
+        ]
+      },
+      {
+        "kind": "merge",
+        "degree": 3,
+        "starts": 1,
+        "ends": 2,
+        "posLocal": [
+          1024.0,
+          528.0,
+          -1783.5
+        ],
+        "members": [
+          "osm_way_29920240:end",
+          "osm_way_263072066:end",
+          "osm_way_480017320:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          240.6,
+          199.5,
+          539.8
+        ],
+        "members": [
+          "osm_way_29920242:end",
+          "osm_way_214345022:start"
+        ]
+      },
+      {
+        "kind": "merge",
+        "degree": 3,
+        "starts": 1,
+        "ends": 2,
+        "posLocal": [
+          -951.5,
+          220.8,
+          1315.0
+        ],
+        "members": [
+          "osm_way_29984993:end",
+          "osm_way_461711320:start",
+          "osm_way_462136146:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -445.2,
+          409.8,
+          581.4
+        ],
+        "members": [
+          "osm_way_31678817:start",
+          "osm_way_31678817:end"
+        ]
+      },
+      {
+        "kind": "multi_junction",
+        "degree": 4,
+        "starts": 2,
+        "ends": 2,
+        "posLocal": [
+          -402.2,
+          349.3,
+          734.7
+        ],
+        "members": [
+          "osm_way_31746900:start",
+          "osm_way_254523096:end",
+          "osm_way_471962116:start",
+          "osm_way_471962120:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -478.1,
+          326.7,
+          813.0
+        ],
+        "members": [
+          "osm_way_31746900:end",
+          "osm_way_210413614:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -1278.5,
+          665.9,
+          -533.5
+        ],
+        "members": [
+          "osm_way_31748632:start",
+          "osm_way_31748632:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -162.6,
+          415.4,
+          19.4
+        ],
+        "members": [
+          "osm_way_31792231:end",
+          "osm_way_513761602:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          891.1,
+          563.6,
+          -1019.8
+        ],
+        "members": [
+          "osm_way_31956458:start",
+          "osm_way_31956458:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          1079.1,
+          555.5,
+          -1159.3
+        ],
+        "members": [
+          "osm_way_39320749:start",
+          "osm_way_473310434:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          1052.1,
+          493.1,
+          -1600.3
+        ],
+        "members": [
+          "osm_way_39320749:end",
+          "osm_way_894894322:start"
+        ]
+      },
+      {
+        "kind": "split",
+        "degree": 3,
+        "starts": 2,
+        "ends": 1,
+        "posLocal": [
+          1849.7,
+          523.6,
+          -1129.3
+        ],
+        "members": [
+          "osm_way_52469382:start",
+          "osm_way_52469385:end",
+          "osm_way_910616549:start"
+        ]
+      },
+      {
+        "kind": "merge",
+        "degree": 4,
+        "starts": 1,
+        "ends": 3,
+        "posLocal": [
+          2364.4,
+          349.6,
+          -1035.4
+        ],
+        "members": [
+          "osm_way_52469391:start",
+          "osm_way_201900440:end",
+          "osm_way_480724021:end",
+          "osm_way_910616549:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          2473.7,
+          303.6,
+          -961.1
+        ],
+        "members": [
+          "osm_way_52469391:end",
+          "osm_way_480724020:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          598.0,
+          59.9,
+          900.0
+        ],
+        "members": [
+          "osm_way_81021096:start",
+          "osm_way_81021099:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          563.1,
+          89.0,
+          798.6
+        ],
+        "members": [
+          "osm_way_81021099:start",
+          "osm_way_214345010:end"
+        ]
+      },
+      {
+        "kind": "split",
+        "degree": 3,
+        "starts": 2,
+        "ends": 1,
+        "posLocal": [
+          2695.7,
+          278.2,
+          -864.9
+        ],
+        "members": [
+          "osm_way_82461712:start",
+          "osm_way_201900442:start",
+          "osm_way_480724020:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          3368.1,
+          77.9,
+          -439.9
+        ],
+        "members": [
+          "osm_way_82461712:end",
+          "osm_way_480724019:start"
+        ]
+      },
+      {
+        "kind": "branch_start",
+        "degree": 2,
+        "starts": 2,
+        "ends": 0,
+        "posLocal": [
+          -163.5,
+          1038.3,
+          -2049.7
+        ],
+        "members": [
+          "osm_way_82462600:start",
+          "osm_way_471953158:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -274.0,
+          1010.3,
+          -1893.5
+        ],
+        "members": [
+          "osm_way_82462600:end",
+          "osm_way_970183091:start"
+        ]
+      },
+      {
+        "kind": "merge",
+        "degree": 3,
+        "starts": 1,
+        "ends": 2,
+        "posLocal": [
+          -2031.1,
+          328.5,
+          1063.1
+        ],
+        "members": [
+          "osm_way_144276101:end",
+          "osm_way_198735181:start",
+          "osm_way_470278460:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -198.2,
+          1003.9,
+          -1904.7
+        ],
+        "members": [
+          "osm_way_144276839:start",
+          "osm_way_970183093:end"
+        ]
+      },
+      {
+        "kind": "merge",
+        "degree": 3,
+        "starts": 1,
+        "ends": 2,
+        "posLocal": [
+          -70.8,
+          989.1,
+          -1877.2
+        ],
+        "members": [
+          "osm_way_144276839:end",
+          "osm_way_263070225:start",
+          "osm_way_471953158:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          1003.7,
+          367.1,
+          -359.9
+        ],
+        "members": [
+          "osm_way_152002997:start",
+          "osm_way_480017320:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          475.9,
+          156.2,
+          524.1
+        ],
+        "members": [
+          "osm_way_152002997:end",
+          "osm_way_214345018:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          1086.7,
+          490.6,
+          -1621.2
+        ],
+        "members": [
+          "osm_way_197648368:start",
+          "osm_way_1033374784:end"
+        ]
+      },
+      {
+        "kind": "multi_junction",
+        "degree": 4,
+        "starts": 2,
+        "ends": 2,
+        "posLocal": [
+          1260.1,
+          480.4,
+          -1484.0
+        ],
+        "members": [
+          "osm_way_197648368:end",
+          "osm_way_210442246:start",
+          "osm_way_480709970:end",
+          "osm_way_1033374783:start"
+        ]
+      },
+      {
+        "kind": "merge",
+        "degree": 3,
+        "starts": 1,
+        "ends": 2,
+        "posLocal": [
+          -1847.2,
+          91.0,
+          1796.2
+        ],
+        "members": [
+          "osm_way_198735181:end",
+          "osm_way_209836586:end",
+          "osm_way_265252541:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          355.1,
+          539.9,
+          -704.6
+        ],
+        "members": [
+          "osm_way_198735183:end",
+          "osm_way_403291852:start"
+        ]
+      },
+      {
+        "kind": "branch_start",
+        "degree": 2,
+        "starts": 2,
+        "ends": 0,
+        "posLocal": [
+          438.6,
+          148.7,
+          580.3
+        ],
+        "members": [
+          "osm_way_206829481:start",
+          "osm_way_323033826:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          581.7,
+          131.4,
+          616.9
+        ],
+        "members": [
+          "osm_way_206829481:end",
+          "osm_way_214345010:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -386.6,
+          1023.0,
+          -1689.7
+        ],
+        "members": [
+          "osm_way_207101998:start",
+          "osm_way_207101998:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -1002.8,
+          755.5,
+          -537.3
+        ],
+        "members": [
+          "osm_way_207103296:start",
+          "osm_way_207103296:end"
+        ]
+      },
+      {
+        "kind": "branch_start",
+        "degree": 2,
+        "starts": 2,
+        "ends": 0,
+        "posLocal": [
+          -914.4,
+          766.2,
+          -704.4
+        ],
+        "members": [
+          "osm_way_208126913:start",
+          "osm_way_1551970027:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          387.6,
+          150.9,
+          509.6
+        ],
+        "members": [
+          "osm_way_208131943:start",
+          "osm_way_214345018:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -1114.7,
+          212.2,
+          1402.7
+        ],
+        "members": [
+          "osm_way_209836586:start",
+          "osm_way_446536932:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -841.7,
+          226.2,
+          1296.4
+        ],
+        "members": [
+          "osm_way_210413614:end",
+          "osm_way_462136146:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          1114.0,
+          477.4,
+          -1566.1
+        ],
+        "members": [
+          "osm_way_210442246:end",
+          "osm_way_1033374786:start"
+        ]
+      },
+      {
+        "kind": "branch_end",
+        "degree": 2,
+        "starts": 0,
+        "ends": 2,
+        "posLocal": [
+          397.6,
+          147.2,
+          556.8
+        ],
+        "members": [
+          "osm_way_214345022:end",
+          "osm_way_323033826:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          610.9,
+          710.7,
+          -1288.1
+        ],
+        "members": [
+          "osm_way_214359866:end",
+          "osm_way_214359870:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -469.9,
+          378.3,
+          664.0
+        ],
+        "members": [
+          "osm_way_254523096:start",
+          "osm_way_254523099:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -1163.8,
+          698.6,
+          -612.0
+        ],
+        "members": [
+          "osm_way_394930676:start",
+          "osm_way_394930676:end"
+        ]
+      },
+      {
+        "kind": "branch_start",
+        "degree": 2,
+        "starts": 2,
+        "ends": 0,
+        "posLocal": [
+          -976.4,
+          758.0,
+          -592.5
+        ],
+        "members": [
+          "osm_way_394930678:start",
+          "osm_way_394930679:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          398.2,
+          516.6,
+          -653.1
+        ],
+        "members": [
+          "osm_way_403286555:end",
+          "osm_way_403286556:start"
+        ]
+      },
+      {
+        "kind": "merge",
+        "degree": 3,
+        "starts": 1,
+        "ends": 2,
+        "posLocal": [
+          -1008.1,
+          217.1,
+          1356.1
+        ],
+        "members": [
+          "osm_way_446536932:start",
+          "osm_way_461711320:end",
+          "osm_way_977843490:end"
+        ]
+      },
+      {
+        "kind": "branch_start",
+        "degree": 2,
+        "starts": 2,
+        "ends": 0,
+        "posLocal": [
+          -995.3,
+          218.5,
+          1372.4
+        ],
+        "members": [
+          "osm_way_446536933:start",
+          "osm_way_977843490:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -969.8,
+          756.6,
+          -483.5
+        ],
+        "members": [
+          "osm_way_462136144:start",
+          "osm_way_977870201:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -995.1,
+          516.3,
+          355.6
+        ],
+        "members": [
+          "osm_way_464508341:start",
+          "osm_way_470376137:end"
+        ]
+      },
+      {
+        "kind": "multi_junction",
+        "degree": 4,
+        "starts": 2,
+        "ends": 2,
+        "posLocal": [
+          -989.6,
+          756.7,
+          -538.1
+        ],
+        "members": [
+          "osm_way_470376137:start",
+          "osm_way_977870200:start",
+          "osm_way_977870202:end",
+          "osm_way_977870203:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -1000.5,
+          756.5,
+          -549.1
+        ],
+        "members": [
+          "osm_way_470386062:start",
+          "osm_way_977870200:end"
+        ]
+      },
+      {
+        "kind": "branch_start",
+        "degree": 2,
+        "starts": 2,
+        "ends": 0,
+        "posLocal": [
+          -394.3,
+          1024.2,
+          -1687.7
+        ],
+        "members": [
+          "osm_way_470386064:start",
+          "osm_way_970183089:start"
+        ]
+      },
+      {
+        "kind": "split",
+        "degree": 3,
+        "starts": 2,
+        "ends": 1,
+        "posLocal": [
+          83.2,
+          241.4,
+          725.6
+        ],
+        "members": [
+          "osm_way_471962110:start",
+          "osm_way_471962113:start",
+          "osm_way_471962116:end"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          1081.8,
+          491.6,
+          -1623.8
+        ],
+        "members": [
+          "osm_way_894894322:end",
+          "osm_way_1033374784:start"
+        ]
+      },
+      {
+        "kind": "continuation",
+        "degree": 2,
+        "starts": 1,
+        "ends": 1,
+        "posLocal": [
+          -393.9,
+          1023.6,
+          -1710.0
+        ],
+        "members": [
+          "osm_way_970183089:end",
+          "osm_way_970183090:start"
+        ]
+      },
+      {
+        "kind": "merge",
+        "degree": 3,
+        "starts": 1,
+        "ends": 2,
+        "posLocal": [
+          -305.6,
+          1008.3,
+          -1866.2
+        ],
+        "members": [
+          "osm_way_970183090:end",
+          "osm_way_970183091:end",
+          "osm_way_970183093:start"
+        ]
+      }
+    ],
+    "interiorCrossings": [
+      {
+        "pisteA": "osm_way_29920237",
+        "nameA": null,
+        "pisteB": "osm_way_206829483",
+        "nameB": "La Noire",
+        "posLocalXZ": [
+          1476.5,
+          -1882.0
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_29920237",
+        "nameA": null,
+        "pisteB": "osm_way_263072076",
+        "nameB": "Taules",
+        "posLocalXZ": [
+          1319.7,
+          -1659.0
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_31678817",
+        "nameA": null,
+        "pisteB": "osm_way_470376136",
+        "nameB": "Chemin des Dames",
+        "posLocalXZ": [
+          -430.8,
+          476.7
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_31678817",
+        "nameA": null,
+        "pisteB": "osm_way_470376136",
+        "nameB": "Chemin des Dames",
+        "posLocalXZ": [
+          -404.1,
+          482.3
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_31678817",
+        "nameA": null,
+        "pisteB": "osm_way_470376136",
+        "nameB": "Chemin des Dames",
+        "posLocalXZ": [
+          -410.8,
+          561.6
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_31678817",
+        "nameA": null,
+        "pisteB": "osm_way_470376136",
+        "nameB": "Chemin des Dames",
+        "posLocalXZ": [
+          -435.0,
+          575.1
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_31678817",
+        "nameA": null,
+        "pisteB": "osm_way_471962120",
+        "nameB": "Mont Lachaux",
+        "posLocalXZ": [
+          -426.1,
+          570.2
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_31678817",
+        "nameA": null,
+        "pisteB": "osm_way_471962120",
+        "nameB": "Mont Lachaux",
+        "posLocalXZ": [
+          -679.3,
+          226.1
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_31748632",
+        "nameA": null,
+        "pisteB": "osm_way_470386061",
+        "nameB": "Ski Club",
+        "posLocalXZ": [
+          -1199.7,
+          -593.1
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_31748632",
+        "nameA": null,
+        "pisteB": "osm_way_470386064",
+        "nameB": "Bellalui",
+        "posLocalXZ": [
+          -1296.3,
+          -532.6
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_31748632",
+        "nameA": null,
+        "pisteB": "osm_way_470386064",
+        "nameB": "Bellalui",
+        "posLocalXZ": [
+          -820.0,
+          -886.4
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_31956458",
+        "nameA": "Gina",
+        "pisteB": "osm_way_473309162",
+        "nameB": "Gina",
+        "posLocalXZ": [
+          887.5,
+          -1005.1
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_52469382",
+        "nameA": "Ploumachit",
+        "pisteB": "osm_way_151884791",
+        "nameB": null,
+        "posLocalXZ": [
+          1764.2,
+          -458.4
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_152005056",
+        "nameA": "Ancienne Nationale",
+        "pisteB": "osm_way_214345018",
+        "nameB": null,
+        "posLocalXZ": [
+          469.1,
+          524.1
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_207101998",
+        "nameA": null,
+        "pisteB": "osm_way_207103296",
+        "nameB": null,
+        "posLocalXZ": [
+          -992.9,
+          -547.3
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_207101998",
+        "nameA": null,
+        "pisteB": "osm_way_208126913",
+        "nameB": "Piste Nationale",
+        "posLocalXZ": [
+          -972.7,
+          -553.9
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_207101998",
+        "nameA": null,
+        "pisteB": "osm_way_470386061",
+        "nameB": "Ski Club",
+        "posLocalXZ": [
+          -970.9,
+          -619.6
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_207101998",
+        "nameA": null,
+        "pisteB": "osm_way_470386064",
+        "nameB": "Bellalui",
+        "posLocalXZ": [
+          -820.0,
+          -886.4
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_207101998",
+        "nameA": null,
+        "pisteB": "osm_way_471959531",
+        "nameB": null,
+        "posLocalXZ": [
+          -970.9,
+          -583.7
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_207101998",
+        "nameA": null,
+        "pisteB": "osm_way_910616546",
+        "nameB": null,
+        "posLocalXZ": [
+          -825.7,
+          -791.9
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_207101998",
+        "nameA": null,
+        "pisteB": "osm_way_1551970027",
+        "nameB": null,
+        "posLocalXZ": [
+          -912.7,
+          -713.5
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_207101998",
+        "nameA": null,
+        "pisteB": "osm_way_1551970027",
+        "nameB": null,
+        "posLocalXZ": [
+          -883.3,
+          -737.8
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_207101998",
+        "nameA": null,
+        "pisteB": "osm_way_1551970029",
+        "nameB": null,
+        "posLocalXZ": [
+          -851.7,
+          -763.9
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_207101998",
+        "nameA": null,
+        "pisteB": "osm_way_1551970029",
+        "nameB": null,
+        "posLocalXZ": [
+          -834.7,
+          -782.2
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_207103296",
+        "nameA": null,
+        "pisteB": "osm_way_470386062",
+        "nameB": "T2",
+        "posLocalXZ": [
+          -1016.2,
+          -553.0
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_207103296",
+        "nameA": null,
+        "pisteB": "osm_way_977870200",
+        "nameB": "T2",
+        "posLocalXZ": [
+          -995.8,
+          -544.4
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_263072066",
+        "nameA": "Dahu",
+        "pisteB": "osm_way_480019069",
+        "nameB": "La Tsa",
+        "posLocalXZ": [
+          2009.3,
+          -2158.1
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_263072066",
+        "nameA": "Dahu",
+        "pisteB": "osm_way_480709970",
+        "nameB": "La Rouge",
+        "posLocalXZ": [
+          1485.7,
+          -1844.9
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_394930676",
+        "nameA": null,
+        "pisteB": "osm_way_394930678",
+        "nameB": "Ski Club",
+        "posLocalXZ": [
+          -985.5,
+          -601.4
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_394930676",
+        "nameA": null,
+        "pisteB": "osm_way_470386061",
+        "nameB": "Ski Club",
+        "posLocalXZ": [
+          -1199.7,
+          -593.1
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_394930676",
+        "nameA": null,
+        "pisteB": "osm_way_470386061",
+        "nameB": "Ski Club",
+        "posLocalXZ": [
+          -970.9,
+          -619.6
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_403286555",
+        "nameA": "Charly",
+        "pisteB": "osm_way_403291852",
+        "nameB": "Les Caves",
+        "posLocalXZ": [
+          361.9,
+          -680.1
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_462136141",
+        "nameA": "Boulevard",
+        "pisteB": "osm_way_470376137",
+        "nameB": "Cry d'Er",
+        "posLocalXZ": [
+          -1037.3,
+          -465.4
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_470376136",
+        "nameA": "Chemin des Dames",
+        "pisteB": "osm_way_471962120",
+        "nameB": "Mont Lachaux",
+        "posLocalXZ": [
+          -411.4,
+          477.5
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_470376136",
+        "nameA": "Chemin des Dames",
+        "pisteB": "osm_way_471962120",
+        "nameB": "Mont Lachaux",
+        "posLocalXZ": [
+          -425.2,
+          568.2
+        ],
+        "classification": "crossing_keep_separate"
+      },
+      {
+        "pisteA": "osm_way_823271048",
+        "nameA": "21",
+        "pisteB": "osm_way_1559354548",
+        "nameB": null,
+        "posLocalXZ": [
+          -70.3,
+          -4432.5
+        ],
+        "classification": "crossing_keep_separate"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1231 @@
+{
+  "corridorPisteCount": 85,
+  "pistes": [
+    {
+      "id": "osm_way_471962121",
+      "name": "Pas du Loup",
+      "difficulty": "red",
+      "vertsInCorridor": 114,
+      "medianSlopeDeg": 14.9,
+      "maxSlopeDeg": 34.7,
+      "adjacentRockPct": 19.3,
+      "adjacentForestPct": 10.5,
+      "minCliffDistM": 32.9,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_470386064",
+      "name": "Bellalui",
+      "difficulty": "red",
+      "vertsInCorridor": 171,
+      "medianSlopeDeg": 16.1,
+      "maxSlopeDeg": 28.5,
+      "adjacentRockPct": 9.3,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 39.3,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_470386062",
+      "name": "T2",
+      "difficulty": "red",
+      "vertsInCorridor": 37,
+      "medianSlopeDeg": 18.4,
+      "maxSlopeDeg": 24.9,
+      "adjacentRockPct": 5.4,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 39.3,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_970183090",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 24,
+      "medianSlopeDeg": 5.8,
+      "maxSlopeDeg": 11.9,
+      "adjacentRockPct": 91.7,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 47.4,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_214359870",
+      "name": "Marmottes",
+      "difficulty": "red",
+      "vertsInCorridor": 153,
+      "medianSlopeDeg": 10.8,
+      "maxSlopeDeg": 33.8,
+      "adjacentRockPct": 47.1,
+      "adjacentForestPct": 9.8,
+      "minCliffDistM": 48.0,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_214359866",
+      "name": null,
+      "difficulty": "blue",
+      "vertsInCorridor": 6,
+      "medianSlopeDeg": 12.1,
+      "maxSlopeDeg": 23.3,
+      "adjacentRockPct": 83.3,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 49.7,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_263070225",
+      "name": "Col du Pochet",
+      "difficulty": "black",
+      "vertsInCorridor": 129,
+      "medianSlopeDeg": 16.9,
+      "maxSlopeDeg": 48.3,
+      "adjacentRockPct": 48.8,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 54.5,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain",
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_970183091",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 6,
+      "medianSlopeDeg": 3.5,
+      "maxSlopeDeg": 5.6,
+      "adjacentRockPct": 100.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 56.8,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_970183093",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 14,
+      "medianSlopeDeg": 17.1,
+      "maxSlopeDeg": 22.8,
+      "adjacentRockPct": 42.9,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 57.3,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_214359862",
+      "name": null,
+      "difficulty": "blue",
+      "vertsInCorridor": 18,
+      "medianSlopeDeg": 2.9,
+      "maxSlopeDeg": 22.5,
+      "adjacentRockPct": 38.9,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 58.6,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_471962120",
+      "name": "Mont Lachaux",
+      "difficulty": "black",
+      "vertsInCorridor": 89,
+      "medianSlopeDeg": 20.4,
+      "maxSlopeDeg": 35.9,
+      "adjacentRockPct": 8.9,
+      "adjacentForestPct": 11.1,
+      "minCliffDistM": 61.6,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_144276840",
+      "name": "Zabona",
+      "difficulty": "red",
+      "vertsInCorridor": 51,
+      "medianSlopeDeg": 13.6,
+      "maxSlopeDeg": 35.1,
+      "adjacentRockPct": 2.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 62.8,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_31956456",
+      "name": "Cabane de Bois",
+      "difficulty": "blue",
+      "vertsInCorridor": 201,
+      "medianSlopeDeg": 13.4,
+      "maxSlopeDeg": 25.5,
+      "adjacentRockPct": 17.1,
+      "adjacentForestPct": 2.4,
+      "minCliffDistM": 65.3,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_82462600",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 20,
+      "medianSlopeDeg": 15.3,
+      "maxSlopeDeg": 22.6,
+      "adjacentRockPct": 45.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 67.4,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_105070938",
+      "name": "T2",
+      "difficulty": "red",
+      "vertsInCorridor": 8,
+      "medianSlopeDeg": 9.0,
+      "maxSlopeDeg": 24.1,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 67.7,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_470377955",
+      "name": "Skivideo",
+      "difficulty": "red",
+      "vertsInCorridor": 20,
+      "medianSlopeDeg": 13.7,
+      "maxSlopeDeg": 17.3,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 68.5,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_198735183",
+      "name": "Colorado",
+      "difficulty": "red",
+      "vertsInCorridor": 36,
+      "medianSlopeDeg": 18.7,
+      "maxSlopeDeg": 35.8,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 69.4,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_205760112",
+      "name": "Brigitte",
+      "difficulty": "red",
+      "vertsInCorridor": 160,
+      "medianSlopeDeg": 13.5,
+      "maxSlopeDeg": 36.8,
+      "adjacentRockPct": 17.5,
+      "adjacentForestPct": 52.5,
+      "minCliffDistM": 76.7,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain",
+        "exposed_rock_adjacent",
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_403286556",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 87,
+      "medianSlopeDeg": 15.6,
+      "maxSlopeDeg": 24.0,
+      "adjacentRockPct": 11.4,
+      "adjacentForestPct": 15.9,
+      "minCliffDistM": 81.3,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_470376136",
+      "name": "Chemin des Dames",
+      "difficulty": "blue",
+      "vertsInCorridor": 110,
+      "medianSlopeDeg": 9.8,
+      "maxSlopeDeg": 36.4,
+      "adjacentRockPct": 23.6,
+      "adjacentForestPct": 38.2,
+      "minCliffDistM": 82.0,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain",
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_152002997",
+      "name": "Tonossi",
+      "difficulty": "red",
+      "vertsInCorridor": 142,
+      "medianSlopeDeg": 11.6,
+      "maxSlopeDeg": 36.3,
+      "adjacentRockPct": 12.5,
+      "adjacentForestPct": 85.4,
+      "minCliffDistM": 85.3,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain",
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_208126913",
+      "name": "Piste Nationale",
+      "difficulty": "red",
+      "vertsInCorridor": 349,
+      "medianSlopeDeg": 15.5,
+      "maxSlopeDeg": 28.3,
+      "adjacentRockPct": 15.9,
+      "adjacentForestPct": 9.1,
+      "minCliffDistM": 88.1,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_470386061",
+      "name": "Ski Club",
+      "difficulty": "red",
+      "vertsInCorridor": 39,
+      "medianSlopeDeg": 17.4,
+      "maxSlopeDeg": 27.0,
+      "adjacentRockPct": 10.3,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 91.4,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_1551970030",
+      "name": null,
+      "difficulty": "black",
+      "vertsInCorridor": 25,
+      "medianSlopeDeg": 17.4,
+      "maxSlopeDeg": 29.1,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 92.5,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_1551970027",
+      "name": null,
+      "difficulty": "black",
+      "vertsInCorridor": 46,
+      "medianSlopeDeg": 21.7,
+      "maxSlopeDeg": 35.2,
+      "adjacentRockPct": 6.5,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 93.7,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_403286555",
+      "name": "Charly",
+      "difficulty": "red",
+      "vertsInCorridor": 54,
+      "medianSlopeDeg": 17.4,
+      "maxSlopeDeg": 38.6,
+      "adjacentRockPct": 3.7,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 114.8,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain"
+      ]
+    },
+    {
+      "id": "osm_way_473309163",
+      "name": "Le Geiger",
+      "difficulty": "red",
+      "vertsInCorridor": 32,
+      "medianSlopeDeg": 19.0,
+      "maxSlopeDeg": 26.0,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 118.7,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_1551970028",
+      "name": null,
+      "difficulty": "black",
+      "vertsInCorridor": 31,
+      "medianSlopeDeg": 18.5,
+      "maxSlopeDeg": 31.5,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 124.2,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_403291852",
+      "name": "Les Caves",
+      "difficulty": "red",
+      "vertsInCorridor": 100,
+      "medianSlopeDeg": 16.6,
+      "maxSlopeDeg": 36.2,
+      "adjacentRockPct": 12.0,
+      "adjacentForestPct": 30.0,
+      "minCliffDistM": 125.2,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain"
+      ]
+    },
+    {
+      "id": "osm_way_214297633",
+      "name": "Merb\u00e9",
+      "difficulty": "red",
+      "vertsInCorridor": 267,
+      "medianSlopeDeg": 14.7,
+      "maxSlopeDeg": 24.8,
+      "adjacentRockPct": 13.3,
+      "adjacentForestPct": 37.8,
+      "minCliffDistM": 135.2,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_144276839",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 19,
+      "medianSlopeDeg": 10.9,
+      "maxSlopeDeg": 18.6,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 140.5,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_198176940",
+      "name": "Col du Pochet",
+      "difficulty": "black",
+      "vertsInCorridor": 16,
+      "medianSlopeDeg": 21.2,
+      "maxSlopeDeg": 37.2,
+      "adjacentRockPct": 25.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 151.5,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain",
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_31792231",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 24,
+      "medianSlopeDeg": 11.8,
+      "maxSlopeDeg": 36.8,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 70.8,
+      "minCliffDistM": 152.6,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain",
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_910616546",
+      "name": null,
+      "difficulty": "black",
+      "vertsInCorridor": 75,
+      "medianSlopeDeg": 24.6,
+      "maxSlopeDeg": 38.7,
+      "adjacentRockPct": 12.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 153.2,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain"
+      ]
+    },
+    {
+      "id": "osm_way_471953158",
+      "name": "Zabona",
+      "difficulty": "red",
+      "vertsInCorridor": 16,
+      "medianSlopeDeg": 14.9,
+      "maxSlopeDeg": 21.8,
+      "adjacentRockPct": 6.2,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 172.5,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_29920240",
+      "name": "Kandahar",
+      "difficulty": "black",
+      "vertsInCorridor": 19,
+      "medianSlopeDeg": 12.9,
+      "maxSlopeDeg": 21.5,
+      "adjacentRockPct": 57.9,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 180.6,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_471962116",
+      "name": "Mont Lachaux",
+      "difficulty": "red",
+      "vertsInCorridor": 65,
+      "medianSlopeDeg": 16.5,
+      "maxSlopeDeg": 34.9,
+      "adjacentRockPct": 10.8,
+      "adjacentForestPct": 87.7,
+      "minCliffDistM": 182.9,
+      "closeCliffHits": 0,
+      "flags": [
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_152005056",
+      "name": "Ancienne Nationale",
+      "difficulty": "red",
+      "vertsInCorridor": 117,
+      "medianSlopeDeg": 16.7,
+      "maxSlopeDeg": 24.9,
+      "adjacentRockPct": 3.4,
+      "adjacentForestPct": 71.2,
+      "minCliffDistM": 186.0,
+      "closeCliffHits": 0,
+      "flags": [
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_1551970029",
+      "name": null,
+      "difficulty": "black",
+      "vertsInCorridor": 10,
+      "medianSlopeDeg": 5.5,
+      "maxSlopeDeg": 7.8,
+      "adjacentRockPct": 50.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 186.8,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_471962110",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 31,
+      "medianSlopeDeg": 18.3,
+      "maxSlopeDeg": 39.7,
+      "adjacentRockPct": 29.0,
+      "adjacentForestPct": 90.3,
+      "minCliffDistM": 199.2,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain",
+        "exposed_rock_adjacent",
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_471962113",
+      "name": "Mont Lachaux",
+      "difficulty": "black",
+      "vertsInCorridor": 48,
+      "medianSlopeDeg": 24.8,
+      "maxSlopeDeg": 37.4,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 12.5,
+      "minCliffDistM": 199.2,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain"
+      ]
+    },
+    {
+      "id": "osm_way_473310433",
+      "name": "Tarzan",
+      "difficulty": "yellow_itinerary",
+      "vertsInCorridor": 13,
+      "medianSlopeDeg": 26.2,
+      "maxSlopeDeg": 38.6,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 203.1,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain"
+      ]
+    },
+    {
+      "id": "osm_way_462136141",
+      "name": "Boulevard",
+      "difficulty": "blue",
+      "vertsInCorridor": 139,
+      "medianSlopeDeg": 8.1,
+      "maxSlopeDeg": 31.6,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 207.0,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_29909982",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 19,
+      "medianSlopeDeg": 18.0,
+      "maxSlopeDeg": 38.2,
+      "adjacentRockPct": 100.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 218.9,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain",
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_473309162",
+      "name": "Gina",
+      "difficulty": "black",
+      "vertsInCorridor": 33,
+      "medianSlopeDeg": 15.5,
+      "maxSlopeDeg": 34.8,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 232.9,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_394930678",
+      "name": "Ski Club",
+      "difficulty": "red",
+      "vertsInCorridor": 6,
+      "medianSlopeDeg": 5.3,
+      "maxSlopeDeg": 21.2,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 246.4,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_254523096",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 11,
+      "medianSlopeDeg": 16.4,
+      "maxSlopeDeg": 30.8,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 256.8,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_254523099",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 13,
+      "medianSlopeDeg": 12.1,
+      "maxSlopeDeg": 28.4,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 53.8,
+      "minCliffDistM": 256.8,
+      "closeCliffHits": 0,
+      "flags": [
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_394930679",
+      "name": "T2",
+      "difficulty": "red",
+      "vertsInCorridor": 11,
+      "medianSlopeDeg": 8.3,
+      "maxSlopeDeg": 16.8,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 257.8,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_473310434",
+      "name": "Barmaz",
+      "difficulty": "red",
+      "vertsInCorridor": 17,
+      "medianSlopeDeg": 12.6,
+      "maxSlopeDeg": 20.5,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 264.2,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_977870199",
+      "name": null,
+      "difficulty": "blue",
+      "vertsInCorridor": 9,
+      "medianSlopeDeg": 9.8,
+      "maxSlopeDeg": 14.2,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 272.9,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_29906609",
+      "name": "Merignou",
+      "difficulty": "blue",
+      "vertsInCorridor": 71,
+      "medianSlopeDeg": 14.0,
+      "maxSlopeDeg": 29.3,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 276.8,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_31746900",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 13,
+      "medianSlopeDeg": 17.2,
+      "maxSlopeDeg": 22.6,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 281.2,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_471959531",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 5,
+      "medianSlopeDeg": 4.3,
+      "maxSlopeDeg": 7.7,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 282.5,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_471959530",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 19,
+      "medianSlopeDeg": 13.8,
+      "maxSlopeDeg": 44.3,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 284.9,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain"
+      ]
+    },
+    {
+      "id": "osm_way_470376133",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 14,
+      "medianSlopeDeg": 12.0,
+      "maxSlopeDeg": 21.6,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 293.0,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_470376137",
+      "name": "Cry d'Er",
+      "difficulty": "red",
+      "vertsInCorridor": 106,
+      "medianSlopeDeg": 15.2,
+      "maxSlopeDeg": 39.2,
+      "adjacentRockPct": 3.8,
+      "adjacentForestPct": 7.5,
+      "minCliffDistM": 294.0,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain"
+      ]
+    },
+    {
+      "id": "osm_way_977870202",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 6,
+      "medianSlopeDeg": 4.1,
+      "maxSlopeDeg": 6.2,
+      "adjacentRockPct": 83.3,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 296.2,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_977870201",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 11,
+      "medianSlopeDeg": 1.6,
+      "maxSlopeDeg": 6.2,
+      "adjacentRockPct": 100.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 301.7,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_31678816",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 20,
+      "medianSlopeDeg": 11.3,
+      "maxSlopeDeg": 21.2,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 30.0,
+      "minCliffDistM": 304.9,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_462136144",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 62,
+      "medianSlopeDeg": 19.3,
+      "maxSlopeDeg": 45.7,
+      "adjacentRockPct": 3.2,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 307.0,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain"
+      ]
+    },
+    {
+      "id": "osm_way_29920242",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 8,
+      "medianSlopeDeg": 24.2,
+      "maxSlopeDeg": 30.2,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 25.0,
+      "minCliffDistM": 326.7,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_214345022",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 41,
+      "medianSlopeDeg": 9.7,
+      "maxSlopeDeg": 20.9,
+      "adjacentRockPct": 19.5,
+      "adjacentForestPct": 73.2,
+      "minCliffDistM": 365.8,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent",
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_464508341",
+      "name": "Chemin des Jeep",
+      "difficulty": "red",
+      "vertsInCorridor": 73,
+      "medianSlopeDeg": 15.7,
+      "maxSlopeDeg": 31.0,
+      "adjacentRockPct": 19.2,
+      "adjacentForestPct": 47.9,
+      "minCliffDistM": 369.9,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent",
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_210413614",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 75,
+      "medianSlopeDeg": 8.4,
+      "maxSlopeDeg": 19.7,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 84.0,
+      "minCliffDistM": 385.2,
+      "closeCliffHits": 0,
+      "flags": [
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_144276101",
+      "name": "Chetseron",
+      "difficulty": "black",
+      "vertsInCorridor": 55,
+      "medianSlopeDeg": 20.7,
+      "maxSlopeDeg": 32.0,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 25.5,
+      "minCliffDistM": 436.4,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_210420116",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 24,
+      "medianSlopeDeg": 16.4,
+      "maxSlopeDeg": 23.7,
+      "adjacentRockPct": 8.3,
+      "adjacentForestPct": 70.8,
+      "minCliffDistM": 437.7,
+      "closeCliffHits": 0,
+      "flags": [
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_29984993",
+      "name": "Verdets",
+      "difficulty": "blue",
+      "vertsInCorridor": 85,
+      "medianSlopeDeg": 14.1,
+      "maxSlopeDeg": 29.0,
+      "adjacentRockPct": 4.7,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 454.9,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_208131943",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 6,
+      "medianSlopeDeg": 4.0,
+      "maxSlopeDeg": 14.5,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 16.7,
+      "minCliffDistM": 506.4,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_323033826",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 6,
+      "medianSlopeDeg": 3.4,
+      "maxSlopeDeg": 8.1,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 50.0,
+      "minCliffDistM": 513.0,
+      "closeCliffHits": 0,
+      "flags": [
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_214345018",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 13,
+      "medianSlopeDeg": 4.6,
+      "maxSlopeDeg": 10.2,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 514.9,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_206829481",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 22,
+      "medianSlopeDeg": 7.7,
+      "maxSlopeDeg": 13.5,
+      "adjacentRockPct": 31.8,
+      "adjacentForestPct": 95.5,
+      "minCliffDistM": 549.3,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent",
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_214345010",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 23,
+      "medianSlopeDeg": 12.0,
+      "maxSlopeDeg": 34.0,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 65.2,
+      "minCliffDistM": 618.2,
+      "closeCliffHits": 0,
+      "flags": [
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_81021099",
+      "name": "Route de Plumachit",
+      "difficulty": "red",
+      "vertsInCorridor": 52,
+      "medianSlopeDeg": 5.8,
+      "maxSlopeDeg": 31.7,
+      "adjacentRockPct": 63.5,
+      "adjacentForestPct": 94.2,
+      "minCliffDistM": 620.4,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent",
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_81021096",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 34,
+      "medianSlopeDeg": 10.9,
+      "maxSlopeDeg": 22.8,
+      "adjacentRockPct": 79.4,
+      "adjacentForestPct": 58.8,
+      "minCliffDistM": 699.1,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent",
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_214297631",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 5,
+      "medianSlopeDeg": 9.0,
+      "maxSlopeDeg": 10.3,
+      "adjacentRockPct": 20.0,
+      "adjacentForestPct": 40.0,
+      "minCliffDistM": 874.6,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_446536933",
+      "name": "Chemin de Montana",
+      "difficulty": "red",
+      "vertsInCorridor": 170,
+      "medianSlopeDeg": 8.7,
+      "maxSlopeDeg": 40.1,
+      "adjacentRockPct": 11.6,
+      "adjacentForestPct": 97.7,
+      "minCliffDistM": 910.8,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain",
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_462136146",
+      "name": null,
+      "difficulty": "red",
+      "vertsInCorridor": 17,
+      "medianSlopeDeg": 3.8,
+      "maxSlopeDeg": 10.1,
+      "adjacentRockPct": 47.1,
+      "adjacentForestPct": 23.5,
+      "minCliffDistM": 971.1,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_446536932",
+      "name": "Les Planches",
+      "difficulty": "blue",
+      "vertsInCorridor": 14,
+      "medianSlopeDeg": 6.4,
+      "maxSlopeDeg": 28.4,
+      "adjacentRockPct": 50.0,
+      "adjacentForestPct": 14.3,
+      "minCliffDistM": 999.0,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent"
+      ]
+    },
+    {
+      "id": "osm_way_265252541",
+      "name": "Chetseron",
+      "difficulty": "blue",
+      "vertsInCorridor": 27,
+      "medianSlopeDeg": 9.0,
+      "maxSlopeDeg": 36.0,
+      "adjacentRockPct": 33.3,
+      "adjacentForestPct": 92.6,
+      "minCliffDistM": 999.0,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain",
+        "exposed_rock_adjacent",
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_470376134",
+      "name": null,
+      "difficulty": "blue",
+      "vertsInCorridor": 18,
+      "medianSlopeDeg": 3.8,
+      "maxSlopeDeg": 7.0,
+      "adjacentRockPct": 22.2,
+      "adjacentForestPct": 100.0,
+      "minCliffDistM": 999.0,
+      "closeCliffHits": 0,
+      "flags": [
+        "exposed_rock_adjacent",
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_209836586",
+      "name": "Les Planches",
+      "difficulty": "blue",
+      "vertsInCorridor": 123,
+      "medianSlopeDeg": 7.7,
+      "maxSlopeDeg": 20.2,
+      "adjacentRockPct": 4.9,
+      "adjacentForestPct": 82.9,
+      "minCliffDistM": 999.0,
+      "closeCliffHits": 0,
+      "flags": [
+        "dense_forest_corridor"
+      ]
+    },
+    {
+      "id": "osm_way_198735181",
+      "name": "Chetseron",
+      "difficulty": "red",
+      "vertsInCorridor": 82,
+      "medianSlopeDeg": 17.5,
+      "maxSlopeDeg": 38.4,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 22.0,
+      "minCliffDistM": 999.0,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain"
+      ]
+    },
+    {
+      "id": "osm_way_461711320",
+      "name": null,
+      "difficulty": "blue",
+      "vertsInCorridor": 10,
+      "medianSlopeDeg": 3.7,
+      "maxSlopeDeg": 8.2,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 0.0,
+      "minCliffDistM": 999.0,
+      "closeCliffHits": 0,
+      "flags": []
+    },
+    {
+      "id": "osm_way_977862558",
+      "name": null,
+      "difficulty": "blue",
+      "vertsInCorridor": 10,
+      "medianSlopeDeg": 13.2,
+      "maxSlopeDeg": 68.5,
+      "adjacentRockPct": 0.0,
+      "adjacentForestPct": 40.0,
+      "minCliffDistM": 999.0,
+      "closeCliffHits": 0,
+      "flags": [
+        "steep_adjacent_terrain"
+      ]
+    }
+  ]
+}

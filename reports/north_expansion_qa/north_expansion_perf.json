@@ -1,0 +1,111 @@
+{
+  "protoCounts": {
+    "trees": 19022,
+    "rocks": 5830,
+    "chunks": 35
+  },
+  "toggleCheck": {
+    "toggleOff": false,
+    "toggleOn": true
+  },
+  "stats": [
+    {
+      "view": "01_overview_35km2.png",
+      "calls": 334,
+      "triangles": 3382924,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 2,
+        "t3": 39
+      },
+      "jsHeapMB": 174.7
+    },
+    {
+      "view": "02_plaine_morte.png",
+      "calls": 52,
+      "triangles": 1391136,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 2,
+        "t3": 39
+      },
+      "jsHeapMB": 181.4
+    },
+    {
+      "view": "03_bella_lui.png",
+      "calls": 156,
+      "triangles": 2123582,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 4,
+        "t3": 37
+      },
+      "jsHeapMB": 192.5
+    },
+    {
+      "view": "04_cry_der.png",
+      "calls": 219,
+      "triangles": 2861516,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 9,
+        "t3": 32
+      },
+      "jsHeapMB": 212.8
+    },
+    {
+      "view": "05_violettes.png",
+      "calls": 158,
+      "triangles": 2487976,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 1,
+        "t3": 40
+      },
+      "jsHeapMB": 209.8
+    },
+    {
+      "view": "06_aminona.png",
+      "calls": 212,
+      "triangles": 3083050,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 9,
+        "t3": 32
+      },
+      "jsHeapMB": 238.4
+    },
+    {
+      "view": "07_village.png",
+      "calls": 337,
+      "triangles": 3958278,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 17,
+        "t3": 24
+      },
+      "jsHeapMB": 272.1
+    }
+  ]
+}

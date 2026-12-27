@@ -1,0 +1,135 @@
+{
+  "generatedAtUtc": "2026-12-27T00:52:04.534172+00:00",
+  "tile": "swissbuildings3d_3_0_2020_1287-13",
+  "crs": "EPSG:2056 / EPSG:5728 -> frozen local",
+  "license": "Swiss OGD (© swisstopo)",
+  "plateauBuildingsInTile": 1157,
+  "egidPopulatedCount": 0,
+  "spatialMatchesWithin16m": 1019,
+  "uniqueMatchedOsmIds": 1011,
+  "meanCentroidErrorM": 2.65,
+  "medianCentroidErrorM": 1.98,
+  "meanHeightDeltaRealMinusOsmM": 3.4,
+  "pilot": {
+    "boundsXZ": {
+      "minX": -1750.0,
+      "maxX": -350.0,
+      "minZ": 1350.0,
+      "maxZ": 2550.0
+    },
+    "buildings": 306,
+    "matchedOsmReplaced": 276,
+    "wallTriangles": 26614,
+    "roofTriangles": 12633,
+    "totalTriangles": 39247,
+    "binarySizeKB": 1379.8,
+    "avgTrianglesPerBuilding": 128.3
+  },
+  "sampleMatches": [
+    {
+      "uuid": "{56C74531-181B-48BB-B130-98D277944D16}",
+      "osmId": "way/258078263",
+      "distM": 3.49,
+      "realH": 12.9,
+      "osmH": 11.8
+    },
+    {
+      "uuid": "{69365B1F-58A8-44CE-9B6D-5DAC1AE9AB60}",
+      "osmId": "way/258078242",
+      "distM": 0.53,
+      "realH": 16.2,
+      "osmH": 11.8
+    },
+    {
+      "uuid": "{F6C1E731-1BF2-4DAA-8F54-2D9598716A19}",
+      "osmId": "way/259036158",
+      "distM": 3.83,
+      "realH": 9.8,
+      "osmH": 8.4
+    },
+    {
+      "uuid": "{0995E5FE-B561-45AD-8348-673CCD398F77}",
+      "osmId": "way/258079829",
+      "distM": 1.76,
+      "realH": 9.7,
+      "osmH": 8.4
+    },
+    {
+      "uuid": "{A3FB6D36-B85E-433C-A5DF-1533F929150C}",
+      "osmId": "way/252909558",
+      "distM": 1.08,
+      "realH": 14.9,
+      "osmH": 11.8
+    },
+    {
+      "uuid": "{01DFAC47-F087-4D9C-B58D-9040AF93E72F}",
+      "osmId": "way/243103767",
+      "distM": 0.47,
+      "realH": 15.8,
+      "osmH": 11.8
+    },
+    {
+      "uuid": "{E0B4EF1E-5347-41C5-97A3-EC8F26073CB9}",
+      "osmId": "way/246155998",
+      "distM": 1.48,
+      "realH": 18.1,
+      "osmH": 14.8
+    },
+    {
+      "uuid": "{F00A6AF0-18EA-41CA-98AA-64815FC778FC}",
+      "osmId": "way/243104516",
+      "distM": 3.25,
+      "realH": 11.1,
+      "osmH": 8.4
+    },
+    {
+      "uuid": "{3DA1B24D-DA73-468A-85BF-07E4272F35B8}",
+      "osmId": "way/257419071",
+      "distM": 0.51,
+      "realH": 15.2,
+      "osmH": 11.8
+    },
+    {
+      "uuid": "{B69B433E-9937-4818-90B4-2F2C64334486}",
+      "osmId": "way/259035986",
+      "distM": 3.89,
+      "realH": 6.9,
+      "osmH": 8.4
+    },
+    {
+      "uuid": "{9DB95893-8739-46FB-A86A-8CB39F4B4FB9}",
+      "osmId": "way/256284224",
+      "distM": 2.32,
+      "realH": 9.8,
+      "osmH": 8.4
+    },
+    {
+      "uuid": "{538B8296-DEF9-46D9-BF29-4E5B2208CC1A}",
+      "osmId": "way/245072854",
+      "distM": 1.01,
+      "realH": 7.8,
+      "osmH": 4.8
+    },
+    {
+      "uuid": "{34C6956C-FFBC-4CC8-A5B1-3C5C66A472EE}",
+      "osmId": "way/259023715",
+      "distM": 1.5,
+      "realH": 9.4,
+      "osmH": 8.4
+    },
+    {
+      "uuid": "{8520A4FC-5D0D-4BC8-B6F5-8CD0159AA839}",
+      "osmId": "way/258078159",
+      "distM": 1.66,
+      "realH": 9.8,
+      "osmH": 11.8
+    },
+    {
+      "uuid": "{D50B55BC-D397-4D9C-84D0-96D9BAA3FE57}",
+      "osmId": "way/258078255",
+      "distM": 1.71,
+      "realH": 21.2,
+      "osmH": 11.8
+    }
+  ]
+}

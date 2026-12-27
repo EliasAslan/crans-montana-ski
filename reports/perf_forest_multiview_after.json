@@ -1,0 +1,174 @@
+{
+  "timestamp": "2026-12-27T13:36:27.758Z",
+  "viewport": "1280x800",
+  "results": [
+    {
+      "label": "overview_stationary",
+      "avgFps": 24.1,
+      "medianMs": 33.5,
+      "p95Ms": 66.6,
+      "calls": 334,
+      "triangles": 3382924,
+      "shadowUpdatesDelta": 0,
+      "lodCounts": {
+        "0": 4,
+        "1": 19,
+        "2": 66,
+        "3": 10
+      },
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 2,
+        "t3": 39
+      },
+      "jsHeapMB": 158.2
+    },
+    {
+      "label": "overview_moving",
+      "avgFps": 31.4,
+      "medianMs": 33.3,
+      "p95Ms": 50,
+      "calls": 415,
+      "triangles": 3624326,
+      "shadowUpdatesDelta": 0,
+      "lodCounts": {
+        "0": 4,
+        "1": 19,
+        "2": 59,
+        "3": 17
+      },
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 2,
+        "t3": 39
+      },
+      "jsHeapMB": 168.2
+    },
+    {
+      "label": "bella_lui_stationary",
+      "avgFps": 32.9,
+      "medianMs": 33.3,
+      "p95Ms": 50.1,
+      "calls": 156,
+      "triangles": 2082734,
+      "shadowUpdatesDelta": 0,
+      "lodCounts": {
+        "0": 4,
+        "1": 24,
+        "2": 51,
+        "3": 20
+      },
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 4,
+        "t3": 37
+      },
+      "jsHeapMB": 189.4
+    },
+    {
+      "label": "cry_der_stationary",
+      "avgFps": 25.6,
+      "medianMs": 33.4,
+      "p95Ms": 50,
+      "calls": 219,
+      "triangles": 2886604,
+      "shadowUpdatesDelta": 0,
+      "lodCounts": {
+        "0": 5,
+        "1": 26,
+        "2": 46,
+        "3": 22
+      },
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 9,
+        "t3": 32
+      },
+      "jsHeapMB": 175
+    },
+    {
+      "label": "cry_der_moving",
+      "avgFps": 31.8,
+      "medianMs": 33.3,
+      "p95Ms": 50,
+      "calls": 415,
+      "triangles": 3844880,
+      "shadowUpdatesDelta": 2,
+      "lodCounts": {
+        "0": 5,
+        "1": 22,
+        "2": 49,
+        "3": 23
+      },
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 5,
+        "t3": 36
+      },
+      "jsHeapMB": 184.1
+    },
+    {
+      "label": "village_stationary",
+      "avgFps": 23.9,
+      "medianMs": 49.9,
+      "p95Ms": 50.1,
+      "calls": 337,
+      "triangles": 3890550,
+      "shadowUpdatesDelta": 0,
+      "lodCounts": {
+        "0": 5,
+        "1": 24,
+        "2": 31,
+        "3": 39
+      },
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 16,
+        "t3": 25
+      },
+      "jsHeapMB": 207
+    },
+    {
+      "label": "village_moving",
+      "avgFps": 32.1,
+      "medianMs": 33.3,
+      "p95Ms": 50.1,
+      "calls": 410,
+      "triangles": 4435510,
+      "shadowUpdatesDelta": 3,
+      "lodCounts": {
+        "0": 4,
+        "1": 24,
+        "2": 32,
+        "3": 39
+      },
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 41,
+        "hiddenByProto": 21,
+        "t1": 0,
+        "t2": 13,
+        "t3": 28
+      },
+      "jsHeapMB": 217.3
+    }
+  ]
+}

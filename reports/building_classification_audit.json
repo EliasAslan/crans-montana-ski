@@ -1,0 +1,1057 @@
+{
+  "generatedAtUtc": "2026-12-27T00:41:43.180114+00:00",
+  "applied": true,
+  "totalBuildings": 2529,
+  "oldCounts": {
+    "apartment": 699,
+    "chalet": 1626,
+    "restaurant": 13,
+    "hotel": 18,
+    "cabin": 173
+  },
+  "newCounts": {
+    "apartment": 872,
+    "chalet": 1506,
+    "civic_commercial": 42,
+    "mountain_hut": 52,
+    "restaurant": 19,
+    "hotel": 26,
+    "station_landmark": 12
+  },
+  "reclassifiedCount": 920,
+  "landmarkCount": 49,
+  "landmarks": [
+    {
+      "osmId": "way/243101416",
+      "name": "Ancienne gare de la télécabine",
+      "archetype": "station_landmark",
+      "elevM": 2523.7,
+      "w": 10.1,
+      "l": 14.1,
+      "h": 8.4,
+      "reason": "osm_station_or_gare_name"
+    },
+    {
+      "osmId": "way/243101631",
+      "name": "Bellalui",
+      "archetype": "station_landmark",
+      "elevM": 2523.7,
+      "w": 7.3,
+      "l": 20.6,
+      "h": 8.4,
+      "reason": "osm_station_or_gare_name"
+    },
+    {
+      "osmId": "way/243101417",
+      "name": "Ancienne gare du téléphérique",
+      "archetype": "station_landmark",
+      "elevM": 2518.9,
+      "w": 10.9,
+      "l": 18.0,
+      "h": 8.4,
+      "reason": "osm_station_or_gare_name"
+    },
+    {
+      "osmId": "way/105224885",
+      "name": "La Vache Noire",
+      "archetype": "restaurant",
+      "elevM": 2385.2,
+      "w": 27.6,
+      "l": 31.6,
+      "h": 10.5,
+      "reason": "osm_dining_or_keyword"
+    },
+    {
+      "osmId": "way/661866983",
+      "name": "Marolires",
+      "archetype": "station_landmark",
+      "elevM": 2266.1,
+      "w": 18.1,
+      "l": 21.3,
+      "h": 8.4,
+      "reason": "osm_station_or_gare_name"
+    },
+    {
+      "osmId": "way/461908364",
+      "name": "Cry d'Er",
+      "archetype": "station_landmark",
+      "elevM": 2255.4,
+      "w": 24.9,
+      "l": 45.5,
+      "h": 14.8,
+      "reason": "osm_station_or_gare_name"
+    },
+    {
+      "osmId": "way/436389227",
+      "name": "Cry d'Er",
+      "archetype": "restaurant",
+      "elevM": 2252.4,
+      "w": 34.2,
+      "l": 65.0,
+      "h": 10.5,
+      "reason": "osm_dining_or_keyword"
+    },
+    {
+      "osmId": "way/661866982",
+      "name": null,
+      "archetype": "station_landmark",
+      "elevM": 2164.6,
+      "w": 22.0,
+      "l": 47.5,
+      "h": 11.8,
+      "reason": "osm_station_or_gare_name"
+    },
+    {
+      "osmId": "way/891557723",
+      "name": "Chetzeron",
+      "archetype": "restaurant",
+      "elevM": 2111.2,
+      "w": 37.9,
+      "l": 48.9,
+      "h": 13.5,
+      "reason": "landmark_chetzeron"
+    },
+    {
+      "osmId": "way/214355197",
+      "name": "Cabane des Taules",
+      "archetype": "restaurant",
+      "elevM": 2077.4,
+      "w": 7.4,
+      "l": 10.7,
+      "h": 7.8,
+      "reason": "osm_dining_or_keyword"
+    },
+    {
+      "osmId": "way/300857522",
+      "name": "PreBaron",
+      "archetype": "restaurant",
+      "elevM": 1983.8,
+      "w": 14.0,
+      "l": 59.2,
+      "h": 4.6,
+      "reason": "osm_dining_or_keyword"
+    },
+    {
+      "osmId": "way/214379179",
+      "name": null,
+      "archetype": "restaurant",
+      "elevM": 1979.9,
+      "w": 9.8,
+      "l": 14.2,
+      "h": 7.8,
+      "reason": "osm_dining_or_keyword"
+    },
+    {
+      "osmId": "way/214309008",
+      "name": "Amadeus Bar",
+      "archetype": "restaurant",
+      "elevM": 1947.8,
+      "w": 16.6,
+      "l": 16.7,
+      "h": 7.8,
+      "reason": "osm_dining_or_keyword"
+    },
+    {
+      "osmId": "way/661866981",
+      "name": "Merbé",
+      "archetype": "station_landmark",
+      "elevM": 1934.4,
+      "w": 8.3,
+      "l": 46.5,
+      "h": 11.8,
+      "reason": "osm_station_or_gare_name"
+    },
+    {
+      "osmId": "way/661866984",
+      "name": "Intermédiaire",
+      "archetype": "station_landmark",
+      "elevM": 1923.7,
+      "w": 7.2,
+      "l": 45.5,
+      "h": 8.4,
+      "reason": "osm_station_or_gare_name"
+    },
+    {
+      "osmId": "way/258899554",
+      "name": "Cave du Sex",
+      "archetype": "restaurant",
+      "elevM": 1875.7,
+      "w": 9.0,
+      "l": 28.6,
+      "h": 7.8,
+      "reason": "osm_dining_or_keyword"
+    },
+    {
+      "osmId": "way/238155813",
+      "name": "Hameau de Colombire",
+      "archetype": "restaurant",
+      "elevM": 1836.7,
+      "w": 4.9,
+      "l": 10.3,
+      "h": 7.8,
+      "reason": "osm_dining_or_keyword"
+    },
+    {
+      "osmId": "way/258899544",
+      "name": "Hameau de Colombire",
+      "archetype": "restaurant",
+      "elevM": 1803.9,
+      "w": 6.2,
+      "l": 7.2,
+      "h": 4.8,
+      "reason": "osm_dining_or_keyword"
+    },
+    {
+      "osmId": "way/258899545",
+      "name": "Hameau de Colombire",
+      "archetype": "restaurant",
+      "elevM": 1800.0,
+      "w": 5.1,
+      "l": 9.2,
+      "h": 4.8,
+      "reason": "osm_dining_or_keyword"
+    },
+    {
+      "osmId": "way/254011046",
+      "name": "L'Arnouva",
+      "archetype": "restaurant",
+      "elevM": 1717.7,
+      "w": 19.7,
+      "l": 25.9,
+      "h": 10.5,
+      "reason": "osm_dining_or_keyword"
+    },
+    {
+      "osmId": "way/243102579",
+      "name": "Les Marolies",
+      "archetype": "station_landmark",
+      "elevM": 1646.2,
+      "w": 8.0,
+      "l": 17.9,
+      "h": 4.8,
+      "reason": "osm_station_or_gare_name"
+    },
+    {
+      "osmId": "way/589069034",
+      "name": "Le Crans",
+      "archetype": "hotel",
+      "elevM": 1645.9,
+      "w": 45.0,
+      "l": 65.0,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/259075347",
+      "name": "Chalet Seven",
+      "archetype": "hotel",
+      "elevM": 1603.1,
+      "w": 23.6,
+      "l": 38.5,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/245156463",
+      "name": "Crans Le Signal",
+      "archetype": "station_landmark",
+      "elevM": 1533.4,
+      "w": 38.0,
+      "l": 53.2,
+      "h": 14.8,
+      "reason": "osm_station_or_gare_name"
+    },
+    {
+      "osmId": "way/245156449",
+      "name": "Crans Ambassador",
+      "archetype": "hotel",
+      "elevM": 1533.2,
+      "w": 35.1,
+      "l": 65.0,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/216264874",
+      "name": "Faern Crans-Montana Valaisia Resort",
+      "archetype": "hotel",
+      "elevM": 1526.8,
+      "w": 44.0,
+      "l": 65.0,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/258079834",
+      "name": null,
+      "archetype": "hotel",
+      "elevM": 1518.3,
+      "w": 32.3,
+      "l": 48.4,
+      "h": 14.8,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/951516549",
+      "name": "Six Senses",
+      "archetype": "hotel",
+      "elevM": 1516.6,
+      "w": 45.0,
+      "l": 65.0,
+      "h": 14.8,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/258627745",
+      "name": "Parc",
+      "archetype": "hotel",
+      "elevM": 1514.2,
+      "w": 21.8,
+      "l": 50.2,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/243103490",
+      "name": "Les Violettes - Les Barzettes",
+      "archetype": "station_landmark",
+      "elevM": 1506.1,
+      "w": 45.0,
+      "l": 65.0,
+      "h": 14.8,
+      "reason": "osm_station_or_gare_name"
+    },
+    {
+      "osmId": "way/216265998",
+      "name": "Église du Sacré-Cœur",
+      "archetype": "civic_commercial",
+      "elevM": 1505.6,
+      "w": 22.9,
+      "l": 37.0,
+      "h": 14.8,
+      "reason": "osm_civic_commercial (church/place_of_worship)"
+    },
+    {
+      "osmId": "way/494365668",
+      "name": "Crans Cry d'Er",
+      "archetype": "station_landmark",
+      "elevM": 1503.8,
+      "w": 17.6,
+      "l": 33.2,
+      "h": 7.7,
+      "reason": "osm_station_or_gare_name"
+    },
+    {
+      "osmId": "way/530019738",
+      "name": "Lac",
+      "archetype": "hotel",
+      "elevM": 1497.8,
+      "w": 15.0,
+      "l": 34.1,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/219961676",
+      "name": "Splendide",
+      "archetype": "hotel",
+      "elevM": 1493.5,
+      "w": 18.1,
+      "l": 37.7,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/1025031946",
+      "name": "Clinique Bernoise",
+      "archetype": "civic_commercial",
+      "elevM": 1492.1,
+      "w": 22.7,
+      "l": 65.0,
+      "h": 14.8,
+      "reason": "osm_civic_commercial (yes/name)"
+    },
+    {
+      "osmId": "way/216266877",
+      "name": "Temple",
+      "archetype": "civic_commercial",
+      "elevM": 1492.0,
+      "w": 19.7,
+      "l": 21.9,
+      "h": 11.8,
+      "reason": "osm_civic_commercial (church/place_of_worship)"
+    },
+    {
+      "osmId": "way/246155994",
+      "name": "Helvetia Intergolf",
+      "archetype": "hotel",
+      "elevM": 1484.3,
+      "w": 26.9,
+      "l": 54.3,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/237134116",
+      "name": "Le Royal",
+      "archetype": "hotel",
+      "elevM": 1483.6,
+      "w": 29.5,
+      "l": 65.0,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/41736367",
+      "name": "Clinique Genevoise",
+      "archetype": "civic_commercial",
+      "elevM": 1471.4,
+      "w": 23.4,
+      "l": 65.0,
+      "h": 14.8,
+      "reason": "osm_civic_commercial (hospital/name)"
+    },
+    {
+      "osmId": "way/258895904",
+      "name": "Mt-Paisible",
+      "archetype": "hotel",
+      "elevM": 1468.8,
+      "w": 25.9,
+      "l": 33.0,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/241710247",
+      "name": null,
+      "archetype": "hotel",
+      "elevM": 1468.0,
+      "w": 29.9,
+      "l": 65.0,
+      "h": 14.8,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/258895179",
+      "name": "Clinique Lucernoise de Montana",
+      "archetype": "civic_commercial",
+      "elevM": 1465.3,
+      "w": 25.6,
+      "l": 65.0,
+      "h": 17.0,
+      "reason": "osm_civic_commercial (hospital/clinic)"
+    },
+    {
+      "osmId": "way/216265716",
+      "name": "Saint-Christophe",
+      "archetype": "civic_commercial",
+      "elevM": 1464.1,
+      "w": 22.1,
+      "l": 35.0,
+      "h": 11.8,
+      "reason": "osm_civic_commercial (chapel/place_of_worship)"
+    },
+    {
+      "osmId": "way/1174504428",
+      "name": "Guarda Golf",
+      "archetype": "hotel",
+      "elevM": 1458.7,
+      "w": 27.8,
+      "l": 39.3,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/530010777",
+      "name": "Sport Palace",
+      "archetype": "hotel",
+      "elevM": 1458.4,
+      "w": 13.6,
+      "l": 33.8,
+      "h": 11.8,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/257123397",
+      "name": "Belmont",
+      "archetype": "hotel",
+      "elevM": 1455.0,
+      "w": 17.9,
+      "l": 36.3,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/258895032",
+      "name": "Hôtel de la Forêt",
+      "archetype": "hotel",
+      "elevM": 1453.2,
+      "w": 19.7,
+      "l": 47.0,
+      "h": 13.5,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/258081263",
+      "name": "Grand Hôtel du Golf et Palace",
+      "archetype": "hotel",
+      "elevM": 1452.8,
+      "w": 34.7,
+      "l": 65.0,
+      "h": 14.8,
+      "reason": "osm_hotel_or_keyword"
+    },
+    {
+      "osmId": "way/216265083",
+      "name": "Clinique Bernoise Montana",
+      "archetype": "civic_commercial",
+      "elevM": 1344.8,
+      "w": 30.2,
+      "l": 65.0,
+      "h": 14.8,
+      "reason": "osm_civic_commercial (hospital/hospital)"
+    }
+  ],
+  "sampleChanges": [
+    {
+      "osmId": "way/41736367",
+      "name": "Clinique Genevoise",
+      "elevM": 1471.4,
+      "oldArchetype": "apartment",
+      "newArchetype": "civic_commercial",
+      "reason": "osm_civic_commercial (hospital/name)",
+      "isLandmark": true
+    },
+    {
+      "osmId": "way/75373556",
+      "name": "Parking d'Aminona",
+      "elevM": 1507.3,
+      "oldArchetype": "apartment",
+      "newArchetype": "civic_commercial",
+      "reason": "osm_civic_commercial (yes/parking)",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/105224435",
+      "name": null,
+      "elevM": 1964.0,
+      "oldArchetype": "chalet",
+      "newArchetype": "mountain_hut",
+      "reason": "elev_ge_1820m",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/208261358",
+      "name": null,
+      "elevM": 1495.4,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/208261366",
+      "name": null,
+      "elevM": 1490.5,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/208263525",
+      "name": null,
+      "elevM": 1498.4,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/208263527",
+      "name": null,
+      "elevM": 1500.1,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/208263530",
+      "name": null,
+      "elevM": 1499.4,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/214298962",
+      "name": null,
+      "elevM": 1931.5,
+      "oldArchetype": "apartment",
+      "newArchetype": "mountain_hut",
+      "reason": "elev_ge_1820m",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/214335909",
+      "name": null,
+      "elevM": 1961.2,
+      "oldArchetype": "chalet",
+      "newArchetype": "mountain_hut",
+      "reason": "elev_ge_1820m",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/214335910",
+      "name": null,
+      "elevM": 2145.3,
+      "oldArchetype": "chalet",
+      "newArchetype": "mountain_hut",
+      "reason": "elev_ge_1820m",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/214359863",
+      "name": "Les Violettes",
+      "elevM": 2222.1,
+      "oldArchetype": "apartment",
+      "newArchetype": "mountain_hut",
+      "reason": "elev_ge_1820m",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/216264114",
+      "name": null,
+      "elevM": 1485.8,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/216264316",
+      "name": null,
+      "elevM": 1497.8,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/216264635",
+      "name": null,
+      "elevM": 1527.1,
+      "oldArchetype": "apartment",
+      "newArchetype": "civic_commercial",
+      "reason": "osm_civic_commercial (parking/parking)",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/216265083",
+      "name": "Clinique Bernoise Montana",
+      "elevM": 1344.8,
+      "oldArchetype": "apartment",
+      "newArchetype": "civic_commercial",
+      "reason": "osm_civic_commercial (hospital/hospital)",
+      "isLandmark": true
+    },
+    {
+      "osmId": "way/216265716",
+      "name": "Saint-Christophe",
+      "elevM": 1464.1,
+      "oldArchetype": "apartment",
+      "newArchetype": "civic_commercial",
+      "reason": "osm_civic_commercial (chapel/place_of_worship)",
+      "isLandmark": true
+    },
+    {
+      "osmId": "way/216265998",
+      "name": "Église du Sacré-Cœur",
+      "elevM": 1505.6,
+      "oldArchetype": "apartment",
+      "newArchetype": "civic_commercial",
+      "reason": "osm_civic_commercial (church/place_of_worship)",
+      "isLandmark": true
+    },
+    {
+      "osmId": "way/216266877",
+      "name": "Temple",
+      "elevM": 1492.0,
+      "oldArchetype": "apartment",
+      "newArchetype": "civic_commercial",
+      "reason": "osm_civic_commercial (church/place_of_worship)",
+      "isLandmark": true
+    },
+    {
+      "osmId": "way/216268358",
+      "name": null,
+      "elevM": 1490.8,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/216268359",
+      "name": null,
+      "elevM": 1480.3,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/217588638",
+      "name": null,
+      "elevM": 1526.0,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/218285041",
+      "name": null,
+      "elevM": 1469.2,
+      "oldArchetype": "apartment",
+      "newArchetype": "civic_commercial",
+      "reason": "osm_civic_commercial (retail/name)",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/218285046",
+      "name": null,
+      "elevM": 1465.2,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/218285241",
+      "name": null,
+      "elevM": 1458.1,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/218285242",
+      "name": null,
+      "elevM": 1459.7,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/219959309",
+      "name": null,
+      "elevM": 1459.5,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/219959312",
+      "name": null,
+      "elevM": 1459.5,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/219959785",
+      "name": null,
+      "elevM": 1468.6,
+      "oldArchetype": "chalet",
+      "newArchetype": "hotel",
+      "reason": "osm_hotel_or_keyword",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/219959912",
+      "name": null,
+      "elevM": 1459.1,
+      "oldArchetype": "cabin",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/219960249",
+      "name": null,
+      "elevM": 1449.7,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/219960979",
+      "name": "Centre Scolaire de Crans-Montana",
+      "elevM": 1478.0,
+      "oldArchetype": "apartment",
+      "newArchetype": "civic_commercial",
+      "reason": "osm_civic_commercial (school/school)",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/219961664",
+      "name": null,
+      "elevM": 1495.5,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/219961668",
+      "name": null,
+      "elevM": 1488.5,
+      "oldArchetype": "cabin",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/219961673",
+      "name": null,
+      "elevM": 1489.8,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/231467597",
+      "name": null,
+      "elevM": 1451.8,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/231467599",
+      "name": null,
+      "elevM": 1449.1,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/231467602",
+      "name": null,
+      "elevM": 1455.4,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/231467604",
+      "name": null,
+      "elevM": 1451.7,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/231467606",
+      "name": null,
+      "elevM": 1449.4,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/231467609",
+      "name": null,
+      "elevM": 1450.0,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/231467615",
+      "name": null,
+      "elevM": 1452.9,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/237134124",
+      "name": null,
+      "elevM": 1473.9,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/238155812",
+      "name": null,
+      "elevM": 1831.5,
+      "oldArchetype": "chalet",
+      "newArchetype": "mountain_hut",
+      "reason": "elev_ge_1820m",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/238155814",
+      "name": null,
+      "elevM": 1836.8,
+      "oldArchetype": "chalet",
+      "newArchetype": "mountain_hut",
+      "reason": "elev_ge_1820m",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241710235",
+      "name": null,
+      "elevM": 1481.6,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241710236",
+      "name": null,
+      "elevM": 1485.9,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241710237",
+      "name": null,
+      "elevM": 1484.3,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241710238",
+      "name": null,
+      "elevM": 1487.3,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241710243",
+      "name": null,
+      "elevM": 1487.6,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241710247",
+      "name": null,
+      "elevM": 1468.0,
+      "oldArchetype": "apartment",
+      "newArchetype": "hotel",
+      "reason": "osm_hotel_or_keyword",
+      "isLandmark": true
+    },
+    {
+      "osmId": "way/241710249",
+      "name": null,
+      "elevM": 1485.9,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241711266",
+      "name": null,
+      "elevM": 1561.2,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241711267",
+      "name": null,
+      "elevM": 1564.4,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241711268",
+      "name": null,
+      "elevM": 1565.5,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241711271",
+      "name": null,
+      "elevM": 1521.4,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241711272",
+      "name": null,
+      "elevM": 1493.6,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241711273",
+      "name": null,
+      "elevM": 1570.0,
+      "oldArchetype": "apartment",
+      "newArchetype": "chalet",
+      "reason": "valais_chalet_default",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241715253",
+      "name": null,
+      "elevM": 1444.3,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    },
+    {
+      "osmId": "way/241715255",
+      "name": null,
+      "elevM": 1442.0,
+      "oldArchetype": "chalet",
+      "newArchetype": "apartment",
+      "reason": "footprint_or_tag_apartment",
+      "isLandmark": false
+    }
+  ]
+}

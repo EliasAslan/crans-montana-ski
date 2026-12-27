@@ -1,0 +1,93 @@
+{
+  "protoCounts": {
+    "trees": 18874,
+    "rocks": 7332,
+    "chunks": 20
+  },
+  "stats": [
+    {
+      "view": "01_overview_20km2.png",
+      "calls": 333,
+      "triangles": 3762778,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 43,
+        "hiddenByProto": 19,
+        "t1": 0,
+        "t2": 4,
+        "t3": 39
+      },
+      "jsHeapMB": 142.7
+    },
+    {
+      "view": "02_bella_lui.png",
+      "calls": 156,
+      "triangles": 2205940,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 43,
+        "hiddenByProto": 19,
+        "t1": 0,
+        "t2": 7,
+        "t3": 36
+      },
+      "jsHeapMB": 162.3
+    },
+    {
+      "view": "03_cry_der.png",
+      "calls": 218,
+      "triangles": 3128572,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 43,
+        "hiddenByProto": 19,
+        "t1": 0,
+        "t2": 11,
+        "t3": 32
+      },
+      "jsHeapMB": 185.7
+    },
+    {
+      "view": "04_violettes.png",
+      "calls": 157,
+      "triangles": 2582698,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 43,
+        "hiddenByProto": 19,
+        "t1": 0,
+        "t2": 3,
+        "t3": 40
+      },
+      "jsHeapMB": 202.8
+    },
+    {
+      "view": "05_aminona.png",
+      "calls": 210,
+      "triangles": 3419968,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 43,
+        "hiddenByProto": 19,
+        "t1": 0,
+        "t2": 9,
+        "t3": 34
+      },
+      "jsHeapMB": 208.1
+    },
+    {
+      "view": "06_village.png",
+      "calls": 336,
+      "triangles": 4131144,
+      "forestStats": {
+        "totalChunks": 62,
+        "visibleChunks": 43,
+        "hiddenByProto": 19,
+        "t1": 0,
+        "t2": 17,
+        "t3": 26
+      },
+      "jsHeapMB": 242.8
+    }
+  ]
+}

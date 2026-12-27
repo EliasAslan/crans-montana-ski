@@ -1,0 +1,295 @@
+{
+  "queriedAtUtc": "2026-12-27T00:50:05.609108+00:00",
+  "collection": "ch.swisstopo.swissbuildings3d_3_0",
+  "stacUrl": "https://data.geo.admin.ch/api/stac/v1/collections/ch.swisstopo.swissbuildings3d_3_0/items",
+  "bboxWgs84": "7.455,46.302,7.505,46.322",
+  "license": "Swiss OGD (\u00a9 swisstopo)",
+  "installedPackages": {
+    "geopandas": "missing",
+    "pyogrio": "0.13.0",
+    "fiona": "missing",
+    "ezdxf": "missing",
+    "shapely": "2.2.0",
+    "rasterio": "1.5.2",
+    "numpy": "2.5.5"
+  },
+  "itemCount": 12,
+  "items": [
+    {
+      "id": "swissbuildings3d_3_0_2016_1286-24",
+      "bbox": [
+        7.4142945,
+        46.303403,
+        7.4711082,
+        46.3303915
+      ],
+      "datetime": "2016-01-01T00:00:00Z",
+      "updated": "2025-01-18T07:14:15.231001Z",
+      "assets": [
+        {
+          "id": "swissbuildings3d_3_0_2016_1286-24_2056_5728.dwg.zip",
+          "type": "application/x.dwg+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2016_1286-24/swissbuildings3d_3_0_2016_1286-24_2056_5728.dwg.zip",
+          "sizeMB": 29.5
+        },
+        {
+          "id": "swissbuildings3d_3_0_2016_1286-24_2056_5728.gdb.zip",
+          "type": "application/x.filegdb+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2016_1286-24/swissbuildings3d_3_0_2016_1286-24_2056_5728.gdb.zip",
+          "sizeMB": 3.97
+        }
+      ]
+    },
+    {
+      "id": "swissbuildings3d_3_0_2016_1286-42",
+      "bbox": [
+        7.4143071,
+        46.2764162,
+        7.4710925,
+        46.3034046
+      ],
+      "datetime": "2016-01-01T00:00:00Z",
+      "updated": "2025-01-18T07:21:11.055321Z",
+      "assets": [
+        {
+          "id": "swissbuildings3d_3_0_2016_1286-42_2056_5728.dwg.zip",
+          "type": "application/x.dwg+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2016_1286-42/swissbuildings3d_3_0_2016_1286-42_2056_5728.dwg.zip",
+          "sizeMB": 86.04
+        },
+        {
+          "id": "swissbuildings3d_3_0_2016_1286-42_2056_5728.gdb.zip",
+          "type": "application/x.filegdb+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2016_1286-42/swissbuildings3d_3_0_2016_1286-42_2056_5728.gdb.zip",
+          "sizeMB": 11.05
+        }
+      ]
+    },
+    {
+      "id": "swissbuildings3d_3_0_2016_1287-13",
+      "bbox": [
+        7.4710925,
+        46.303373,
+        7.5279219,
+        46.3303899
+      ],
+      "datetime": "2016-01-01T00:00:00Z",
+      "updated": "2025-01-18T07:22:18.251138Z",
+      "assets": [
+        {
+          "id": "swissbuildings3d_3_0_2016_1287-13_2056_5728.dwg.zip",
+          "type": "application/x.dwg+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2016_1287-13/swissbuildings3d_3_0_2016_1287-13_2056_5728.dwg.zip",
+          "sizeMB": 92.34
+        },
+        {
+          "id": "swissbuildings3d_3_0_2016_1287-13_2056_5728.gdb.zip",
+          "type": "application/x.filegdb+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2016_1287-13/swissbuildings3d_3_0_2016_1287-13_2056_5728.gdb.zip",
+          "sizeMB": 12.02
+        }
+      ]
+    },
+    {
+      "id": "swissbuildings3d_3_0_2016_1287-31",
+      "bbox": [
+        7.4710769,
+        46.2763861,
+        7.527878,
+        46.303403
+      ],
+      "datetime": "2016-01-01T00:00:00Z",
+      "updated": "2025-01-18T07:23:12.029730Z",
+      "assets": [
+        {
+          "id": "swissbuildings3d_3_0_2016_1287-31_2056_5728.dwg.zip",
+          "type": "application/x.dwg+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2016_1287-31/swissbuildings3d_3_0_2016_1287-31_2056_5728.dwg.zip",
+          "sizeMB": 110.59
+        },
+        {
+          "id": "swissbuildings3d_3_0_2016_1287-31_2056_5728.gdb.zip",
+          "type": "application/x.filegdb+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2016_1287-31/swissbuildings3d_3_0_2016_1287-31_2056_5728.gdb.zip",
+          "sizeMB": 14.42
+        }
+      ]
+    },
+    {
+      "id": "swissbuildings3d_3_0_2020_1286-24",
+      "bbox": [
+        7.4142945,
+        46.303403,
+        7.4711082,
+        46.3303915
+      ],
+      "datetime": "2020-01-01T00:00:00Z",
+      "updated": "2025-01-28T02:49:09.312915Z",
+      "assets": [
+        {
+          "id": "swissbuildings3d_3_0_2020_1286-24_2056_5728.dwg.zip",
+          "type": "application/x.dwg+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2020_1286-24/swissbuildings3d_3_0_2020_1286-24_2056_5728.dwg.zip",
+          "sizeMB": 31.57
+        },
+        {
+          "id": "swissbuildings3d_3_0_2020_1286-24_2056_5728.gdb.zip",
+          "type": "application/x.filegdb+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2020_1286-24/swissbuildings3d_3_0_2020_1286-24_2056_5728.gdb.zip",
+          "sizeMB": 4.1
+        }
+      ]
+    },
+    {
+      "id": "swissbuildings3d_3_0_2020_1286-42",
+      "bbox": [
+        7.4143071,
+        46.2764162,
+        7.4710925,
+        46.3034046
+      ],
+      "datetime": "2020-01-01T00:00:00Z",
+      "updated": "2025-01-28T02:49:09.969899Z",
+      "assets": [
+        {
+          "id": "swissbuildings3d_3_0_2020_1286-42_2056_5728.dwg.zip",
+          "type": "application/x.dwg+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2020_1286-42/swissbuildings3d_3_0_2020_1286-42_2056_5728.dwg.zip",
+          "sizeMB": 92.49
+        },
+        {
+          "id": "swissbuildings3d_3_0_2020_1286-42_2056_5728.gdb.zip",
+          "type": "application/x.filegdb+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2020_1286-42/swissbuildings3d_3_0_2020_1286-42_2056_5728.gdb.zip",
+          "sizeMB": 11.87
+        }
+      ]
+    },
+    {
+      "id": "swissbuildings3d_3_0_2020_1287-13",
+      "bbox": [
+        7.4710925,
+        46.303373,
+        7.5279219,
+        46.3303899
+      ],
+      "datetime": "2020-01-01T00:00:00Z",
+      "updated": "2025-01-28T02:46:18.221814Z",
+      "assets": [
+        {
+          "id": "swissbuildings3d_3_0_2020_1287-13_2056_5728.dwg.zip",
+          "type": "application/x.dwg+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2020_1287-13/swissbuildings3d_3_0_2020_1287-13_2056_5728.dwg.zip",
+          "sizeMB": 96.5
+        },
+        {
+          "id": "swissbuildings3d_3_0_2020_1287-13_2056_5728.gdb.zip",
+          "type": "application/x.filegdb+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2020_1287-13/swissbuildings3d_3_0_2020_1287-13_2056_5728.gdb.zip",
+          "sizeMB": 12.48
+        }
+      ]
+    },
+    {
+      "id": "swissbuildings3d_3_0_2020_1287-31",
+      "bbox": [
+        7.4710769,
+        46.2763861,
+        7.527878,
+        46.303403
+      ],
+      "datetime": "2020-01-01T00:00:00Z",
+      "updated": "2025-01-28T02:46:18.629789Z",
+      "assets": [
+        {
+          "id": "swissbuildings3d_3_0_2020_1287-31_2056_5728.dwg.zip",
+          "type": "application/x.dwg+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2020_1287-31/swissbuildings3d_3_0_2020_1287-31_2056_5728.dwg.zip",
+          "sizeMB": 114.7
+        },
+        {
+          "id": "swissbuildings3d_3_0_2020_1287-31_2056_5728.gdb.zip",
+          "type": "application/x.filegdb+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2020_1287-31/swissbuildings3d_3_0_2020_1287-31_2056_5728.gdb.zip",
+          "sizeMB": 15.04
+        }
+      ]
+    },
+    {
+      "id": "swissbuildings3d_3_0_2023",
+      "bbox": [
+        5.2229406,
+        45.3204053,
+        11.2575962,
+        48.2425816
+      ],
+      "datetime": "2023-11-29T00:00:00Z",
+      "updated": "2025-01-19T00:27:17.661684Z",
+      "assets": [
+        {
+          "id": "swissbuildings3d_3_0_2023_2056_5728.gdb.zip",
+          "type": "application/x.filegdb+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2023/swissbuildings3d_3_0_2023_2056_5728.gdb.zip",
+          "sizeMB": 14321.15
+        }
+      ]
+    },
+    {
+      "id": "swissbuildings3d_3_0_2024",
+      "bbox": [
+        5.2229406,
+        45.3204053,
+        11.2575962,
+        48.2425816
+      ],
+      "datetime": "2024-11-19T00:00:00Z",
+      "updated": "2025-01-28T02:50:11.526997Z",
+      "assets": [
+        {
+          "id": "swissbuildings3d_3_0_2024_2056_5728.gdb.zip",
+          "type": "application/x.filegdb+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2024/swissbuildings3d_3_0_2024_2056_5728.gdb.zip",
+          "sizeMB": 13745.39
+        }
+      ]
+    },
+    {
+      "id": "swissbuildings3d_3_0_2025",
+      "bbox": [
+        5.2229406,
+        45.3204053,
+        11.2575962,
+        48.2425816
+      ],
+      "datetime": "2025-11-26T00:00:00Z",
+      "updated": "2025-12-01T07:18:16.457286Z",
+      "assets": [
+        {
+          "id": "swissbuildings3d_3_0_2025_2056_5728.gdb.zip",
+          "type": "application/x.filegdb+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2025/swissbuildings3d_3_0_2025_2056_5728.gdb.zip",
+          "sizeMB": 13456.57
+        }
+      ]
+    },
+    {
+      "id": "swissbuildings3d_3_0_2026",
+      "bbox": [
+        5.2229406,
+        45.3204053,
+        11.2575962,
+        48.2425816
+      ],
+      "datetime": "2026-11-16T00:00:00Z",
+      "updated": "2026-11-16T10:08:16.231877Z",
+      "assets": [
+        {
+          "id": "swissbuildings3d_3_0_2026_2056_5728.gdb.zip",
+          "type": "application/x.filegdb+zip",
+          "href": "https://data.geo.admin.ch/ch.swisstopo.swissbuildings3d_3_0/swissbuildings3d_3_0_2026/swissbuildings3d_3_0_2026_2056_5728.gdb.zip",
+          "sizeMB": 13313.54
+        }
+      ]
+    }
+  ]
+}

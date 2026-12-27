@@ -1,0 +1,47 @@
+{
+  "render": {
+    "frame": 674,
+    "calls": 156,
+    "triangles": 2145422,
+    "points": 2584,
+    "lines": 0
+  },
+  "memory": {
+    "geometries": 384,
+    "textures": 22
+  },
+  "programs": 29,
+  "shadowUpdates": 43,
+  "shadowExtent": 1250,
+  "lodCounts": {
+    "0": 6,
+    "1": 23,
+    "2": 49,
+    "3": 21
+  },
+  "forestStats": {
+    "totalChunks": 62,
+    "visibleChunks": 51,
+    "hiddenByProto": 11,
+    "t1": 0,
+    "t2": 9,
+    "t3": 42
+  },
+  "cameraPos": [
+    -1650,
+    1754,
+    -350
+  ],
+  "targetPos": [
+    -395,
+    1024,
+    -1690
+  ],
+  "sb3dBuildings": 2301,
+  "proceduralBuildings": 2529,
+  "trees": 57647,
+  "carriers": 260,
+  "skiers": 44,
+  "labelsTotal": 74,
+  "jsHeapMB": 210
+}

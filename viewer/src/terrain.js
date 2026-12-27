@@ -1,6 +1,11 @@
 import * as THREE from "three";
 import { TERRAIN_PALETTE } from "./config.js";
-import { getAlpineRockTexture, getSharedNoiseTexture, getSnowDetailTexture } from "./utils.js";
+import {
+  getAlpineRockNormalTexture,
+  getAlpineRockTexture,
+  getSharedNoiseTexture,
+  getSnowDetailTexture,
+} from "./utils.js";
 
 /**
  * Phase 1 — Dynamic-LOD Chunked Terrain Loader with:
@@ -134,8 +139,10 @@ function loadLinearTexture(url, fallbackRgb) {
 function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
   const macroTex = loadLinearTexture(`${baseUrl}/terrain_macro.png`, [230, 128, 0]);
   const pisteMaskTex = loadLinearTexture(`${baseUrl}/terrain_piste_mask.png`, [0, 128, 128]);
+  const forestMaskTex = loadLinearTexture(`${baseUrl}/terrain_forest_mask.png`, [0, 0, 0]);
   const noiseTex = getSharedNoiseTexture();
   const rockTex = getAlpineRockTexture();
+  const rockNormalTex = getAlpineRockNormalTexture();
   const snowTex = getSnowDetailTexture();
 
   const uniforms = {
@@ -144,8 +151,14 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
     uShowContours: { value: 0.0 },
     uMacroMap: { value: macroTex },
     uPisteMask: { value: pisteMaskTex },
+    uForestMask: { value: forestMaskTex },
+    uProtoEnabled: { value: 0.0 },
+    uProtoBounds: { value: new THREE.Vector4(-2000, -2000, 3000, 4000) },
+    uProtoForestMask: { value: forestMaskTex },
+    uProtoPisteMask: { value: pisteMaskTex },
     uNoiseTex: { value: noiseTex },
     uRockTex: { value: rockTex },
+    uRockNormalTex: { value: rockNormalTex },
     uSnowTex: { value: snowTex },
     uSunDir: { value: new THREE.Vector3(0.0, 0.38, 0.92).normalize() },
     uSunGlow: { value: new THREE.Color(0xfff3d4) },
@@ -174,8 +187,14 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
     shader.uniforms.uShowContours = uniforms.uShowContours;
     shader.uniforms.uMacroMap = uniforms.uMacroMap;
     shader.uniforms.uPisteMask = uniforms.uPisteMask;
+    shader.uniforms.uForestMask = uniforms.uForestMask;
+    shader.uniforms.uProtoEnabled = uniforms.uProtoEnabled;
+    shader.uniforms.uProtoBounds = uniforms.uProtoBounds;
+    shader.uniforms.uProtoForestMask = uniforms.uProtoForestMask;
+    shader.uniforms.uProtoPisteMask = uniforms.uProtoPisteMask;
     shader.uniforms.uNoiseTex = uniforms.uNoiseTex;
     shader.uniforms.uRockTex = uniforms.uRockTex;
+    shader.uniforms.uRockNormalTex = uniforms.uRockNormalTex;
     shader.uniforms.uSnowTex = uniforms.uSnowTex;
     shader.uniforms.uSunDir = uniforms.uSunDir;
     shader.uniforms.uSunGlow = uniforms.uSunGlow;
@@ -205,8 +224,14 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
         uniform float uShowContours;
         uniform sampler2D uMacroMap;
         uniform sampler2D uPisteMask;
+        uniform sampler2D uForestMask;
+        uniform float uProtoEnabled;
+        uniform vec4 uProtoBounds;
+        uniform sampler2D uProtoForestMask;
+        uniform sampler2D uProtoPisteMask;
         uniform sampler2D uNoiseTex;
         uniform sampler2D uRockTex;
+        uniform sampler2D uRockNormalTex;
         uniform sampler2D uSnowTex;
         uniform vec3 uSunDir;
         uniform vec3 uSunGlow;
@@ -219,29 +244,69 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
           return texture2D(uNoiseTex, uv).r;
         }
 
-        // Dual-scale rotated 512px fractured Valais granite triplanar lookup (eliminates cliff tiling)
+        // Fast 3-tap Lateral Strata Albedo+Height (projects geological elevation beds wp.y cleanly across 26-85 deg slopes,
+        // eliminating top-down wp.xz flagstone distortion AND halving texture fetches!)
         vec4 tTriplanarGranite(vec3 wp, vec3 wn) {
-          vec3 w = pow(abs(wn), vec3(4.0));
-          w /= max(w.x + w.y + w.z, 1e-4);
-          vec4 sx = texture2D(uRockTex, wp.zy * 0.022);
-          vec4 sy = texture2D(uRockTex, wp.xz * 0.022);
-          vec4 sz = texture2D(uRockTex, wp.xy * 0.022);
-          vec4 fine = sx * w.x + sy * w.y + sz * w.z;
+          vec2 wxz = pow(abs(wn.xz), vec2(2.6));
+          float wSum = wxz.x + wxz.y;
+          wxz = wSum > 1e-4 ? (wxz / wSum) : vec2(0.5);
 
-          mat2 rot = mat2(0.8, -0.6, 0.6, 0.8);
-          vec4 mx = texture2D(uRockTex, (rot * wp.zy) * 0.0068);
-          vec4 my = texture2D(uRockTex, (rot * wp.xz) * 0.0068);
-          vec4 mz = texture2D(uRockTex, (rot * wp.xy) * 0.0068);
-          vec4 macro = mx * w.x + my * w.y + mz * w.z;
-          return mix(fine, macro, 0.38);
+          vec4 sx = texture2D(uRockTex, vec2(wp.z * 0.0058, wp.y * 0.0115));
+          vec4 sz = texture2D(uRockTex, vec2(wp.x * 0.0058, wp.y * 0.0115));
+          vec4 fine = sx * wxz.x + sz * wxz.y;
+
+          float hCoord = wp.z * wxz.x + wp.x * wxz.y;
+          mat2 rot = mat2(0.96, -0.28, 0.28, 0.96);
+          vec4 macro = texture2D(uRockTex, rot * vec2(hCoord * 0.0022, wp.y * 0.0044) + vec2(0.27, 0.61));
+          return mix(fine, macro, 0.44);
         }
 
-        // High-res 512px wind-blown alpine powder sastrugi + fine snow grain
-        float tPowderDrift(vec2 xz) {
-          vec2 windUv = vec2(xz.x * 0.82 - xz.y * 0.57, xz.x * 0.57 + xz.y * 0.82);
-          float macroS = texture2D(uSnowTex, vec2(windUv.x * 0.0045, windUv.y * 0.011)).r;
-          float grain = texture2D(uSnowTex, xz * 0.055).g;
-          return macroS * 0.72 + grain * 0.28;
+        // Fast 3-tap Hardware-Mipmapped Lateral Rock Normal, Cavity AO & Dipping Strata Shelf Mask (0 - 8,200 m)
+        struct RockNormalInfo {
+          vec3 worldBump;
+          float cavityAO;
+          float shelfMask;
+        };
+
+        RockNormalInfo tTriplanarRockNormal(vec3 wp, vec3 wn) {
+          vec2 wxz = pow(abs(wn.xz), vec2(2.6));
+          float wSum = wxz.x + wxz.y;
+          wxz = wSum > 1e-4 ? (wxz / wSum) : vec2(0.5);
+
+          vec4 fx = texture2D(uRockNormalTex, vec2(wp.z * 0.0058, wp.y * 0.0115));
+          vec4 fz = texture2D(uRockNormalTex, vec2(wp.x * 0.0058, wp.y * 0.0115));
+          float hCoord = wp.z * wxz.x + wp.x * wxz.y;
+          vec4 macro = texture2D(uRockNormalTex, vec2(hCoord * 0.0022, wp.y * 0.0044) + vec2(0.37, 0.53));
+
+          vec2 mN = macro.rg * 2.0 - 1.0;
+          vec2 nX = mix(fx.rg * 2.0 - 1.0, mN, 0.42);
+          vec2 nZ = mix(fz.rg * 2.0 - 1.0, mN, 0.42);
+
+          RockNormalInfo info;
+          info.worldBump = vec3(
+            nZ.x * wxz.y,
+            nX.y * wxz.x + nZ.y * wxz.y,
+            nX.x * wxz.x
+          );
+          info.cavityAO = mix(fx.b * wxz.x + fz.b * wxz.y, macro.b, 0.40);
+          info.shelfMask = mix(fx.a * wxz.x + fz.a * wxz.y, macro.a, 0.38);
+          return info;
+        }
+
+        // Single-pass 2-tap Dual-Scale Snow Sample: returns vec4(sastrugi, cushion, worldBumpX, worldBumpZ)!
+        // Cuts snow texture taps from 11-15 down to 2 while keeping 3D sculpted snow pillows out to 3,800 m!
+        vec4 tSampleSnowPack(vec2 xz, float closeW) {
+          vec4 sBroad = texture2D(uSnowTex, xz * 0.0022);
+          vec4 sFine = texture2D(uSnowTex, xz * 0.0135 + vec2(0.31, 0.57));
+          vec2 gBroad = sBroad.ba * 2.0 - 1.0;
+          vec2 gFine = sFine.ba * 2.0 - 1.0;
+          vec2 gradXZ = gBroad * 0.62 + gFine * (0.28 + 0.52 * closeW);
+          return vec4(
+            mix(sBroad.r, sFine.r, 0.55),
+            sBroad.g * 0.62 + sFine.g * 0.38,
+            gradXZ.x,
+            gradXZ.y
+          );
         }`
       )
       .replace(
@@ -265,88 +330,169 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
 
         vec3 pisteSample = texture2D(uPisteMask, macroUv).rgb;
         float pisteMask = pisteSample.r;
-        float crossU = pisteSample.g; // True signed cross-track 0..1 across piste width (ZERO moire!)
+        float crossU = pisteSample.g; // True signed cross-track 0..1 across piste width
         float surfCode = pisteSample.b;
 
-        // 1. Physical Off-Piste Snowpack: deep alpine powder vs. wind-scoured crust vs. lower wet snow
-        float closeWeight = 1.0 - smoothstep(140.0, 680.0, camDist);
-        float powderVal = tPowderDrift(vTerrainWorldPos.xz);
-        float snowBroad = tNoiseSmooth(vTerrainWorldPos.xz * 0.00075);
-        float snowRelief = (powderVal * 0.72 + snowBroad * 0.28) - 0.5;
+        vec3 forestSample = texture2D(uForestMask, macroUv).rgb;
+        float realForestMask = forestSample.r;
+        float realScrubMask = forestSample.g;
+        float realRockPoly = forestSample.b;
 
-        float valleyBlend = smoothstep(1550.0, 920.0, absElev);
+        // Isolated Prototype Corridor Override (2.0 m/px swissTLM3D+CHM forest & union-SDF piste mask)
+        float protoBlend = 0.0;
+        if (uProtoEnabled > 0.5) {
+          vec2 pRel = (vTerrainWorldPos.xz - uProtoBounds.xy) / uProtoBounds.zw;
+          if (pRel.x > 0.0 && pRel.x < 1.0 && pRel.y > 0.0 && pRel.y < 1.0) {
+            float dEdgeX = min(pRel.x, 1.0 - pRel.x) * uProtoBounds.z;
+            float dEdgeZ = min(pRel.y, 1.0 - pRel.y) * uProtoBounds.w;
+            protoBlend = smoothstep(0.0, 75.0, min(dEdgeX, dEdgeZ));
+            vec3 pFor = texture2D(uProtoForestMask, pRel).rgb;
+            vec3 pPst = texture2D(uProtoPisteMask, pRel).rgb;
+            realForestMask = mix(realForestMask, max(pFor.r, pFor.b * 0.45 * pFor.r), protoBlend);
+            realScrubMask = mix(realScrubMask, pFor.g, protoBlend);
+            pisteMask = mix(pisteMask, pPst.r, protoBlend);
+            surfCode = mix(surfCode, pPst.b, protoBlend);
+            // Zero out swirling crossU discontinuities inside the smooth-union SDF prototype corridor!
+            crossU = mix(crossU, pPst.g, protoBlend);
+          }
+        }
+
+        // 1. Physical Off-Piste Snowpack: pure luminous winter powder, sculpted wind cushions & high-alpine firn
+        float closeWeight = 1.0 - smoothstep(150.0, 760.0, camDist);
+        vec4 snowPack = tSampleSnowPack(vTerrainWorldPos.xz, closeWeight);
+        float powderVal = snowPack.x;
+        float cushionVal = snowPack.y;
+        vec2 snowBumpXZ = snowPack.zw;
+        float snowBroad = tNoiseSmooth(vTerrainWorldPos.xz * 0.00075);
+        float snowRelief = (cushionVal * 0.54 + powderVal * 0.28 + snowBroad * 0.18) - 0.5;
+
+        float valleyBlend = smoothstep(1660.0, 960.0, absElev);
         vec3 powderHigh = vec3(${TERRAIN_PALETTE.powderHigh.join(", ")});
         vec3 powderLow = vec3(${TERRAIN_PALETTE.powderLow.join(", ")});
-        vec3 powderColor = mix(powderHigh, powderLow, valleyBlend * 0.58);
+        vec3 glacierFirn = vec3(${TERRAIN_PALETTE.glacierFirn.join(", ")});
+        vec3 powderColor = mix(powderHigh, powderLow, valleyBlend * 0.54);
 
-        // Wind-scoured convex crests (brighter/firmer) vs. deep sheltered snow bowls (softer/cooler)
-        float windCrust = smoothstep(0.56, 0.78, curvature) * (1.0 - pisteMask);
-        float ridgeBoost = (curvature - 0.5) * 0.14;
-        powderColor += vec3(ridgeBoost * 0.85, ridgeBoost * 0.94, ridgeBoost * 1.08);
-        powderColor += vec3(snowRelief * 0.068, snowRelief * 0.064, snowRelief * 0.052);
-        // Subtle earthy thinning only where physical snowpack depth is very low in the valley
-        powderColor = mix(vec3(0.66, 0.69, 0.72), powderColor, smoothstep(0.08, 0.42, snowDepth));
+        // High-altitude Plaine Morte glacier firn tint in wind-scoured hollows (> 2,560 m)
+        float glacierZone = smoothstep(2540.0, 2740.0, absElev) * (1.0 - smoothstep(12.0, 24.0, slopeDeg));
+        float firnHollow = smoothstep(0.56, 0.36, curvature + snowRelief * 0.25);
+        powderColor = mix(powderColor, glacierFirn, glacierZone * (0.22 + 0.36 * firnHollow));
+
+        // Wind-scoured convex crests (warm luminous ivory) vs. sheltered snow bowls (cool cerulean tint)
+        float windCrust = clamp(smoothstep(0.54, 0.76, curvature) * (1.0 - pisteMask) + glacierZone * 0.45, 0.0, 1.0);
+        float ridgeBoost = (curvature - 0.5) * 0.15;
+        powderColor += vec3(ridgeBoost * 0.92, ridgeBoost * 0.95, ridgeBoost * 1.04);
+        powderColor += vec3(snowRelief * 0.052, snowRelief * 0.054, snowRelief * 0.062);
+
+        // 1b. Winter Alpine Forest Floor (cool blue canopy-shaded snow + deep spruce tree-well cores; zero green grass!)
+        float fMottle = tNoiseSmooth(vTerrainWorldPos.xz * 0.0085) * 0.58 + cushionVal * 0.42;
+        float elevTreeFade = smoothstep(2240.0, 1960.0, absElev);
+        float pisteClear = 1.0 - smoothstep(0.08, 0.42, pisteMask);
+        float forestShadeCov = smoothstep(0.10, 0.68, realForestMask) * elevTreeFade * pisteClear;
+        float forestWellCore = smoothstep(0.50, 0.92, realForestMask) * smoothstep(0.28, 0.72, 1.0 - fMottle);
+        vec3 forestCore = vec3(${TERRAIN_PALETTE.forestFloor.join(", ")});
+        vec3 forestEdge = vec3(${TERRAIN_PALETTE.forestFloorEdge.join(", ")});
+        vec3 forestCol = mix(forestEdge, forestCore, forestWellCore * 0.78);
+        // Bright sunlit snow pillows peeking between tree crowns
+        forestCol = mix(forestCol, powderLow * 0.97, smoothstep(0.54, 0.88, fMottle) * 0.46);
+        powderColor = mix(powderColor, forestCol, forestShadeCov * mix(0.52, 0.72, protoBlend));
+
+        // Restrained winter twig/scrub shadow near treeline (cool slate-pine, never muddy olive)
+        float scrubCov = smoothstep(0.22, 0.82, realScrubMask) * elevTreeFade * pisteClear * 0.18;
+        vec3 scrubCol = mix(forestEdge, vec3(${TERRAIN_PALETTE.scrubFloor.join(", ")}), 0.45);
+        powderColor = mix(powderColor, scrubCol, scrubCov * (0.45 + 0.55 * (1.0 - fMottle)));
 
         // 2. True Parallel PistenBully Groomed Pistes (driven by exact crossU — ZERO fingerprint swirling!)
-        float groomedCore = smoothstep(0.08, 0.76, pisteMask);
+        float groomedCore = smoothstep(0.06, 0.72, pisteMask);
         float isPlaza = smoothstep(0.88, 0.96, surfCode);
-        float laneFade = 1.0 - smoothstep(420.0, 2600.0, camDist);
-        float ribFade = 1.0 - smoothstep(75.0, 340.0, camDist);
+        float laneFade = 1.0 - smoothstep(460.0, 3200.0, camDist);
+        float ribFade = 1.0 - smoothstep(85.0, 380.0, camDist);
 
-        // 4.5 parallel snowcat groomer passes across the piste width + fine close-up corduroy ribs
+        // 4.5 parallel snowcat groomer passes outside prototype; calm subtle satin interior inside SDF prototype!
         float laneWave = sin(crossU * 28.2743) * 0.5 + 0.5;
         float ribWave = sin(crossU * 169.646) * 0.5 + 0.5;
-        float corduShade = (1.0 - isPlaza) * (
-          (laneWave - 0.5) * 0.036 * laneFade +
-          (ribWave - 0.5) * 0.052 * ribFade
+        float corduWeight = 1.0 - protoBlend * 0.78;
+        float corduShade = (1.0 - isPlaza) * corduWeight * (
+          (laneWave - 0.5) * 0.044 * laneFade +
+          (ribWave - 0.5) * 0.056 * ribFade
         );
 
         vec3 groomedSnow = vec3(${TERRAIN_PALETTE.groomedSnow.join(", ")}) + vec3(corduShade);
-        // Crisp snowcat blade berm where groomed track cuts into deeper off-piste powder
-        float bermEdge = smoothstep(0.02, 0.28, pisteMask) * (1.0 - smoothstep(0.46, 0.84, pisteMask));
+        // Crisp snowcat blade berm with organic breakup inside prototype corridor
+        float bermNoise = (tNoiseSmooth(vTerrainWorldPos.xz * 0.042) - 0.5) * 0.14 * protoBlend;
+        float bermEdge = smoothstep(0.02, 0.28, pisteMask + bermNoise) * (1.0 - smoothstep(0.46, 0.84, pisteMask + bermNoise));
+        float outerTrough = smoothstep(0.0, 0.09, pisteMask + bermNoise * 0.6) * (1.0 - smoothstep(0.10, 0.24, pisteMask)) * protoBlend;
         vec3 bermShadow = vec3(${TERRAIN_PALETTE.bermShadow.join(", ")});
-        vec3 snowColor = mix(powderColor, groomedSnow, groomedCore * 0.96);
-        snowColor = mix(snowColor, snowColor * bermShadow, bermEdge * 0.54);
+        vec3 snowColor = mix(powderColor, groomedSnow, groomedCore * 0.98);
+        snowColor = mix(snowColor, snowColor * bermShadow, bermEdge * (0.58 - protoBlend * 0.12) + outerTrough * 0.18);
 
-        // 3. Sculpted fractured alpine granite (512px Voronoi slab texture) where slope & snowpack shear snow off
+        // 3. Chiseled Valais Alpine Limestone/Gneiss Cliffs with Curvature Snow Couloirs & Dipping Strata Ledges
         float rockField = 0.5;
         float rockMask = 0.0;
+        vec3 rockBumpW = vec3(0.0);
         vec3 baseCol = snowColor;
-        if (slopeDeg > 24.0 || snowDepth < 0.22) {
+        if (slopeDeg > 25.0 || realRockPoly > 0.10) {
           vec4 graniteSample = tTriplanarGranite(vTerrainWorldPos, wn);
           rockField = graniteSample.a;
-          float snowShear = (0.35 - snowDepth) * 14.0;
-          float rockEdgeBreakup = (rockField - 0.48) * 12.0 + (snowBroad - 0.5) * 4.5 + max(snowShear, 0.0);
-          rockMask = smoothstep(32.0, 38.5, slopeDeg + rockEdgeBreakup - groomedCore * 8.0);
-          if (rockMask > 0.005) {
-            vec3 rockColor = graniteSample.rgb;
-            // Catch crisp snow on horizontal stone ledges & crevices
-            float ledgeCatch = smoothstep(0.60, 0.79, wn.y + (rockField - 0.5) * 0.34) * (1.0 - smoothstep(40.0, 54.0, slopeDeg));
-            rockColor = mix(rockColor, powderHigh * 1.04, smoothstep(0.25, 0.75, ledgeCatch) * 0.72);
+
+          // Geomorphological cliff breakup:
+          // - Convex spurs & ridges (curvature > 0.52) shed snow early onto sharp chiseled rock ribs
+          // - Concave gullies (curvature < 0.48) trap deep bright white snow couloirs up to ~45 deg!
+          float ridgeVsCouloir = (curvature - 0.50) * 26.0;
+          float strataBreakup = (rockField - 0.48) * 11.5 + (snowBroad - 0.5) * 4.0;
+          float polyBoost = realRockPoly * 13.0;
+          float forestSuppress = realForestMask * elevTreeFade * 6.5;
+          rockMask = smoothstep(
+            31.0,
+            38.0,
+            slopeDeg + ridgeVsCouloir + strataBreakup + polyBoost - groomedCore * 12.0 - forestSuppress
+          );
+
+          if (rockMask > 0.008) {
+            RockNormalInfo rNorm = tTriplanarRockNormal(vTerrainWorldPos, wn);
+            rockBumpW = rNorm.worldBump;
+
+            vec3 rCrev = vec3(${TERRAIN_PALETTE.rockCrevice.join(", ")});
+            vec3 rSlate = vec3(${TERRAIN_PALETTE.rockSlate.join(", ")});
+            vec3 rFace = vec3(${TERRAIN_PALETTE.rockFace.join(", ")});
+            vec3 rHigh = vec3(${TERRAIN_PALETTE.rockHighlight.join(", ")});
+            vec3 styledRock = mix(rCrev, rSlate, smoothstep(0.14, 0.44, rockField));
+            styledRock = mix(styledRock, rFace, smoothstep(0.42, 0.72, rockField));
+            styledRock = mix(styledRock, rHigh, smoothstep(0.68, 0.94, rockField) * 0.78);
+            vec3 rockColor = mix(graniteSample.rgb * 0.92, styledRock, 0.66);
+
+            // Deepen dihedral cracks & brighten chiseled block ridges via baked multi-tap cavity AO
+            rockColor *= mix(0.56, 1.14, rNorm.cavityAO);
+
+            // Crisp snow accumulation along upward-facing dipping strata benches & concave micro-ledges
+            float strataLedge = rNorm.shelfMask * 0.68 + wn.y * 0.58 + (0.5 - curvature) * 0.35;
+            float ledgeSnow = smoothstep(0.62, 0.86, strataLedge) * (1.0 - smoothstep(46.0, 62.0, slopeDeg));
+            rockColor = mix(rockColor, powderHigh * 1.01, ledgeSnow * 0.72);
+
             baseCol = mix(snowColor, rockColor, rockMask);
           }
         }
 
         // Apply 2 m DEM Sky-View Ambient Occlusion with 180 m perimeter feather into Valais horizon
-        // View-angle-dependent micro-facet snow crystal glitter (shimmers as camera orbits)
+        // View-angle-dependent micro-facet snow crystal glitter (1 fast fetch only within closeWeight)
         vec3 tViewDir = normalize(cameraPosition - vTerrainWorldPos);
         vec3 tSunDir = normalize(uSunDir);
-        vec2 crystalSeed1 = texture2D(uSnowTex, vTerrainWorldPos.xz * 0.14).ba * 2.0 - 1.0;
-        vec2 crystalSeed2 = texture2D(uSnowTex, vTerrainWorldPos.xz * 0.29 + vec2(0.37, 0.61)).ba * 2.0 - 1.0;
-        vec2 crystalSeed = mix(crystalSeed1, crystalSeed2, 0.5);
-        vec3 facetN = normalize(wn + vec3(crystalSeed.x, 0.35, crystalSeed.y) * 0.55);
-        vec3 halfV = normalize(tViewDir + tSunDir);
-        float glintGate = smoothstep(0.45, 0.92, crystalSeed.x * 0.5 + 0.5);
-        float snowGlint = pow(max(dot(facetN, halfV), 0.0), 96.0) * glintGate * max(dot(wn, tSunDir), 0.0) * closeWeight * (1.0 - rockMask);
+        float snowGlint = 0.0;
+        if (closeWeight > 0.01 && rockMask < 0.95) {
+          vec2 crystalSeed = texture2D(uNoiseTex, vTerrainWorldPos.xz * 0.19).ba * 2.0 - 1.0;
+          vec3 facetN = normalize(wn + vec3(crystalSeed.x, 0.35, crystalSeed.y) * 0.55);
+          vec3 halfV = normalize(tViewDir + tSunDir);
+          float glintGate = smoothstep(0.45, 0.92, crystalSeed.y * 0.5 + 0.5);
+          snowGlint = pow(max(dot(facetN, halfV), 0.0), 96.0) * glintGate * max(dot(wn, tSunDir), 0.0) * closeWeight * (1.0 - rockMask);
+        }
 
         float edgeDist = min(
           min(vTerrainWorldPos.x - uWorldBounds.x, (uWorldBounds.x + uWorldBounds.z) - vTerrainWorldPos.x),
           min(vTerrainWorldPos.z - uWorldBounds.y, (uWorldBounds.y + uWorldBounds.w) - vTerrainWorldPos.z)
         );
         float borderAoFade = smoothstep(0.0, 180.0, edgeDist);
-        float aoStrength = mix(0.82, 1.15, rockMask);
+        float aoStrength = mix(0.78, 1.12, rockMask);
         float effAO = mix(0.95, pow(skyAO, aoStrength), borderAoFade);
-        vec3 aoTint = mix(vec3(0.62, 0.72, 0.86), vec3(1.0), smoothstep(0.14, 0.96, effAO));
+        vec3 aoTint = mix(vec3(0.57, 0.72, 0.91), vec3(1.0), smoothstep(0.12, 0.96, effAO));
         baseCol *= aoTint;
 
         if (uShowContours > 0.5) {
@@ -374,44 +520,47 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
       .replace(
         "#include <normal_fragment_maps>",
         `#include <normal_fragment_maps>
-        // Fast close-up micro-normal perturbation (zero-moire screen-space corduroy & rock normals!)
-        float nClose = 1.0 - smoothstep(130.0, 580.0, camDist);
-        if (nClose > 0.01) {
-          vec3 worldBump = vec3(0.0);
+        // Multi-distance 3D surface normals:
+        // - All-distance (0 - 8,200 m) hardware-mipmapped chiseled Valais rock normals on cliffs
+        // - Mid-distance (0 - 3,800 m) sculpted wind-drift snow pillows across bowls & glacier
+        // - Close-up (0 - 720 m) crisp sastrugi & snowcat corduroy
+        float nRockDist = 1.0 - smoothstep(3800.0, 8200.0, camDist);
+        float nSnowMid = 1.0 - smoothstep(1400.0, 3800.0, camDist);
+        float nClose = 1.0 - smoothstep(150.0, 720.0, camDist);
 
-          float powderW = (1.0 - groomedCore) * (1.0 - rockMask);
-          if (powderW > 0.05) {
-            float pe = 1.1;
-            float px = tPowderDrift(vTerrainWorldPos.xz + vec2(pe, 0.0));
-            float pz = tPowderDrift(vTerrainWorldPos.xz + vec2(0.0, pe));
-            vec2 pGrad = vec2(px - powderVal, pz - powderVal) * 1.45;
-            worldBump += vec3(-pGrad.x, 0.0, -pGrad.y) * powderW;
-          }
+        vec3 worldBump = vec3(0.0);
+        float hasPerturb = 0.0;
 
-          // Zero-moire groomed corduroy + snow-berm normal from screen-space derivative of crossU & pisteMask!
-          if ((groomedCore > 0.05 || bermEdge > 0.05) && isPlaza < 0.5) {
-            vec3 dPosX = dFdx(vTerrainWorldPos);
-            vec3 dPosY = dFdy(vTerrainWorldPos);
-            float denom = max(dot(dPosX, dPosX) + dot(dPosY, dPosY), 0.02);
-            float corduH = laneWave * 0.22 * laneFade + ribWave * 0.16 * ribFade;
-            vec3 cGrad = (dPosX * dFdx(corduH) + dPosY * dFdy(corduH)) / denom;
-            cGrad -= wn * dot(cGrad, wn);
-            worldBump -= clamp(cGrad * 2.4, vec3(-0.65), vec3(0.65)) * groomedCore * (1.0 - rockMask);
-          }
+        // 1. Sculpted medium-scale off-piste snow pillows & wind drifts (0 - 3,800 m, ZERO extra texture taps!)
+        float powderW = (1.0 - groomedCore * 0.88) * (1.0 - rockMask);
+        if (powderW > 0.04 && nSnowMid > 0.01) {
+          worldBump += vec3(snowBumpXZ.x, 0.0, snowBumpXZ.y) * (0.48 * powderW * nSnowMid);
+          hasPerturb = 1.0;
+        }
 
-          if (rockMask > 0.05) {
-            vec3 dPosX = dFdx(vTerrainWorldPos);
-            vec3 dPosY = dFdy(vTerrainWorldPos);
-            float dRockX = dFdx(rockField);
-            float dRockY = dFdy(rockField);
-            vec3 rGrad = (dPosX * dRockX + dPosY * dRockY) / max(dot(dPosX, dPosX) + dot(dPosY, dPosY), 0.01);
-            rGrad -= wn * dot(rGrad, wn);
-            worldBump -= clamp(rGrad * 2.2, vec3(-1.4), vec3(1.4)) * rockMask;
-          }
+        // 2. Close-up groomed corduroy & snowcat blade berm relief
+        if (nClose > 0.01 && (groomedCore > 0.05 || bermEdge > 0.05) && isPlaza < 0.5) {
+          vec3 dPosX = dFdx(vTerrainWorldPos);
+          vec3 dPosY = dFdy(vTerrainWorldPos);
+          float denom = max(dot(dPosX, dPosX) + dot(dPosY, dPosY), 0.02);
+          float corduH = laneWave * 0.20 * laneFade + ribWave * 0.14 * ribFade;
+          vec3 cGrad = (dPosX * dFdx(corduH) + dPosY * dFdy(corduH)) / denom;
+          cGrad -= wn * dot(cGrad, wn);
+          worldBump -= clamp(cGrad * 2.2, vec3(-0.60), vec3(0.60)) * groomedCore * (1.0 - rockMask) * nClose;
+          hasPerturb = 1.0;
+        }
 
-          vec3 perturbedWorld = normalize(wn + worldBump * nClose);
+        // 3. All-distance chiseled 3D cliff normal mapping (hardware-mipmapped, zero aliasing!)
+        if (rockMask > 0.01 && nRockDist > 0.01) {
+          vec3 rTangentBump = rockBumpW - wn * dot(rockBumpW, wn);
+          worldBump += rTangentBump * (1.38 * rockMask * nRockDist);
+          hasPerturb = 1.0;
+        }
+
+        if (hasPerturb > 0.5) {
+          vec3 perturbedWorld = normalize(wn + worldBump);
           vec3 perturbedView = normalize((viewMatrix * vec4(perturbedWorld, 0.0)).xyz);
-          normal = normalize(mix(normal, perturbedView, clamp(nClose * 0.82, 0.0, 0.82)));
+          normal = normalize(mix(normal, perturbedView, 0.86));
         }`
       )
       .replace(
@@ -432,12 +581,25 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
       );
   };
 
-  material.customProgramCacheKey = () => "crans-montana-winter-pbr-v6-texfx";
+  material.customProgramCacheKey = () => "crans-montana-winter-pbr-v8-faststrata";
 
   return {
     material,
     setContours(enabled) {
       uniforms.uShowContours.value = enabled ? 1.0 : 0.0;
+    },
+    setPrototypeOverlay(enabled, boundsLocal, forestTex, pisteTex) {
+      uniforms.uProtoEnabled.value = enabled ? 1.0 : 0.0;
+      if (boundsLocal) {
+        uniforms.uProtoBounds.value.set(
+          boundsLocal.minX,
+          boundsLocal.minZ,
+          boundsLocal.maxX - boundsLocal.minX,
+          boundsLocal.maxZ - boundsLocal.minZ
+        );
+      }
+      if (forestTex) uniforms.uProtoForestMask.value = forestTex;
+      if (pisteTex) uniforms.uProtoPisteMask.value = pisteTex;
     },
     syncAtmosphere(sunDir, sunGlow, horizonColor) {
       uniforms.uSunDir.value.copy(sunDir);
@@ -448,10 +610,12 @@ function createWinterTerrainMaterial(z0, vs, worldBounds, baseUrl) {
 }
 
 // Distance-based LOD thresholds (meters) with hysteresis to prevent rapid popping.
+// Tuned after Phase 5 profiling (cuts distant LOD0/LOD1 over-tessellation while keeping
+// full 3.91 m LOD0 detail within 1.35 km of the camera and target).
 export const LOD_THRESHOLDS = {
-  lod0Max: 1850,
-  lod1Max: 3800,
-  lod2Max: 6800,
+  lod0Max: 1350,
+  lod1Max: 2900,
+  lod2Max: 5200,
   hysteresis: 220,
 };
 
@@ -488,7 +652,7 @@ export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onPr
 
   const z0 = manifest.coordinates.originLV95.Z0;
   const vs = manifest.coordinates.localWorldSpace.verticalScale;
-  const { material, setContours, syncAtmosphere } = createWinterTerrainMaterial(
+  const { material, setContours, setPrototypeOverlay, syncAtmosphere } = createWinterTerrainMaterial(
     z0,
     vs,
     { minX: worldMinX, maxX: worldMaxX, minZ: worldMinZ, maxZ: worldMaxZ },
@@ -711,6 +875,7 @@ export async function loadTerrainGroup(manifest, baseUrl = "/data/terrain", onPr
     skirtGroup,
     material,
     setContours,
+    setPrototypeOverlay,
     syncAtmosphere,
     sampleTerrain,
     updateDynamicLod,

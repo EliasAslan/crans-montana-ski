@@ -266,7 +266,7 @@ export function createNavigationController(camera, domElement, getSampleTerrain,
           planeHit.x = desiredTarget.x + dx * s;
           planeHit.z = desiredTarget.z + dz * s;
         }
-        const pull = (1 - ratio) * 0.62;
+        const pull = (1 - ratio) * 0.28; // restrained pull so zooming in/out stays anchored on target
         desiredTarget.x += (planeHit.x - desiredTarget.x) * pull;
         desiredTarget.z += (planeHit.z - desiredTarget.z) * pull;
         clampWorldXZ(desiredTarget);
@@ -292,6 +292,7 @@ export function createNavigationController(camera, domElement, getSampleTerrain,
   let prevTouchAngle = 0;
   let prevTouchMidX = 0;
   let prevTouchMidY = 0;
+  let touchIntent = null; // null | "pinch" | "pan" | "rotate" — prevents fighting gestures
 
   domElement.style.touchAction = "none";
   domElement.style.cursor = "grab";
@@ -329,6 +330,7 @@ export function createNavigationController(camera, domElement, getSampleTerrain,
         prevTouchAngle = m.angle;
         prevTouchMidX = m.midX;
         prevTouchMidY = m.midY;
+        touchIntent = null;
       }
       return;
     }
@@ -371,14 +373,25 @@ export function createNavigationController(camera, domElement, getSampleTerrain,
         applySmoothPan(dx, dy);
       } else if (activeTouches.size === 2) {
         const m = readTwoTouchMetrics();
-        applySmoothPan(m.midX - prevTouchMidX, m.midY - prevTouchMidY);
-        if (prevTouchDist > 12 && m.dist > 12) {
-          applyCursorZoom(m.midX, m.midY, prevTouchDist / m.dist);
-        }
+        const dDist = m.dist - prevTouchDist;
+        const dMid = Math.hypot(m.midX - prevTouchMidX, m.midY - prevTouchMidY);
         let dAng = m.angle - prevTouchAngle;
         if (dAng > Math.PI) dAng -= Math.PI * 2;
         if (dAng < -Math.PI) dAng += Math.PI * 2;
-        desiredSpherical.theta -= dAng * 0.9;
+
+        // Lock gesture intent once a clear movement threshold is crossed so gestures never fight!
+        if (!touchIntent) {
+          if (Math.abs(dDist) > 10) touchIntent = "pinch";
+          else if (Math.abs(dAng) > 0.08) touchIntent = "rotate";
+          else if (dMid > 8) touchIntent = "pan";
+        }
+        if (touchIntent === "pinch" && prevTouchDist > 12 && m.dist > 12) {
+          applyCursorZoom(m.midX, m.midY, prevTouchDist / m.dist);
+        } else if (touchIntent === "rotate") {
+          desiredSpherical.theta -= dAng * 0.9;
+        } else if (touchIntent === "pan") {
+          applySmoothPan(m.midX - prevTouchMidX, m.midY - prevTouchMidY);
+        }
 
         prevTouchDist = m.dist;
         prevTouchAngle = m.angle;
@@ -410,6 +423,7 @@ export function createNavigationController(camera, domElement, getSampleTerrain,
   function endPointer(e) {
     if (e.pointerType === "touch") {
       activeTouches.delete(e.pointerId);
+      if (activeTouches.size < 2) touchIntent = null;
       if (activeTouches.size === 1) {
         const rem = Array.from(activeTouches.values())[0];
         lastX = rem.x;
@@ -437,8 +451,10 @@ export function createNavigationController(camera, domElement, getSampleTerrain,
         return;
       }
 
-      const isTrackpadSwipe = e.deltaMode === 0 && Math.abs(e.deltaX) > 2;
-      if (isTrackpadSwipe) {
+      // Only treat as two-finger pan when horizontal motion clearly dominates vertical scroll
+      // (prevents slight finger wobble during vertical zoom scrolling from hijacking into panning!)
+      const isTrackpadPan = e.deltaMode === 0 && Math.abs(e.deltaX) > 4 && Math.abs(e.deltaX) > Math.abs(e.deltaY) * 1.1;
+      if (isTrackpadPan) {
         if (e.altKey || e.shiftKey) {
           desiredSpherical.theta -= e.deltaX * 0.0038;
           desiredSpherical.phi -= e.deltaY * 0.0038;
@@ -547,8 +563,12 @@ export function createNavigationController(camera, domElement, getSampleTerrain,
       camera.lookAt(target);
     }
 
-    const desiredNear = THREE.MathUtils.clamp(spherical.radius * 0.008, 0.35, 8.0);
-    if (Math.abs(camera.near - desiredNear) > 0.08) {
+    // 3-tier quantized near plane (with hysteresis) prevents constant projection matrix updates during zoom
+    let desiredNear = camera.near;
+    if (spherical.radius < 220) desiredNear = 0.35;
+    else if (spherical.radius > 2200) desiredNear = 6.0;
+    else if (spherical.radius > 280 && spherical.radius < 1900) desiredNear = 2.0;
+    if (camera.near !== desiredNear) {
       camera.near = desiredNear;
       camera.updateProjectionMatrix();
     }

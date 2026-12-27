@@ -1,6 +1,11 @@
 import * as THREE from "three";
 import { TERRAIN_PALETTE } from "./config.js";
-import { getAlpineRockTexture, getSharedNoiseTexture, valueNoise2 } from "./utils.js";
+import {
+  getAlpineRockNormalTexture,
+  getAlpineRockTexture,
+  getSharedNoiseTexture,
+  valueNoise2,
+} from "./utils.js";
 
 /**
  * Distant Valais & Bernese Alps Horizon Ring + Rhône Valley Mist.
@@ -216,6 +221,7 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
     uFogColor: { value: new THREE.Color(0xcadced) },
     uNoiseTex: { value: getSharedNoiseTexture() },
     uRockTex: { value: getAlpineRockTexture() },
+    uRockNormalTex: { value: getAlpineRockNormalTexture() },
   };
 
   // Unified MeshStandardMaterial: identical sunLight, hemiLight, PMREM, ACESFilmic & scene.fog as terrain.js!
@@ -233,6 +239,7 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
     shader.uniforms.uFogColor = uniforms.uFogColor;
     shader.uniforms.uNoiseTex = uniforms.uNoiseTex;
     shader.uniforms.uRockTex = uniforms.uRockTex;
+    shader.uniforms.uRockNormalTex = uniforms.uRockNormalTex;
 
     shader.vertexShader = shader.vertexShader
       .replace(
@@ -260,6 +267,7 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
         uniform vec3 uFogColor;
         uniform sampler2D uNoiseTex;
         uniform sampler2D uRockTex;
+        uniform sampler2D uRockNormalTex;
         varying vec3 vHorizWorldPos;
         varying vec3 vHorizWorldNormal;
         varying float vOutDist;`
@@ -281,29 +289,42 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
         vec3 snowLow = ${vec3Literal(TERRAIN_PALETTE.powderLow)};
         vec3 rockSlate = ${vec3Literal(TERRAIN_PALETTE.rockSlate)};
         vec3 rockFace = ${vec3Literal(TERRAIN_PALETTE.rockFace)};
+        vec3 rockHighlight = ${vec3Literal(TERRAIN_PALETTE.rockHighlight)};
         vec3 rockCrevice = ${vec3Literal(TERRAIN_PALETTE.rockCrevice)};
-        vec3 forestCol = ${vec3Literal(TERRAIN_PALETTE.valleyForest)};
+        vec3 forestCol = ${vec3Literal(TERRAIN_PALETTE.forestFloorEdge)} * 0.62;
 
         float valleyBlend = smoothstep(1550.0, 920.0, elevM);
         vec3 snowCol = mix(snowHigh, snowLow, valleyBlend * 0.56);
         snowCol += vec3((nBroad - 0.5) * 0.055);
 
-        // Subtle distant pine forest band only well outside the Tier 1 border
+        // Subtle winter canopy-shaded pine band only well outside the Tier 1 border
         float forestBand = smoothstep(780.0, 1150.0, elevM) * (1.0 - smoothstep(1720.0, 2060.0, elevM));
         vec3 albedo = mix(
           snowCol,
           forestCol,
-          forestBand * borderBlend * (0.28 + 0.32 * hDetail) * (1.0 - smoothstep(25.0, 36.0, slopeDeg))
+          forestBand * borderBlend * (0.24 + 0.28 * hDetail) * (1.0 - smoothstep(25.0, 36.0, slopeDeg))
         );
 
-        // Crisp matte alpine granite on steep faces (> ~32 deg), matching Tier 1 cliff threshold
-        float rockMask = smoothstep(31.0, 40.5, slopeDeg + (hDetail - 0.48) * 10.0);
-        vec3 rockCol = mix(rockSlate, rockFace, smoothstep(0.24, 0.72, hDetail));
-        rockCol = mix(rockCol, rockCrevice, (1.0 - smoothstep(0.08, 0.25, hDetail)) * 0.65);
+        // Chiseled alpine rock ribs & snow couloirs on distant peaks (Wildstrubel, Weisshorn, Matterhorn)
+        // Sampled at realistic Helvetic nappe cliff-strata scale (~260 m x 135 m, zero giant cobblestone cells!)
+        float couloirWave = texture2D(uNoiseTex, vHorizWorldPos.xz * 0.00028 + vec2(0.17, 0.43)).g;
+        float rockMask = smoothstep(29.0, 39.5, slopeDeg + (couloirWave - 0.46) * 14.0 + (hDetail - 0.48) * 7.0);
+        vec3 hRockBump = vec3(0.0);
+        vec3 rockCol = mix(rockSlate, rockFace, smoothstep(0.20, 0.72, hDetail));
+        rockCol = mix(rockCol, rockHighlight, smoothstep(0.68, 0.95, couloirWave) * 0.45);
+        rockCol = mix(rockCol, rockCrevice, (1.0 - smoothstep(0.08, 0.30, hDetail)) * 0.60);
         if (rockMask > 0.02) {
-          vec2 rUv = mix(vHorizWorldPos.xz * 0.0014, vHorizWorldPos.xy * 0.0018, step(0.5, abs(wn.z)));
-          vec3 texRock = texture2D(uRockTex, rUv).rgb;
-          rockCol = mix(rockCol, texRock, 0.55);
+          float hLateral = vHorizWorldPos.x * 0.78 + vHorizWorldPos.z * 0.62;
+          vec2 hStrataUv = vec2(hLateral * 0.0038, vHorizWorldPos.y * 0.0078);
+          vec4 rockA = texture2D(uRockTex, hStrataUv);
+          vec4 rockB = texture2D(uRockTex, hStrataUv * 0.42 + vec2(0.31, 0.57));
+          vec4 rNormS = texture2D(uRockNormalTex, hStrataUv);
+          rockCol = mix(rockCol, mix(rockA.rgb, rockB.rgb, 0.48), 0.46);
+          rockCol *= mix(0.72, 1.12, rNormS.b);
+          float distantLedge = smoothstep(0.66, 0.88, rNormS.a * 0.62 + wn.y * 0.58) * (1.0 - smoothstep(46.0, 60.0, slopeDeg));
+          rockCol = mix(rockCol, snowHigh, distantLedge * 0.52);
+          vec2 rn2 = rNormS.rg * 2.0 - 1.0;
+          hRockBump = vec3(rn2.x * wn.z, rn2.y, -rn2.x * wn.x) * 0.88;
         }
         albedo = mix(albedo, rockCol, rockMask);
 
@@ -318,14 +339,15 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
       .replace(
         "#include <normal_fragment_maps>",
         `#include <normal_fragment_maps>
-        // Feather in sculpted ridge micro-normals outside the Tier 1 border (2 cheap texture fetches)
+        // Feather in sculpted ridge + chiseled cliff micro-normals outside the Tier 1 border
         if (borderBlend > 0.02) {
           float eps = 70.0;
           float hx = texture2D(uNoiseTex, (vHorizWorldPos.xz + vec2(eps, 0.0)) * 0.000085).g;
           float hz = texture2D(uNoiseTex, (vHorizWorldPos.xz + vec2(0.0, eps)) * 0.000085).g;
-          vec3 wPerturb = normalize(wn + vec3((nSample.g - hx) * 1.15, 0.0, (nSample.g - hz) * 1.15) * borderBlend);
+          vec3 ridgeBump = vec3((nSample.g - hx) * 1.15, 0.0, (nSample.g - hz) * 1.15);
+          vec3 wPerturb = normalize(wn + (ridgeBump + hRockBump * rockMask) * borderBlend);
           vec3 vPerturb = normalize((viewMatrix * vec4(wPerturb, 0.0)).xyz);
-          normal = normalize(mix(normal, vPerturb, 0.72 * borderBlend));
+          normal = normalize(mix(normal, vPerturb, 0.76 * borderBlend));
         }`
       )
       .replace(
@@ -340,7 +362,7 @@ export function createValaisHorizonRing(manifest, sampleTerrain) {
       );
   };
 
-  mat.customProgramCacheKey = () => "crans-montana-valais-horizon-pbr-v2";
+  mat.customProgramCacheKey = () => "crans-montana-valais-horizon-pbr-v4-strata";
 
   const mesh = new THREE.Mesh(geom, mat);
   mesh.name = "valais_alps_horizon_ring";

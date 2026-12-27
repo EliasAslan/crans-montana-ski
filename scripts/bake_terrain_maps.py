@@ -44,6 +44,7 @@ RAW_DEM_PATH = ROOT / "data" / "processed" / "tier1" / "crans_montana_tier1_dem_
 GRADED_DEM_PATH = ROOT / "data" / "processed" / "tier1" / "crans_montana_tier1_dem_graded_2m.tif"
 DEM_PATH = GRADED_DEM_PATH if GRADED_DEM_PATH.exists() else RAW_DEM_PATH
 FEATURES_PATH = ROOT / "data" / "processed" / "tier1" / "features_local.json"
+PISTE_WIDTHS_PATH = ROOT / "data" / "processed" / "tier1" / "piste_widths.json"
 BUILDINGS_PATH = ROOT / "data" / "processed" / "tier1" / "buildings_local.json"
 OUT_TERRAIN_DIR = ROOT / "data" / "processed" / "tier1" / "terrain"
 OUT_PROPS_PATH = ROOT / "data" / "processed" / "tier1" / "piste_props.json"
@@ -203,6 +204,12 @@ def rasterize_groomed_pistes_and_props(
     best_abs_d = np.full((size, size), 1e6, dtype=np.float32)
     code_arr = np.zeros((size, size), dtype=np.uint8)
 
+    # Load evidence-based variable widths & real OSM area=yes polygons if available
+    widths_data = json.loads(PISTE_WIDTHS_PATH.read_text(encoding="utf-8")) if PISTE_WIDTHS_PATH.exists() else {}
+    outline_ids = set(widths_data.get("polygonOutlineIds") or [])
+    per_piste_w = widths_data.get("perPiste") or {}
+    mapped_polygons = widths_data.get("polygons") or []
+
     # Collect smoothed groomed runs (ordered downhill so left/right pole distinction is accurate!)
     groomed_runs = []
     all_downhill_pts: list[tuple[float, float]] = []
@@ -210,29 +217,54 @@ def rasterize_groomed_pistes_and_props(
     for p in pistes:
         if p.get("pisteType") != "downhill":
             continue
-        diff = p.get("difficulty", "")
-        w_m = GROOMED_WIDTH_M.get(diff, 0.0)
-        pts = p.get("pointsLocal") or []
-        if w_m <= 0 or len(pts) < 2:
+        pid = p.get("id", "")
+        if pid in outline_ids:
+            # Skip closed polygon boundary loops (their interiors are rasterized directly below!)
             continue
+        diff = p.get("difficulty", "")
+        fallback_w = GROOMED_WIDTH_M.get(diff, 0.0)
+        pts = p.get("pointsLocal") or []
+        if fallback_w <= 0 or len(pts) < 2:
+            continue
+        pw_info = per_piste_w.get(pid) or {}
+        v_widths = pw_info.get("vertexWidthsM") or []
+        has_vw = len(v_widths) == len(pts)
+        # Attach width as 4th coordinate during Chaikin smoothing so widths interpolate smoothly
+        pts_w = [
+            [pts[i][0], pts[i][1], pts[i][2], float(v_widths[i]) if has_vw else fallback_w]
+            for i in range(len(pts))
+        ]
         # Ensure downhill ordering (start higher than end)
-        ordered = pts if pts[0][1] >= pts[-1][1] else list(reversed(pts))
-        smoothed = smooth_chaikin_xz(ordered, 2)
-        groomed_runs.append({"piste": p, "diff": diff, "width": w_m, "pts": smoothed})
+        ordered = pts_w if pts_w[0][1] >= pts_w[-1][1] else list(reversed(pts_w))
+        # 2-pass Chaikin smoothing preserving interpolated width
+        smoothed = ordered
+        for _ in range(2):
+            if len(smoothed) < 3:
+                break
+            nxt = [smoothed[0]]
+            for i in range(len(smoothed) - 1):
+                a, b = smoothed[i], smoothed[i + 1]
+                if i > 0:
+                    nxt.append([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25, a[2] * 0.75 + b[2] * 0.25, a[3] * 0.75 + b[3] * 0.25])
+                if i < len(smoothed) - 2:
+                    nxt.append([a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75, a[2] * 0.25 + b[2] * 0.75, a[3] * 0.25 + b[3] * 0.75])
+            nxt.append(smoothed[-1])
+            smoothed = nxt
+
+        median_w = float(pw_info.get("medianM") or fallback_w)
+        groomed_runs.append({"piste": p, "diff": diff, "width": median_w, "pts": smoothed})
         for pt in smoothed:
             all_downhill_pts.append((pt[0], pt[2]))
 
-    # Vectorized segment rasterization into exact signed cross-track distance field
+    # Vectorized segment rasterization using variable per-vertex widths
     berm_feather = 2.6  # crisp 2.6 m snowcat edge berm transition
     for run in groomed_runs:
         pts = run["pts"]
-        half_w = run["width"] * 0.5
         d_code = DIFF_CODE[run["diff"]]
-        pad_m = half_w + berm_feather + 1.0
 
         for i in range(len(pts) - 1):
-            ax, _, az = pts[i]
-            bx, _, bz = pts[i + 1]
+            ax, _, az, aw = pts[i]
+            bx, _, bz, bw = pts[i + 1]
             vx = bx - ax
             vz = bz - az
             seg_len2 = vx * vx + vz * vz
@@ -242,6 +274,9 @@ def rasterize_groomed_pistes_and_props(
             # Right perpendicular unit vector (facing downhill)
             rx = -vz / seg_len
             rz = vx / seg_len
+
+            max_hw = max(aw, bw) * 0.5
+            pad_m = max_hw + berm_feather + 1.0
 
             c0 = max(0, int(math.floor((min(ax, bx) - pad_m - min_x) / dx_m)))
             c1 = min(size - 1, int(math.ceil((max(ax, bx) + pad_m - min_x) / dx_m)))
@@ -262,13 +297,16 @@ def rasterize_groomed_pistes_and_props(
             ddz = zs - cz
             dist = np.hypot(ddx, ddz)
 
-            # Signed cross-track distance (-half_w .. +half_w)
+            # Interpolated local half-width along the segment
+            local_hw = np.maximum((aw * (1.0 - t) + bw * t) * 0.5, 4.0)
+
+            # Signed cross-track distance (-local_hw .. +local_hw)
             signed_d = ddx * rx + ddz * rz
-            # Normalized 0..1 across piste width (for perfectly parallel curve-following PistenBully lanes!)
-            cross_u = np.clip(0.5 + signed_d / (2.0 * half_w), 0.0, 1.0)
+            # Normalized 0..1 across variable piste width (parallel curve-following PistenBully lanes!)
+            cross_u = np.clip(0.5 + signed_d / (2.0 * local_hw), 0.0, 1.0)
 
             # Smooth snowcat mask with crisp 2.6 m berm edge
-            seg_mask = np.clip((half_w + berm_feather - dist) / berm_feather, 0.0, 1.0)
+            seg_mask = np.clip((local_hw + berm_feather - dist) / berm_feather, 0.0, 1.0)
             seg_mask = seg_mask * seg_mask * (3.0 - 2.0 * seg_mask)
 
             sub_mask = mask_arr[r0 : r1 + 1, c0 : c1 + 1]
@@ -281,6 +319,26 @@ def rasterize_groomed_pistes_and_props(
             sub_best[closer] = dist[closer]
             sub_cross[closer] = cross_u[closer]
             sub_code[closer] = d_code
+
+    # Directly rasterize true mapped OSM `area=yes` piste polygons (incl. Nationale, Bellalui, Snowpark)
+    poly_overlay = Image.new("L", (size, size), 0)
+    poly_draw = ImageDraw.Draw(poly_overlay)
+    poly_code_img = Image.new("L", (size, size), 0)
+    poly_code_draw = ImageDraw.Draw(poly_code_img)
+    for mp in mapped_polygons:
+        ring = mp.get("ringLocalXZ") or []
+        if len(ring) < 4:
+            continue
+        px_ring = [((x - min_x) / dx_m, (z - min_z) / dz_m) for x, z in ring]
+        poly_draw.polygon(px_ring, fill=255)
+        pcode = PLAZA_CODE if mp.get("pisteType") == "snow_park" else DIFF_CODE.get(mp.get("difficulty") or "", 128)
+        poly_code_draw.polygon(px_ring, fill=pcode)
+    if mapped_polygons:
+        soft_poly = np.asarray(poly_overlay.filter(ImageFilter.GaussianBlur(radius=1.2)), dtype=np.float32) / 255.0
+        np.maximum(mask_arr, soft_poly, out=mask_arr)
+        pcode_arr = np.asarray(poly_code_img, dtype=np.uint8)
+        fill_mask = (soft_poly > 0.35) & (code_arr == 0)
+        code_arr[fill_mask] = pcode_arr[fill_mask]
 
     # Add groomed lift boarding/unloading snow plazas & short ski-in/out aprons (<= 48 m)
     plaza_centers: list[tuple[float, float, float]] = []
@@ -401,8 +459,10 @@ def rasterize_groomed_pistes_and_props(
         accum = spacing_m * 0.45
 
         for i in range(len(pts) - 1):
-            ax, _, az = pts[i]
-            bx, _, bz = pts[i + 1]
+            ax, _, az = pts[i][:3]
+            bx, _, bz = pts[i + 1][:3]
+            aw = float(pts[i][3]) if len(pts[i]) > 3 else run["width"]
+            bw = float(pts[i + 1][3]) if len(pts[i + 1]) > 3 else run["width"]
             dx = bx - ax
             dz = bz - az
             seg_len = math.hypot(dx, dz)
@@ -420,13 +480,14 @@ def rasterize_groomed_pistes_and_props(
                 t = d / seg_len
                 cx = ax + dx * t
                 cz = az + dz * t
+                local_edge_off = (aw * (1.0 - t) + bw * t) * 0.5 + 0.6
                 for side in (-1, 1):  # -1 = skier's left (orange-capped), +1 = skier's right (solid)
-                    px = cx + rx * edge_off * side
-                    pz = cz + rz * edge_off * side
-                    # CRITICAL JUNCTION CHECK: if a spot 2.2 m FURTHER outside is STILL groomed (> 0.65),
-                    # we are inside a piste merge/intersection! Skip so ZERO poles appear in the middle of runs!
-                    out_x = cx + rx * (edge_off + 2.4) * side
-                    out_z = cz + rz * (edge_off + 2.4) * side
+                    px = cx + rx * local_edge_off * side
+                    pz = cz + rz * local_edge_off * side
+                    # CRITICAL JUNCTION CHECK: if a spot 2.4 m FURTHER outside is STILL groomed (> 0.55),
+                    # we are inside a piste merge/intersection or wide polygon bowl! Skip so ZERO poles appear inside runs!
+                    out_x = cx + rx * (local_edge_off + 2.4) * side
+                    out_z = cz + rz * (local_edge_off + 2.4) * side
                     if mask_at_world(out_x, out_z) > 0.55:
                         continue
                     if inside_plaza_or_building(px, pz):

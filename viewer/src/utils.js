@@ -70,33 +70,42 @@ export function getSharedNoiseTexture() {
   const size = 256;
   const data = new Uint8Array(size * size * 4);
 
-  function periodicNoise(px, py, period, seed) {
+  function gradDot(ix, iy, fx, fy, period, seed) {
+    const wx = ((ix % period) + period) % period;
+    const wy = ((iy % period) + period) % period;
+    const ang = hash2(wx * 1.37 + seed, wy * 2.11 - seed * 0.67) * Math.PI * 2.0;
+    return Math.cos(ang) * fx + Math.sin(ang) * fy;
+  }
+
+  function periodicGrad(px, py, period, seed) {
     const gx = (px / size) * period;
     const gy = (py / size) * period;
-    const x0 = Math.floor(gx) % period;
-    const y0 = Math.floor(gy) % period;
-    const x1 = (x0 + 1) % period;
-    const y1 = (y0 + 1) % period;
-    const fx = gx - Math.floor(gx);
-    const fy = gy - Math.floor(gy);
-    const ux = fx * fx * (3 - 2 * fx);
-    const uy = fy * fy * (3 - 2 * fy);
-    const a = hash2(x0 + seed, y0 + seed * 1.7);
-    const b = hash2(x1 + seed, y0 + seed * 1.7);
-    const c = hash2(x0 + seed, y1 + seed * 1.7);
-    const d = hash2(x1 + seed, y1 + seed * 1.7);
-    return a * (1 - ux) * (1 - uy) + b * ux * (1 - uy) + c * (1 - ux) * uy + d * ux * uy;
+    const ix = Math.floor(gx);
+    const iy = Math.floor(gy);
+    const fx = gx - ix;
+    const fy = gy - iy;
+    const ux = fx * fx * fx * (fx * (fx * 6.0 - 15.0) + 10.0);
+    const uy = fy * fy * fy * (fy * (fy * 6.0 - 15.0) + 10.0);
+    const n00 = gradDot(ix, iy, fx, fy, period, seed);
+    const n10 = gradDot(ix + 1, iy, fx - 1.0, fy, period, seed);
+    const n01 = gradDot(ix, iy + 1, fx, fy - 1.0, period, seed);
+    const n11 = gradDot(ix + 1, iy + 1, fx - 1.0, fy - 1.0, period, seed);
+    const nx0 = n00 + (n10 - n00) * ux;
+    const nx1 = n01 + (n11 - n01) * ux;
+    return Math.min(Math.max(0.5 + 0.68 * (nx0 + (nx1 - nx0) * uy), 0.0), 1.0);
   }
 
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const idx = (y * size + x) * 4;
-      const nSmooth = periodicNoise(x, y, 16, 1.3);
-      const nMed = periodicNoise(x, y, 32, 7.9);
-      const r0 = 1.0 - Math.abs(nSmooth * 2.0 - 1.0);
-      const r1 = 1.0 - Math.abs(nMed * 2.0 - 1.0);
-      const ridged = Math.min(Math.max(r0 * r0 * 0.65 + r1 * r1 * 0.35, 0), 1);
-      const fine = periodicNoise(x, y, 64, 19.4);
+      const n1 = periodicGrad(x, y, 8, 1.3);
+      const n2 = periodicGrad(x, y, 16, 7.9);
+      const n3 = periodicGrad(x, y, 32, 15.7);
+      const nSmooth = Math.min(Math.max(n1 * 0.52 + n2 * 0.32 + n3 * 0.16, 0.0), 1.0);
+      const r0 = 1.0 - Math.abs(n2 * 2.0 - 1.0);
+      const r1 = 1.0 - Math.abs(n3 * 2.0 - 1.0);
+      const ridged = Math.min(Math.max(r0 * r0 * 0.62 + r1 * r1 * 0.38, 0.0), 1.0);
+      const fine = periodicGrad(x, y, 48, 29.4);
       const sparkle = hash2(x * 1.37 + 11.1, y * 1.93 + 5.7);
 
       data[idx] = Math.round(nSmooth * 255);
@@ -120,110 +129,264 @@ export function getSharedNoiseTexture() {
 }
 
 let sharedRockTex = null;
+let sharedRockNormalTex = null;
 
-/**
- * Tileable 512x512 RGBA Fractured Valais Alpine Granite Texture:
- * - RGB: Layered gneiss/granite stone blocks, angular Voronoi fracture cracks, quartz & mineral grain
- * - A: Sharp rock relief heightfield for zero-extra-fetch dFdx/dFdy 3D cliff normals
- */
-export function getAlpineRockTexture() {
-  if (sharedRockTex) return sharedRockTex;
+function buildAlpineRockMaps() {
+  if (sharedRockTex && sharedRockNormalTex) return;
 
   const size = 512;
-  const data = new Uint8Array(size * size * 4);
+  const albedoData = new Uint8Array(size * size * 4);
+  const normalData = new Uint8Array(size * size * 4);
+  const heightBuf = new Float32Array(size * size);
+  const crackBuf = new Float32Array(size * size);
 
-  // Tileable cellular Voronoi grid (12x12 rock blocks) for angular fractured granite cracks
-  const cells = 12;
-  const ptsX = new Float32Array(cells * cells);
-  const ptsY = new Float32Array(cells * cells);
-  const cellTone = new Float32Array(cells * cells);
-  for (let cy = 0; cy < cells; cy++) {
-    for (let cx = 0; cx < cells; cx++) {
-      const i = cy * cells + cx;
-      ptsX[i] = cx + 0.15 + hash2(cx * 3.1 + 1.7, cy * 5.3 - 2.1) * 0.7;
-      ptsY[i] = cy + 0.15 + hash2(cx * 7.7 - 4.3, cy * 2.9 + 6.1) * 0.7;
-      cellTone[i] = hash2(cx * 11.3, cy * 13.7);
+  // C2-continuous periodic 2D gradient noise (zero boxy value-noise crosshatch, 100% seamless wrap!)
+  function gradDot(ix, iy, fx, fy, period, seed) {
+    const wx = ((ix % period) + period) % period;
+    const wy = ((iy % period) + period) % period;
+    const ang = hash2(wx * 1.31 + seed, wy * 1.97 - seed * 0.73) * Math.PI * 2.0;
+    return Math.cos(ang) * fx + Math.sin(ang) * fy;
+  }
+
+  function periodicGradNoise(u, v, period, seed) {
+    const gx = u * period;
+    const gy = v * period;
+    const ix = Math.floor(gx);
+    const iy = Math.floor(gy);
+    const fx = gx - ix;
+    const fy = gy - iy;
+    const ux = fx * fx * fx * (fx * (fx * 6.0 - 15.0) + 10.0);
+    const uy = fy * fy * fy * (fy * (fy * 6.0 - 15.0) + 10.0);
+    const n00 = gradDot(ix, iy, fx, fy, period, seed);
+    const n10 = gradDot(ix + 1, iy, fx - 1.0, fy, period, seed);
+    const n01 = gradDot(ix, iy + 1, fx, fy - 1.0, period, seed);
+    const n11 = gradDot(ix + 1, iy + 1, fx - 1.0, fy - 1.0, period, seed);
+    const nx0 = n00 + (n10 - n00) * ux;
+    const nx1 = n01 + (n11 - n01) * ux;
+    return 0.5 + 0.68 * (nx0 + (nx1 - nx0) * uy);
+  }
+
+  function periodicFbm(u, v, basePeriod, octaves, seed) {
+    let sum = 0;
+    let amp = 0.5;
+    let norm = 0;
+    let p = basePeriod;
+    for (let i = 0; i < octaves; i++) {
+      sum += periodicGradNoise(u, v, p, seed + i * 23.4) * amp;
+      norm += amp;
+      amp *= 0.5;
+      p *= 2;
     }
+    return Math.min(Math.max(sum / norm, 0.0), 1.0);
+  }
+
+  // Periodic Worley F2-F1 rock fracture plates (chiseled angular blocks & dihedral cracks!)
+  function makeCellPoints(period, seed) {
+    const pts = new Float32Array(period * period * 2);
+    for (let cy = 0; cy < period; cy++) {
+      for (let cx = 0; cx < period; cx++) {
+        const idx = (cy * period + cx) * 2;
+        pts[idx] = cx + 0.14 + hash2(cx + seed, cy * 1.3 + seed) * 0.72;
+        pts[idx + 1] = cy + 0.14 + hash2(cx * 1.7 - seed, cy + seed * 2.1) * 0.72;
+      }
+    }
+    return pts;
+  }
+
+  const cellsMacro = makeCellPoints(6, 17.3);
+  const cellsMed = makeCellPoints(13, 53.9);
+
+  function sampleWorleyPlates(u, v, period, pts) {
+    const gx = ((u % 1.0) + 1.0) % 1.0 * period;
+    const gy = ((v % 1.0) + 1.0) % 1.0 * period;
+    const ix = Math.floor(gx);
+    const iy = Math.floor(gy);
+    let d1 = 99.0;
+    let d2 = 99.0;
+    let cellId = 0.5;
+    for (let dy = -1; dy <= 1; dy++) {
+      const cy = ((iy + dy) % period + period) % period;
+      const offY = (iy + dy - cy);
+      for (let dx = -1; dx <= 1; dx++) {
+        const cx = ((ix + dx) % period + period) % period;
+        const offX = (ix + dx - cx);
+        const pIdx = (cy * period + cx) * 2;
+        const px = pts[pIdx] + offX;
+        const py = pts[pIdx + 1] + offY;
+        // Slightly hexagonal/chiseled metric (blends Euclidean + Manhattan subtly for angular rock joints)
+        const adx = Math.abs(gx - px);
+        const ady = Math.abs(gy - py);
+        const d = Math.hypot(adx, ady) * 0.82 + Math.max(adx, ady) * 0.24;
+        if (d < d1) {
+          d2 = d1;
+          d1 = d;
+          cellId = hash2(cx * 3.7 + period, cy * 5.1 - period);
+        } else if (d < d2) {
+          d2 = d;
+        }
+      }
+    }
+    const edge = Math.min(Math.max((d2 - d1) * 1.65, 0.0), 1.0);
+    return { edge, cellId };
   }
 
   for (let y = 0; y < size; y++) {
-    const gy = (y / size) * cells;
-    const cy0 = Math.floor(gy);
-    // Horizontal geological gneiss strata modulation
-    const strata =
-      0.5 +
-      0.32 * Math.sin((y / size) * Math.PI * 14.0 + Math.sin((y / size) * Math.PI * 4.0) * 1.6) +
-      0.18 * Math.sin((y / size) * Math.PI * 34.0);
-
+    const v = y / size;
     for (let x = 0; x < size; x++) {
-      const gx = (x / size) * cells;
-      const cx0 = Math.floor(gx);
+      const u = x / size;
 
-      let d1 = 1e9;
-      let d2 = 1e9;
-      let bestTone = 0.5;
-      for (let oy = -1; oy <= 1; oy++) {
-        for (let ox = -1; ox <= 1; ox++) {
-          const ncx = (cx0 + ox + cells) % cells;
-          const ncy = (cy0 + oy + cells) % cells;
-          const idxC = ncy * cells + ncx;
-          let dx = ptsX[idxC] - gx;
-          let dy = ptsY[idxC] - gy;
-          if (dx > cells * 0.5) dx -= cells;
-          if (dx < -cells * 0.5) dx += cells;
-          if (dy > cells * 0.5) dy -= cells;
-          if (dy < -cells * 0.5) dy += cells;
-          // Slightly stretch horizontally so granite blocks read as alpine strata slabs
-          const dist = Math.hypot(dx * 0.82, dy * 1.25);
-          if (dist < d1) {
-            d2 = d1;
-            d1 = dist;
-            bestTone = cellTone[idxC];
-          } else if (dist < d2) {
-            d2 = dist;
-          }
-        }
+      // 100% periodic domain warp (periodic functions of u, v preserve exact 0..1 wrap!)
+      const warpX = (periodicFbm(u, v, 3, 3, 4.7) - 0.5) * 0.14;
+      const warpY = (periodicFbm(u, v, 3, 3, 19.3) - 0.5) * 0.12;
+      const wu = u + warpX;
+      const wv = v + warpY;
+
+      // Exact integer-harmonic dipping Valais limestone/gneiss strata (5*v + 1*u is 100% tile-periodic!)
+      // C1-continuous stepped cliff profile: 74% steep chiseled rock riser + 26% broad inward-stepping upward snow shelf
+      const strataPhase = (5.0 * v + 1.0 * u) + (periodicFbm(u, v, 5, 3, 37.1) - 0.5) * 0.82;
+      const sFrac = strataPhase - Math.floor(strataPhase);
+      let strataBench;
+      if (sFrac < 0.74) {
+        const t = sFrac / 0.74;
+        const st = t * t * (3.0 - 2.0 * t);
+        strataBench = 0.12 + 0.78 * (0.28 * t + 0.72 * st);
+      } else {
+        const t = (sFrac - 0.74) / 0.26;
+        const st = t * t * (3.0 - 2.0 * t);
+        strataBench = 0.90 - 0.78 * st;
       }
 
-      // Sharp fracture crevice mask (0 inside cracks, 1 on flat rock faces)
-      const edge = Math.min(Math.max((d2 - d1) * 3.8, 0.0), 1.0);
-      const crack = Math.pow(edge, 0.55);
+      // Secondary finer bedding planes (11*v + 2*u — also exact integer harmonic & C1-continuous!)
+      const finePhase = (11.0 * v + 2.0 * u) + (periodicFbm(u, v, 10, 2, 61.9) - 0.5) * 0.52;
+      const fFrac = finePhase - Math.floor(finePhase);
+      let fineBench;
+      if (fFrac < 0.72) {
+        const t = fFrac / 0.72;
+        fineBench = 0.15 + 0.70 * (t * t * (3.0 - 2.0 * t));
+      } else {
+        const t = (fFrac - 0.72) / 0.28;
+        fineBench = 0.85 - 0.70 * (t * t * (3.0 - 2.0 * t));
+      }
 
-      // Fine crystalline granite speckle
-      const grain = hash2(x * 0.73 + 3.1, y * 0.91 - 5.4);
-      const med = valueNoise2((x / size) * 24.0, (y / size) * 24.0);
+      // Chiseled angular rock blocks & directional alpine dihedral clefts (ZERO closed Voronoi honeycomb rings!)
+      const wMacro = sampleWorleyPlates(wu, wv, 6, cellsMacro);
+      const wMed = sampleWorleyPlates(wu + 0.17, wv + 0.31, 13, cellsMed);
 
-      const height = Math.min(
-        Math.max(crack * (0.52 + bestTone * 0.24 + strata * 0.14 + med * 0.10) - (1.0 - grain) * 0.06, 0.0),
-        1.0
-      );
+      // Directional steep dihedral clefts & sheared strata joints (open geological fractures, not closed polygons)
+      const cleftN1 = periodicFbm(u + warpX * 0.6, v * 0.5, 6, 3, 88.3);
+      const cleftN2 = periodicFbm(u * 1.0 - warpY * 0.5, v * 1.0, 11, 2, 104.7);
+      const vertCleft = Math.pow(Math.max(0.0, 1.0 - Math.abs(cleftN1 * 2.0 - 1.0)), 3.2);
+      const diagJoint = Math.pow(Math.max(0.0, 1.0 - Math.abs(cleftN2 * 2.0 - 1.0)), 3.6);
+      // Local bedding-step shadow crease right under each strata shelf
+      const beddingCrease = Math.exp(-Math.pow((sFrac - 0.75) / 0.055, 2.0)) * 0.65;
+      const crack = Math.min(1.0, vertCleft * 0.62 + diagJoint * 0.34 + beddingCrease * 0.45);
 
-      // Valais granite palette: dark slate crevices -> cool grey slabs -> subtle weathered quartz highlights
-      const warmTint = bestTone > 0.72 ? 0.04 : 0.0;
-      const r = (0.14 + height * 0.44 + warmTint + (grain - 0.5) * 0.05) * (0.45 + 0.55 * crack);
-      const g = (0.16 + height * 0.45 + warmTint * 0.6 + (grain - 0.5) * 0.05) * (0.45 + 0.55 * crack);
-      const b = (0.20 + height * 0.46 + (grain - 0.5) * 0.04) * (0.48 + 0.52 * crack);
+      const micro = periodicFbm(u, v, 28, 2, 131.7);
+      // Subtle stepped block elevation offset without dark polygon outlines
+      const blockStep = (wMacro.cellId - 0.5) * 0.13 + (wMed.cellId - 0.5) * 0.08;
 
-      const idx = (y * size + x) * 4;
-      data[idx] = Math.round(Math.min(Math.max(r, 0), 1) * 255);
-      data[idx + 1] = Math.round(Math.min(Math.max(g, 0), 1) * 255);
-      data[idx + 2] = Math.round(Math.min(Math.max(b, 0), 1) * 255);
-      data[idx + 3] = Math.round(height * 255);
+      let h =
+        0.20 +
+        strataBench * 0.38 +
+        fineBench * 0.18 +
+        blockStep +
+        (micro - 0.5) * 0.11 -
+        crack * 0.34;
+      h = Math.min(Math.max(h, 0.0), 1.0);
+
+      const pIdx = y * size + x;
+      heightBuf[pIdx] = h;
+      crackBuf[pIdx] = crack;
+
+      // Handcrafted Valais mineral albedo: cool blue-slate clefts + warm weathered limestone/gneiss faces
+      const mineralWarm = periodicFbm(u, v, 4, 3, 211.4);
+      const ironOchre = Math.max(0.0, mineralWarm - 0.45) * 0.28 + (wMacro.cellId - 0.5) * 0.04;
+      const ao = (1.0 - crack * 0.56) * (0.70 + 0.30 * strataBench);
+
+      const r = (0.17 + h * 0.38 + ironOchre * 0.92) * ao;
+      const g = (0.19 + h * 0.37 + ironOchre * 0.58) * ao;
+      const b = (0.24 + h * 0.36 - ironOchre * 0.16) * ao;
+
+      const idx = pIdx * 4;
+      albedoData[idx] = Math.round(Math.min(Math.max(r, 0), 1) * 255);
+      albedoData[idx + 1] = Math.round(Math.min(Math.max(g, 0), 1) * 255);
+      albedoData[idx + 2] = Math.round(Math.min(Math.max(b, 0), 1) * 255);
+      albedoData[idx + 3] = Math.round(h * 255);
     }
   }
 
-  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.magFilter = THREE.LinearFilter;
-  tex.generateMipmaps = true;
-  tex.anisotropy = 4;
-  tex.colorSpace = THREE.NoColorSpace;
-  tex.needsUpdate = true;
+  // Bake wrapped hardware-mipmappable Normal + Cavity AO + Strata Ledge texture
+  const bumpStrength = 3.4;
+  for (let y = 0; y < size; y++) {
+    const ym1 = ((y - 1 + size) % size) * size;
+    const yp1 = ((y + 1) % size) * size;
+    const ym3 = ((y - 3 + size) % size) * size;
+    const yp3 = ((y + 3) % size) * size;
+    const row = y * size;
+    for (let x = 0; x < size; x++) {
+      const xm1 = (x - 1 + size) % size;
+      const xp1 = (x + 1) % size;
+      const xm3 = (x - 3 + size) % size;
+      const xp3 = (x + 3) % size;
 
-  sharedRockTex = tex;
-  return tex;
+      const hC = heightBuf[row + x];
+      const dhduFine = heightBuf[row + xp1] - heightBuf[row + xm1];
+      const dhdvFine = heightBuf[yp1 + x] - heightBuf[ym1 + x];
+      const dhduBroad = (heightBuf[row + xp3] - heightBuf[row + xm3]) * 0.45;
+      const dhdvBroad = (heightBuf[yp3 + x] - heightBuf[ym3 + x]) * 0.45;
+
+      const dx = -(dhduFine * 0.65 + dhduBroad * 0.35) * bumpStrength;
+      const dy = -(dhdvFine * 0.65 + dhdvBroad * 0.35) * bumpStrength;
+      const invLen = 1.0 / Math.hypot(dx, dy, 1.0);
+      const nx = dx * invLen;
+      const ny = dy * invLen;
+
+      // Multi-tap ambient cavity occlusion + upward-facing rock shelf snow-catch mask
+      const avgNeighbors =
+        (heightBuf[row + xm3] + heightBuf[row + xp3] + heightBuf[ym3 + x] + heightBuf[yp3 + x]) * 0.25;
+      const cavity = Math.min(Math.max(0.76 + (hC - avgNeighbors) * 1.65 - crackBuf[row + x] * 0.55, 0.12), 1.0);
+      // Shelf mask: high where strata bench faces upward (ny > 0 in v-up convention) and outside deep cracks
+      const shelf = Math.min(Math.max((0.52 + ny * 0.95) * (1.0 - crackBuf[row + x] * 0.85), 0.0), 1.0);
+
+      const idx = (row + x) * 4;
+      normalData[idx] = Math.round((nx * 0.5 + 0.5) * 255);
+      normalData[idx + 1] = Math.round((ny * 0.5 + 0.5) * 255);
+      normalData[idx + 2] = Math.round(cavity * 255);
+      normalData[idx + 3] = Math.round(shelf * 255);
+    }
+  }
+
+  function makeDataTex(arr) {
+    const tex = new THREE.DataTexture(arr, size, size, THREE.RGBAFormat);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    tex.anisotropy = 4;
+    tex.colorSpace = THREE.NoColorSpace;
+    tex.needsUpdate = true;
+    return tex;
+  }
+
+  sharedRockTex = makeDataTex(albedoData);
+  sharedRockNormalTex = makeDataTex(normalData);
+}
+
+/**
+ * Tileable 512x512 RGBA Chiseled Valais Limestone & Gneiss Albedo + Height Texture (100% seamless).
+ */
+export function getAlpineRockTexture() {
+  buildAlpineRockMaps();
+  return sharedRockTex;
+}
+
+/**
+ * Tileable 512x512 RGBA Hardware-Mipmapped Rock Normal (RG), Cavity AO (B), & Snow-Ledge Mask (A).
+ */
+export function getAlpineRockNormalTexture() {
+  buildAlpineRockMaps();
+  return sharedRockNormalTex;
 }
 
 let sharedConiferTex = null;
@@ -454,60 +617,93 @@ export function getArchitecturalTextures() {
 let sharedSnowDetailTex = null;
 
 /**
- * Tileable 512x512 RGBA Snow Detail & Ice-Crystal Micro-Facet Texture:
- * - R: Periodic multi-octave wind-sculpted sastrugi ripple heightfield
- * - G: Periodic fine snow-grain micro-relief
- * - B & A: Independent per-texel ice-crystal facet orientation seeds (view-dependent glitter)
+ * Tileable 512x512 RGBA Wind-Sculpted Snow Pillows, Soft Drifts & Pre-Baked Normal Gradients:
+ * - R: C2-smooth organic wind-sculpted sastrugi & asymmetric snow-pillow heightfield
+ * - G: Broad soft snowdrift cushion heightfield (drives medium-scale snow relief out to 3.8 km)
+ * - B & A: Pre-baked wrapped X & Y normal gradients (0.5 = flat) so 1 RGBA fetch yields 3D normals!
  */
 export function getSnowDetailTexture() {
   if (sharedSnowDetailTex) return sharedSnowDetailTex;
 
   const size = 512;
   const data = new Uint8Array(size * size * 4);
+  const sastrugiBuf = new Float32Array(size * size);
+  const cushionBuf = new Float32Array(size * size);
 
-  function periodicNoise(px, py, period, seed) {
-    const gx = (px / size) * period;
-    const gy = (py / size) * period;
-    const x0 = Math.floor(gx) % period;
-    const y0 = Math.floor(gy) % period;
-    const x1 = (x0 + 1) % period;
-    const y1 = (y0 + 1) % period;
-    const fx = gx - Math.floor(gx);
-    const fy = gy - Math.floor(gy);
-    const ux = fx * fx * (3 - 2 * fx);
-    const uy = fy * fy * (3 - 2 * fy);
-    const a = hash2(x0 + seed, y0 + seed * 1.7);
-    const b = hash2(x1 + seed, y0 + seed * 1.7);
-    const c = hash2(x0 + seed, y1 + seed * 1.7);
-    const d = hash2(x1 + seed, y1 + seed * 1.7);
-    return a * (1 - ux) * (1 - uy) + b * ux * (1 - uy) + c * (1 - ux) * uy + d * ux * uy;
+  function gradDot(ix, iy, fx, fy, period, seed) {
+    const wx = ((ix % period) + period) % period;
+    const wy = ((iy % period) + period) % period;
+    const ang = hash2(wx * 1.73 + seed, wy * 2.19 - seed * 0.61) * Math.PI * 2.0;
+    return Math.cos(ang) * fx + Math.sin(ang) * fy;
+  }
+
+  function periodicGrad(px, py, periodX, periodY, seed) {
+    const gx = (px / size) * periodX;
+    const gy = (py / size) * periodY;
+    const ix = Math.floor(gx);
+    const iy = Math.floor(gy);
+    const fx = gx - ix;
+    const fy = gy - iy;
+    const ux = fx * fx * fx * (fx * (fx * 6.0 - 15.0) + 10.0);
+    const uy = fy * fy * fy * (fy * (fy * 6.0 - 15.0) + 10.0);
+    const wrapDot = (cx, cy, ox, oy) => {
+      const wx = ((cx % periodX) + periodX) % periodX;
+      const wy = ((cy % periodY) + periodY) % periodY;
+      const ang = hash2(wx * 1.73 + seed, wy * 2.19 - seed * 0.61) * Math.PI * 2.0;
+      return Math.cos(ang) * ox + Math.sin(ang) * oy;
+    };
+    const n00 = wrapDot(ix, iy, fx, fy);
+    const n10 = wrapDot(ix + 1, iy, fx - 1.0, fy);
+    const n01 = wrapDot(ix, iy + 1, fx, fy - 1.0);
+    const n11 = wrapDot(ix + 1, iy + 1, fx - 1.0, fy - 1.0);
+    const nx0 = n00 + (n10 - n00) * ux;
+    const nx1 = n01 + (n11 - n01) * ux;
+    return Math.min(Math.max(0.5 + 0.68 * (nx0 + (nx1 - nx0) * uy), 0.0), 1.0);
   }
 
   for (let y = 0; y < size; y++) {
-    const v = y / size;
     for (let x = 0; x < size; x++) {
-      const u = x / size;
-      // Directional wind-carved sastrugi ripples + gentle cross-drift modulation
-      const crossMod = periodicNoise(x, y, 8, 2.3) * 1.35;
-      const w1 = 0.5 + 0.5 * Math.sin((u * 6.0 + v * 12.0) * Math.PI * 2.0 + crossMod * 2.6);
-      const w2 = periodicNoise(x, y, 16, 11.7);
-      const w3 = periodicNoise(x, y, 32, 23.1);
-      const sastrugi = Math.min(Math.max(w1 * 0.42 + w2 * 0.36 + w3 * 0.22, 0), 1);
+      // Anisotropic wind-swept sastrugi dunes (elongated along X, softly warped, zero regular sine stripes)
+      const wx = x + (periodicGrad(x, y, 4, 4, 3.1) - 0.5) * 46.0;
+      const wy = y + (periodicGrad(x, y, 4, 4, 14.9) - 0.5) * 34.0;
+      const s1 = periodicGrad(wx, wy, 6, 14, 21.7);
+      const s2 = periodicGrad(wx, wy, 12, 28, 43.3);
+      const s3 = periodicGrad(x, y, 32, 48, 67.9);
+      // Softly rounded pillow crests (1 - |2s - 1|^1.5) for natural wind-drifted snow dunes
+      const dune = 1.0 - Math.pow(Math.abs(s1 * 2.0 - 1.0), 1.45);
+      const sastrugi = Math.min(Math.max(dune * 0.48 + s2 * 0.34 + s3 * 0.18, 0.0), 1.0);
 
-      // Fine crisp snow-grain micro-relief
-      const g1 = periodicNoise(x, y, 64, 37.9);
-      const g2 = periodicNoise(x, y, 128, 53.4);
-      const grain = Math.min(Math.max(g1 * 0.55 + g2 * 0.45, 0), 1);
+      // Broad, pillowy medium-scale snowdrift cushions + fine powder grain
+      const c1 = periodicGrad(x, y, 5, 5, 91.3);
+      const c2 = periodicGrad(x, y, 10, 10, 113.7);
+      const c3 = periodicGrad(x, y, 24, 24, 149.1);
+      const cushion = Math.min(Math.max(c1 * 0.52 + c2 * 0.32 + c3 * 0.16, 0.0), 1.0);
 
-      // Independent per-texel crystal facet orientation seeds for view-dependent shimmer
-      const seedB = hash2(x * 1.73 + 17.1, y * 2.19 + 3.7);
-      const seedA = hash2(x * 2.61 + 41.3, y * 1.47 + 29.9);
+      const pIdx = y * size + x;
+      sastrugiBuf[pIdx] = sastrugi;
+      cushionBuf[pIdx] = cushion;
+    }
+  }
 
-      const idx = (y * size + x) * 4;
-      data[idx] = Math.round(sastrugi * 255);
-      data[idx + 1] = Math.round(grain * 255);
-      data[idx + 2] = Math.round(seedB * 255);
-      data[idx + 3] = Math.round(seedA * 255);
+  for (let y = 0; y < size; y++) {
+    const ym2 = ((y - 2 + size) % size) * size;
+    const yp2 = ((y + 2) % size) * size;
+    const row = y * size;
+    for (let x = 0; x < size; x++) {
+      const xm2 = (x - 2 + size) % size;
+      const xp2 = (x + 2) % size;
+      const hL = cushionBuf[row + xm2] * 0.72 + sastrugiBuf[row + xm2] * 0.28;
+      const hR = cushionBuf[row + xp2] * 0.72 + sastrugiBuf[row + xp2] * 0.28;
+      const hD = cushionBuf[ym2 + x] * 0.72 + sastrugiBuf[ym2 + x] * 0.28;
+      const hU = cushionBuf[yp2 + x] * 0.72 + sastrugiBuf[yp2 + x] * 0.28;
+      const nx = Math.min(Math.max(-(hR - hL) * 2.8, -1.0), 1.0);
+      const ny = Math.min(Math.max(-(hU - hD) * 2.8, -1.0), 1.0);
+
+      const idx = (row + x) * 4;
+      data[idx] = Math.round(sastrugiBuf[row + x] * 255);
+      data[idx + 1] = Math.round(cushionBuf[row + x] * 255);
+      data[idx + 2] = Math.round((nx * 0.5 + 0.5) * 255);
+      data[idx + 3] = Math.round((ny * 0.5 + 0.5) * 255);
     }
   }
 

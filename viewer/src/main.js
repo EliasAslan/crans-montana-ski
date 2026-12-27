@@ -19,11 +19,13 @@ import {
   createSkyDome,
   createSnowSpindrift,
   createSunLensFlare,
+  createSwissBuildings3DPilot,
   createValleyClouds,
 } from "./environment.js";
 import { createWorldLabels } from "./labels.js";
 import { createNavigationController, SECTOR_VIEWS } from "./navigation.js";
 import { createUIController } from "./ui.js";
+import { loadPrototypeCorridor } from "./prototypeCorridor.js";
 
 const host = document.getElementById("canvas-host");
 const labelOverlay = document.getElementById("label-overlay");
@@ -122,11 +124,14 @@ const layers = {
   ambientSkiers: null,
   forestLayer: null,
   buildingsLayer: null,
+  sb3dPilotLayer: null,
   cloudsLayer: null,
   gapGroupRef: null,
   terrainMatRef: null,
   setContoursRef: null,
+  setPrototypeOverlayRef: null,
   syncTerrainAtmoRef: null,
+  protoCorridor: null,
   horizonRing: null,
   cutawaySkirtRef: null,
 };
@@ -138,9 +143,16 @@ let coordsCfg = null;
 let terrainMeshes = [];
 let allPickables = [];
 let shadowDirty = true;
+let shadowUpdatesCount = 0;
+let lastShadowRenderTs = 0;
+let lastShadowExtent = -1;
+const SHADOW_MIN_INTERVAL_MS = 100; // cap shadow regen to <=10 Hz during active pan/zoom/orbit
+const SHADOW_TARGET_SNAP_M = 48.0; // snap shadow target to 48 m grid (eliminates 3 m redraw storm & shimmer)
+const SHADOW_EXTENT_STEP_M = 250.0; // quantize shadow frustum sizing instead of every 16 m
 
 function markShadowDirty() {
   shadowDirty = true;
+  lastShadowRenderTs = 0; // force immediate refresh on explicit lighting/preset change
 }
 
 const nav = createNavigationController(
@@ -171,9 +183,9 @@ sunLight.position.copy(LIGHTING_PRESETS.noon.sunPos);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.width = 1536;
 sunLight.shadow.mapSize.height = 1536;
-sunLight.shadow.bias = -0.0004;
-sunLight.shadow.normalBias = 0.35;
-sunLight.shadow.radius = 2.4;
+sunLight.shadow.bias = -0.0012;
+sunLight.shadow.normalBias = 1.25;
+sunLight.shadow.radius = 2.2;
 sunLight.shadow.camera.near = 200;
 sunLight.shadow.camera.far = 18000;
 sunLight.shadow.camera.left = -1600;
@@ -198,6 +210,32 @@ const currentCloudTint = LIGHTING_PRESETS.noon.cloudTint.clone();
 const lastShadowTarget = new THREE.Vector3(Infinity, Infinity, Infinity);
 const lastShadowSunDir = new THREE.Vector3(Infinity, Infinity, Infinity);
 
+function selectFeature(hitMeta, { focus = false } = {}) {
+  if (!hitMeta?.featureType) {
+    ui.closeInspector();
+    return;
+  }
+  const fId = hitMeta.data?.id || hitMeta.data?.osmId || null;
+  layers.pisteLayers?.highlight(hitMeta.featureType === "piste" ? fId : null);
+  layers.liftLayers?.highlight(hitMeta.featureType === "lift" ? fId : null);
+  layers.worldLabels?.setSelected(fId);
+  ui.renderInspector(hitMeta);
+
+  if (focus) {
+    if (hitMeta.featureType === "piste") {
+      nav.focusFeaturePoints(hitMeta.data.pointsLocal);
+    } else if (hitMeta.featureType === "lift") {
+      nav.focusFeaturePoints(hitMeta.data.cablePathLocal || hitMeta.data.cableEndpointsLocal);
+    } else if (hitMeta.featureType === "sector" && hitMeta.data.posLocal) {
+      const p = hitMeta.data.posLocal;
+      nav.focusFeaturePoints([p, [p[0] + 120, p[1], p[2] + 120]]);
+    } else if (hitMeta.featureType === "landmark") {
+      const b = hitMeta.data;
+      nav.focusFeaturePoints([[b.x, b.y + 8, b.z], [b.x + 60, b.y + 8, b.z + 60]]);
+    }
+  }
+}
+
 const ui = createUIController({
   nav,
   sectorViews: SECTOR_VIEWS,
@@ -211,6 +249,7 @@ const ui = createUIController({
     }
   },
   onShadowDirty: markShadowDirty,
+  onSelectFeature: selectFeature,
 });
 
 function updateLighting(dt) {
@@ -219,24 +258,33 @@ function updateLighting(dt) {
   currentSunDir.lerp(sunDirTmp, k).normalize();
 
   const distToTarget = camera.position.distanceTo(nav.target);
-  const shadowExtent = THREE.MathUtils.clamp(distToTarget * 0.65, 200, 2600);
+  // Quantize shadow frustum extent to 250 m steps with hysteresis to stop per-frame resize during zoom
+  const rawExtent = THREE.MathUtils.clamp(distToTarget * 0.65, 250, 2600);
+  const quantizedExtent = Math.round(rawExtent / SHADOW_EXTENT_STEP_M) * SHADOW_EXTENT_STEP_M;
   const shadowCam = sunLight.shadow.camera;
-  if (Math.abs(shadowCam.right - shadowExtent) > 16) {
-    shadowCam.left = -shadowExtent;
-    shadowCam.right = shadowExtent;
-    shadowCam.top = shadowExtent;
-    shadowCam.bottom = -shadowExtent;
+  if (lastShadowExtent < 0 || Math.abs(quantizedExtent - lastShadowExtent) >= SHADOW_EXTENT_STEP_M) {
+    lastShadowExtent = quantizedExtent;
+    shadowCam.left = -quantizedExtent;
+    shadowCam.right = quantizedExtent;
+    shadowCam.top = quantizedExtent;
+    shadowCam.bottom = -quantizedExtent;
     shadowCam.updateProjectionMatrix();
     shadowDirty = true;
   }
 
+  // Snap shadow center to 48 m grid so tiny pan/zoom/orbit movements never trigger redundant shadow passes
+  const snapX = Math.round(nav.target.x / SHADOW_TARGET_SNAP_M) * SHADOW_TARGET_SNAP_M;
+  const snapY = Math.round(nav.target.y / SHADOW_TARGET_SNAP_M) * SHADOW_TARGET_SNAP_M;
+  const snapZ = Math.round(nav.target.z / SHADOW_TARGET_SNAP_M) * SHADOW_TARGET_SNAP_M;
   if (
-    lastShadowTarget.distanceToSquared(nav.target) > 9.0 ||
-    lastShadowSunDir.distanceToSquared(currentSunDir) > 1e-6
+    Math.abs(lastShadowTarget.x - snapX) > 0.5 ||
+    Math.abs(lastShadowTarget.y - snapY) > 0.5 ||
+    Math.abs(lastShadowTarget.z - snapZ) > 0.5 ||
+    lastShadowSunDir.distanceToSquared(currentSunDir) > 1e-5
   ) {
-    sunLight.target.position.copy(nav.target);
-    sunLight.position.copy(nav.target).addScaledVector(currentSunDir, 7500);
-    lastShadowTarget.copy(nav.target);
+    sunLight.target.position.set(snapX, snapY, snapZ);
+    sunLight.position.set(snapX, snapY, snapZ).addScaledVector(currentSunDir, 7500);
+    lastShadowTarget.set(snapX, snapY, snapZ);
     lastShadowSunDir.copy(currentSunDir);
     shadowDirty = true;
   }
@@ -254,6 +302,7 @@ function updateLighting(dt) {
 
   currentWindowGlow += (targetPreset.windowGlow - currentWindowGlow) * k;
   layers.buildingsLayer?.setWindowGlow(currentWindowGlow);
+  layers.sb3dPilotLayer?.setWindowGlow(currentWindowGlow);
   layers.liftLayers?.setWindowGlow(currentWindowGlow);
 
   const targetEnvInt = ENV_INTENSITY_BY_PRESET[activePresetKey] ?? 0.45;
@@ -343,9 +392,7 @@ renderer.domElement.addEventListener("pointerup", (e) => {
     ui.closeInspector();
     return;
   }
-  layers.pisteLayers?.highlight(hitMeta.featureType === "piste" ? hitMeta.data.id : null);
-  layers.liftLayers?.highlight(hitMeta.featureType === "lift" ? hitMeta.data.id : null);
-  ui.renderInspector(hitMeta);
+  selectFeature(hitMeta, { focus: false });
 });
 
 const hoverPt = new THREE.Vector3();
@@ -375,14 +422,23 @@ renderer.domElement.addEventListener("pointermove", (e) => {
 
 async function init() {
   setBootProgress(8, "Fetching Crans-Montana map & asset data…");
-  const [manifest, features, buildingsData, auditData, pistePropsData, { registry: assetRegistry }] = await Promise.all([
+  const [manifest, features, buildingsData, auditData, pistePropsData, pisteWidthsData, sb3dPilotMeta, forestMaskBuf, { registry: assetRegistry }] = await Promise.all([
     fetch("/data/terrain/manifest.json").then((r) => r.json()),
     fetch("/data/features_local.json").then((r) => r.json()),
     fetch("/data/buildings_local.json").then((r) => (r.ok ? r.json() : { buildings: [] })).catch(() => ({ buildings: [] })),
     fetch("/data/connection_audit.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
     fetch("/data/piste_props.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch("/data/piste_widths.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    fetch("/data/swissbuildings3d_expanded.json")
+      .then((r) => (r.ok ? r.json() : fetch("/data/swissbuildings3d_pilot.json").then((p) => (p.ok ? p.json() : null))))
+      .catch(() => null),
+    fetch("/data/terrain/forest_mask_grid.bin").then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null),
     loadAssetRegistry("/models"),
   ]);
+  const forestMaskGrid = forestMaskBuf ? new Uint8Array(forestMaskBuf) : null;
+  const sb3dPilotBin = sb3dPilotMeta
+    ? await fetch(`/data/${sb3dPilotMeta.binFile}`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)
+    : null;
   coordsCfg = manifest.coordinates;
 
   const [terrainRes, snowModel] = await Promise.all([
@@ -401,6 +457,7 @@ async function init() {
     skirtGroup,
     material: terrainMat,
     setContours,
+    setPrototypeOverlay,
     syncAtmosphere,
     sampleTerrain,
     updateDynamicLod,
@@ -409,6 +466,7 @@ async function init() {
   updateDynamicLodFn = updateDynamicLod;
   layers.terrainMatRef = terrainMat;
   layers.setContoursRef = setContours;
+  layers.setPrototypeOverlayRef = setPrototypeOverlay;
   layers.syncTerrainAtmoRef = syncAtmosphere;
   layers.cutawaySkirtRef = skirtGroup;
   terrainMeshes = terrainChunkMeshes;
@@ -420,7 +478,7 @@ async function init() {
   layers.horizonRing = createValaisHorizonRing(manifest, sampleTerrain);
   scene.add(layers.horizonRing.mesh);
 
-  layers.pisteLayers = createPisteLayers(features.pistes, sampleTerrain);
+  layers.pisteLayers = createPisteLayers(features.pistes, sampleTerrain, pisteWidthsData);
   scene.add(layers.pisteLayers.ribbonGroup);
   scene.add(layers.pisteLayers.downhillGroup);
   scene.add(layers.pisteLayers.otherGroup);
@@ -443,9 +501,15 @@ async function init() {
   layers.buildingsLayer = createBuildingLayer(
     buildingsData,
     assetRegistry,
-    layers.liftLayers.stationExcludeZones
+    layers.liftLayers.stationExcludeZones,
+    sb3dPilotMeta?.matchedOsmIds || null
   );
   scene.add(layers.buildingsLayer.group);
+
+  if (sb3dPilotMeta && sb3dPilotBin) {
+    layers.sb3dPilotLayer = createSwissBuildings3DPilot(sb3dPilotMeta, sb3dPilotBin);
+    scene.add(layers.sb3dPilotLayer.group);
+  }
 
   setBootProgress(92, "Planting alpine forest & atmosphere…");
   await new Promise((r) => requestAnimationFrame(r));
@@ -456,9 +520,39 @@ async function init() {
     features.pistes,
     features.lifts,
     buildingsData.buildings || [],
-    assetRegistry
+    assetRegistry,
+    pisteWidthsData,
+    forestMaskGrid
   );
   scene.add(layers.forestLayer.group);
+
+  // Isolated Cry d'Er - Bella Lui - Nationale Prototype Corridor (default ON; toggle via window.__CM_PROTO__)
+  const protoCorridor = await loadPrototypeCorridor(assetRegistry, "/data/prototype").catch(() => null);
+  if (protoCorridor) {
+    layers.protoCorridor = protoCorridor;
+    scene.add(protoCorridor.group);
+    const applyProto = (on) => {
+      protoCorridor.setEnabled(on);
+      layers.forestLayer?.setHideBox(on, protoCorridor.meta.boundsLocal);
+      layers.setPrototypeOverlayRef?.(on, protoCorridor.meta.boundsLocal, protoCorridor.protoForestTex, protoCorridor.protoPisteTex);
+      markShadowDirty();
+    };
+    applyProto(true);
+    window.__CM_PROTO__ = {
+      setEnabled: applyProto,
+      isEnabled: () => protoCorridor.isEnabled(),
+      setTreesVisible: (v) => { protoCorridor.setTreesVisible(v); markShadowDirty(); },
+      setRocksVisible: (v) => { protoCorridor.setRocksVisible(v); markShadowDirty(); },
+      setRockDebugMode: (m) => { protoCorridor.setRockDebugMode(m); },
+      setShadowsEnabled: (v) => {
+        renderer.shadowMap.enabled = Boolean(v);
+        sunLight.castShadow = Boolean(v);
+        markShadowDirty();
+      },
+      counts: protoCorridor.counts,
+      boundsLocal: protoCorridor.meta.boundsLocal,
+    };
+  }
 
   const { group: gapGroup } = createConnectionGapLayer(auditData);
   layers.gapGroupRef = gapGroup;
@@ -482,9 +576,55 @@ async function init() {
   layers.ambientSkiers = createAmbientSkiers(features.pistes, sampleTerrain, assetRegistry);
   scene.add(layers.ambientSkiers.group);
 
-  layers.worldLabels = createWorldLabels(features.pistes, features.lifts, labelOverlay);
+  const enrichedPistes = features.pistes.map((p) => {
+    const wInfo = pisteWidthsData?.perPiste?.[p.id];
+    if (!wInfo) return p;
+    return {
+      ...p,
+      widthSource: wInfo.widthSource,
+      widthConfidence: wInfo.confidence,
+      widthMinM: wInfo.minM,
+      widthMedianM: wInfo.medianM,
+      widthMaxM: wInfo.maxM,
+    };
+  });
+
+  layers.worldLabels = createWorldLabels(enrichedPistes, features.lifts, labelOverlay, selectFeature);
+  ui.setSearchIndex({
+    pistes: enrichedPistes,
+    lifts: features.lifts,
+    sectors: layers.worldLabels.sectors,
+    buildings: buildingsData.buildings || [],
+  });
 
   allPickables = [...layers.pisteLayers.pickables, ...layers.liftLayers.pickables];
+
+  // Read-only diagnostic handle for Phase 5 performance & LOD auditing (zero per-frame overhead)
+  window.__CM_PERF__ = () => {
+    const lodCounts = { 0: 0, 1: 0, 2: 0, 3: 0 };
+    for (const m of terrainMeshes) {
+      const l = m.userData?.lod ?? -1;
+      if (l in lodCounts) lodCounts[l]++;
+    }
+    return {
+      render: { ...renderer.info.render },
+      memory: { ...renderer.info.memory },
+      programs: renderer.info.programs?.length ?? 0,
+      shadowUpdates: shadowUpdatesCount,
+      shadowExtent: lastShadowExtent,
+      lodCounts,
+      forestStats: layers.forestLayer?.getStats ? layers.forestLayer.getStats() : null,
+      cameraPos: camera.position.toArray().map((n) => Math.round(n)),
+      targetPos: nav.target.toArray().map((n) => Math.round(n)),
+      sb3dBuildings: layers.sb3dPilotLayer?.buildingCount ?? 0,
+      proceduralBuildings: layers.buildingsLayer?.buildingCount ?? 0,
+      trees: layers.forestLayer?.treeCount ?? 0,
+      carriers: layers.liftLayers?.carrierCount ?? 0,
+      skiers: layers.ambientSkiers?.skierCount ?? 0,
+      labelsTotal: layers.worldLabels?.counts?.total ?? 0,
+      jsHeapMB: performance.memory ? Math.round((performance.memory.usedJSHeapSize / (1024 * 1024)) * 10) / 10 : null,
+    };
+  };
 
   ui.bindLayerEvents();
   ui.syncAllLayersFromDom();
@@ -513,6 +653,9 @@ window.addEventListener("resize", () => {
 
 const clock = new THREE.Clock();
 let lastCompassDeg = -999;
+let perfFrames = 0;
+let perfAccum = 0;
+const qaPerfEl = document.getElementById("qa-perf-readout");
 
 function animate() {
   requestAnimationFrame(animate);
@@ -520,7 +663,8 @@ function animate() {
   nav.update(dt);
   if (updateDynamicLodFn) updateDynamicLodFn(camera.position, nav.target);
   updateLighting(dt);
-  layers.forestLayer?.updateForest(dt);
+  layers.forestLayer?.updateForest(dt, camera.position, nav.target);
+  layers.protoCorridor?.update(dt, camera.position, nav.target);
   layers.liftLayers?.updateCarriers(dt);
   layers.snowLayer?.updateSnow(dt, camera);
   layers.ridgeSpindrift?.update(dt);
@@ -536,9 +680,29 @@ function animate() {
   }
 
   if (shadowDirty) {
-    renderer.shadowMap.needsUpdate = true;
-    shadowDirty = false;
+    const nowMs = performance.now();
+    if (lastShadowRenderTs === 0 || nowMs - lastShadowRenderTs >= SHADOW_MIN_INTERVAL_MS) {
+      renderer.shadowMap.needsUpdate = true;
+      shadowDirty = false;
+      lastShadowRenderTs = nowMs;
+      shadowUpdatesCount++;
+    }
   }
   renderer.render(scene, camera);
+
+  // Update QA-only live performance readout every ~0.5 s (zero work when drawer isn't in QA mode)
+  perfFrames++;
+  perfAccum += dt;
+  if (perfAccum >= 0.5 && qaPerfEl && window.__CM_PERF__) {
+    const fps = Math.round(perfFrames / perfAccum);
+    perfFrames = 0;
+    perfAccum = 0;
+    if (qaPerfEl.offsetParent !== null) {
+      const p = window.__CM_PERF__();
+      const lodTxt = `L0:${p.lodCounts[0]} L1:${p.lodCounts[1]} L2:${p.lodCounts[2]} L3:${p.lodCounts[3]}`;
+      const heapTxt = p.jsHeapMB !== null ? ` · ${p.jsHeapMB} MB` : "";
+      qaPerfEl.textContent = `${fps} fps · ${p.render.calls} calls · ${(p.render.triangles / 1000).toFixed(0)}k tris · ${lodTxt}${heapTxt}`;
+    }
+  }
 }
 animate();

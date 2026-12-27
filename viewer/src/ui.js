@@ -67,15 +67,24 @@ export function createUIController({
   getLayers,
   onPresetSelect,
   onShadowDirty,
+  onSelectFeature,
 }) {
   const inspectorPanel = document.getElementById("inspector-panel");
   const inspectorEl = document.getElementById("inspector-content");
   const layersDrawer = document.getElementById("layers-drawer");
   const btnLayers = document.getElementById("btn-layers");
+  const btnSearch = document.getElementById("btn-search");
+  const searchPopover = document.getElementById("search-popover");
+  const searchInput = document.getElementById("search-input");
+  const searchResults = document.getElementById("search-results");
   const btnCompass = document.getElementById("btn-compass");
   const btnHelp = document.getElementById("btn-help");
   const helpPopover = document.getElementById("help-popover");
   const sectorDock = document.getElementById("sector-dock");
+
+  let searchItems = [];
+  let activeSearchIdx = -1;
+  let lastRenderedMatches = [];
 
   // Populate sector dock buttons
   for (const view of sectorViews) {
@@ -95,9 +104,10 @@ export function createUIController({
 
   function closeInspector() {
     inspectorPanel.classList.add("hidden");
-    const { pisteLayers, liftLayers } = getLayers();
+    const { pisteLayers, liftLayers, worldLabels } = getLayers();
     pisteLayers?.highlight(null);
     liftLayers?.highlight(null);
+    worldLabels?.setSelected(null);
   }
 
   function renderInspector(userData) {
@@ -157,6 +167,8 @@ export function createUIController({
         </div>
         <div class="kv-table">
           <span class="kv-k">Official ref</span><span class="kv-v">${p.officialNumber ? `#${esc(p.officialNumber)}` : "Missing in OSM"}</span>
+          <span class="kv-k">Width (min/med/max)</span><span class="kv-v">${p.widthMedianM > 0 ? `${p.widthMinM}–${p.widthMedianM}–${p.widthMaxM} m` : "Un-groomed"}</span>
+          <span class="kv-k">Width source</span><span class="kv-v">${esc(p.widthSource || "visual_estimate")} (${esc(p.widthConfidence || "low")})</span>
           <span class="kv-k">Length (2D / 3D)</span><span class="kv-v">${p.length2dM} m / ${p.length3dM} m</span>
           <span class="kv-k">Elevation</span><span class="kv-v">${p.elevationBottomM}–${p.elevationTopM} m</span>
           <span class="kv-k">Vertical drop</span><span class="kv-v">${p.verticalSpanM} m</span>
@@ -165,7 +177,13 @@ export function createUIController({
           <span class="kv-k">Net direction</span><span class="kv-v">${p.isNetUphill ? "Uphill (flagged)" : "Downhill"}</span>
         </div>
         ${anomalyBadges ? `<div class="section-title">Flags</div><div class="tags-row">${anomalyBadges}</div>` : ""}
-        <div class="drawer-note" style="margin-top:12px;">${esc(p.geometryNote)} Groomed corduroy is baked into the terrain; trail tint ribbons are visual-only.</div>
+        <div class="drawer-note" style="margin-top:12px;">${
+          p.widthSource === "osm_polygon_area"
+            ? "Widths sampled from mapped OSM area=yes polygon footprint. Groomed corduroy is baked into the terrain; trail tint ribbons are visual overlays."
+            : p.widthSource === "hybrid_polygon_and_inferred"
+              ? "Widths combine mapped OSM area=yes polygon segments with slope-adjusted estimates where polygon coverage ends."
+              : "No mapped OSM polygon covers this run; width is a slope-adjusted estimate (not a verified measurement)."
+        }</div>
       `;
     } else if (userData.featureType === "lift") {
       const l = userData.data;
@@ -205,6 +223,48 @@ export function createUIController({
         ${anomalyBadges ? `<div class="section-title">Flags</div><div class="tags-row">${anomalyBadges}</div>` : ""}
         <div class="drawer-note" style="margin-top:12px;">${esc(l.geometryNote)} Stylized terminals and carriers support .glb overrides.</div>
       `;
+    } else if (userData.featureType === "sector") {
+      const s = userData.data;
+      focusPoints = s.pointsLocal || (s.posLocal ? [s.posLocal] : null);
+      const elevApprox = s.posLocal ? Math.round(1500 + s.posLocal[1] - 60) : null;
+      inspectorEl.innerHTML = `
+        <div class="inspector-head">
+          <div>
+            <div class="inspector-title">${esc(s.name)}</div>
+            <div class="inspector-sub mono">Sector / Landmark</div>
+          </div>
+          ${actionsHtml}
+        </div>
+        <div class="tags-row">
+          <span class="tag">Sector</span>
+        </div>
+        <div class="kv-table">
+          <span class="kv-k">Approx. elevation</span><span class="kv-v">${elevApprox !== null ? `${elevApprox.toLocaleString()} m` : "—"}</span>
+        </div>
+        <div class="drawer-note" style="margin-top:12px;">Use Focus or press 1–7 to fly between major Crans-Montana sectors.</div>
+      `;
+    } else if (userData.featureType === "landmark") {
+      const b = userData.data;
+      focusPoints = [[b.x, b.y + 8, b.z]];
+      inspectorEl.innerHTML = `
+        <div class="inspector-head">
+          <div>
+            <div class="inspector-title">${esc(b.name || b.archetype)}</div>
+            <div class="inspector-sub mono">${esc(b.osmId || "OSM")}</div>
+          </div>
+          ${actionsHtml}
+        </div>
+        <div class="tags-row">
+          <span class="tag">${esc(b.archetype)}</span>
+          <span class="tag">Landmark</span>
+        </div>
+        <div class="kv-table">
+          <span class="kv-k">Elevation</span><span class="kv-v">${Math.round(b.elevM || 1500).toLocaleString()} m</span>
+          <span class="kv-k">Footprint</span><span class="kv-v">${b.w ? `${b.w.toFixed(0)} × ${b.l.toFixed(0)} m` : "—"}</span>
+          <span class="kv-k">Est. height</span><span class="kv-v">${b.h ? `${b.h.toFixed(1)} m` : "—"}</span>
+        </div>
+        <div class="drawer-note" style="margin-top:12px;">Building classification from OSM tags &amp; lift station proximity.</div>
+      `;
     }
 
     document.getElementById("btn-close-inspector")?.addEventListener("click", closeInspector);
@@ -221,6 +281,7 @@ export function createUIController({
     if (L.setContoursRef) L.setContoursRef(checked("toggle-contours"));
     if (L.terrainMatRef) L.terrainMatRef.wireframe = checked("toggle-wireframe");
     if (L.buildingsLayer) L.buildingsLayer.group.visible = checked("toggle-buildings");
+    if (L.sb3dPilotLayer) L.sb3dPilotLayer.group.visible = checked("toggle-buildings");
     if (L.chimneySmoke) L.chimneySmoke.points.visible = checked("toggle-buildings");
     if (L.forestLayer) L.forestLayer.group.visible = checked("toggle-trees");
     if (L.cloudsLayer) L.cloudsLayer.group.visible = checked("toggle-clouds");
@@ -257,6 +318,7 @@ export function createUIController({
     document.querySelectorAll(".mode-btn").forEach((b) => {
       b.classList.toggle("active", b.dataset.mode === mode);
     });
+    layersDrawer.classList.toggle("qa-mode", mode === "qa");
     syncAllLayersFromDom();
   }
 
@@ -273,7 +335,171 @@ export function createUIController({
     });
   }
 
+  function closeSearch() {
+    if (!searchPopover) return;
+    searchPopover.classList.add("hidden");
+    searchInput?.blur();
+    btnSearch?.classList.remove("active");
+    btnSearch?.setAttribute("aria-expanded", "false");
+  }
+
+  function renderSearchMatches(query = "") {
+    if (!searchResults) return;
+    const q = query.trim().toLowerCase();
+    const matches = [];
+    for (const item of searchItems) {
+      if (!q) {
+        if (item.featured) matches.push(item);
+        continue;
+      }
+      const idx = item.haystack.indexOf(q);
+      if (idx === -1) continue;
+      const score = item.titleLower.startsWith(q) ? 0 : idx;
+      matches.push({ item, score });
+    }
+    const finalList = q
+      ? matches.sort((a, b) => a.score - b.score || a.item.priority - b.item.priority).slice(0, 24).map((m) => m.item)
+      : matches.slice(0, 14);
+    lastRenderedMatches = finalList;
+    activeSearchIdx = finalList.length > 0 ? 0 : -1;
+
+    if (finalList.length === 0) {
+      searchResults.innerHTML = `<div class="search-empty">No matching features</div>`;
+      return;
+    }
+    searchResults.innerHTML = finalList
+      .map(
+        (m, i) => `
+        <button type="button" class="search-item${i === activeSearchIdx ? " active" : ""}" data-sidx="${i}" role="option">
+          <span class="search-item-title">${esc(m.title)}</span>
+          <span class="search-item-sub mono">${esc(m.badge)}</span>
+        </button>`
+      )
+      .join("");
+    searchResults.querySelectorAll(".search-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const picked = lastRenderedMatches[Number(btn.dataset.sidx)];
+        if (picked) {
+          closeSearch();
+          onSelectFeature?.(picked.meta, { focus: true });
+        }
+      });
+    });
+  }
+
+  function toggleSearch() {
+    if (!searchPopover) return;
+    const willOpen = searchPopover.classList.contains("hidden");
+    if (willOpen) {
+      layersDrawer.classList.add("hidden");
+      btnLayers.classList.remove("active");
+      btnLayers.setAttribute("aria-expanded", "false");
+      searchPopover.classList.remove("hidden");
+      btnSearch?.classList.add("active");
+      btnSearch?.setAttribute("aria-expanded", "true");
+      renderSearchMatches(searchInput?.value || "");
+      searchInput?.focus();
+    } else {
+      closeSearch();
+    }
+  }
+
+  function setSearchIndex({ pistes = [], lifts = [], sectors = [], buildings = [] }) {
+    const out = [];
+    for (const s of sectors) {
+      const title = s.name;
+      out.push({
+        title,
+        titleLower: title.toLowerCase(),
+        badge: "Sector",
+        priority: 0,
+        featured: true,
+        haystack: `${title} sector peak village`.toLowerCase(),
+        meta: {
+          featureType: "sector",
+          data: {
+            id: `sector_${title.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`,
+            name: title,
+            pointsLocal: [s.pos],
+            posLocal: s.pos,
+          },
+        },
+      });
+    }
+    const seenLift = new Set();
+    for (const l of lifts) {
+      if (!l.name || seenLift.has(l.id)) continue;
+      seenLift.add(l.id);
+      const badge = (l.liftType || "lift").replace(/_/g, " ");
+      out.push({
+        title: l.name,
+        titleLower: l.name.toLowerCase(),
+        badge,
+        priority: 1,
+        featured: !l.isSurfaceLift,
+        haystack: `${l.name} ${badge} lift station`.toLowerCase(),
+        meta: { featureType: "lift", data: l },
+      });
+    }
+    const seenPiste = new Map();
+    for (const p of pistes) {
+      if (p.pisteType !== "downhill" || (!p.name && !p.officialNumber)) continue;
+      const key = p.name || `#${p.officialNumber}`;
+      const prev = seenPiste.get(key);
+      if (!prev || (p.length3dM || 0) > (prev.length3dM || 0)) seenPiste.set(key, p);
+    }
+    for (const p of seenPiste.values()) {
+      const title = p.officialNumber && p.name ? `${p.officialNumber} · ${p.name}` : (p.name || `Run #${p.officialNumber}`);
+      const badge = (p.difficulty || "piste").replace("_itinerary", "");
+      out.push({
+        title,
+        titleLower: title.toLowerCase(),
+        badge,
+        priority: 2,
+        featured: false,
+        haystack: `${title} ${p.officialNumber || ""} ${badge} piste run`.toLowerCase(),
+        meta: { featureType: "piste", data: p },
+      });
+    }
+    for (const b of buildings) {
+      if (!b.isLandmark || !b.name) continue;
+      const badge = (b.archetype || "landmark").replace("_landmark", "").replace("_commercial", "");
+      out.push({
+        title: b.name,
+        titleLower: b.name.toLowerCase(),
+        badge,
+        priority: 3,
+        featured: b.archetype === "restaurant" && (b.elevM || 0) >= 2000,
+        haystack: `${b.name} ${b.archetype} landmark poi`.toLowerCase(),
+        meta: { featureType: "landmark", data: b },
+      });
+    }
+    searchItems = out;
+  }
+
+  btnSearch?.addEventListener("click", toggleSearch);
+  searchInput?.addEventListener("input", () => renderSearchMatches(searchInput.value));
+  searchInput?.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      closeSearch();
+    } else if (e.key === "ArrowDown" && lastRenderedMatches.length > 0) {
+      e.preventDefault();
+      activeSearchIdx = (activeSearchIdx + 1) % lastRenderedMatches.length;
+      searchResults?.querySelectorAll(".search-item").forEach((b, i) => b.classList.toggle("active", i === activeSearchIdx));
+    } else if (e.key === "ArrowUp" && lastRenderedMatches.length > 0) {
+      e.preventDefault();
+      activeSearchIdx = (activeSearchIdx - 1 + lastRenderedMatches.length) % lastRenderedMatches.length;
+      searchResults?.querySelectorAll(".search-item").forEach((b, i) => b.classList.toggle("active", i === activeSearchIdx));
+    } else if (e.key === "Enter" && activeSearchIdx >= 0 && lastRenderedMatches[activeSearchIdx]) {
+      e.preventDefault();
+      const picked = lastRenderedMatches[activeSearchIdx];
+      closeSearch();
+      onSelectFeature?.(picked.meta, { focus: true });
+    }
+  });
+
   function toggleLayersDrawer() {
+    closeSearch();
     const isHidden = layersDrawer.classList.toggle("hidden");
     btnLayers.classList.toggle("active", !isHidden);
     btnLayers.setAttribute("aria-expanded", String(!isHidden));
@@ -326,18 +552,24 @@ export function createUIController({
   }
 
   window.addEventListener("keydown", (e) => {
-    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
     const k = e.key.toLowerCase();
-    if (k === "l") toggleLayersDrawer();
-    else if (k === "r") nav.flyToSector("overview");
-    else if (k === "escape") {
+    if (k === "escape") {
       closeInspector();
+      closeSearch();
       layersDrawer.classList.add("hidden");
       btnLayers.classList.remove("active");
       btnLayers.setAttribute("aria-expanded", "false");
       helpPopover.classList.add("hidden");
       btnHelp.classList.remove("active");
-    } else if (k === "h") {
+      return;
+    }
+    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+    if (k === "l") toggleLayersDrawer();
+    else if (k === "/") {
+      e.preventDefault();
+      toggleSearch();
+    } else if (k === "r") nav.flyToSector("overview");
+    else if (k === "h") {
       const chk = document.getElementById("toggle-labels");
       if (chk) {
         chk.checked = !chk.checked;
@@ -355,5 +587,6 @@ export function createUIController({
     renderInspector,
     syncAllLayersFromDom,
     bindLayerEvents,
+    setSearchIndex,
   };
 }

@@ -1,0 +1,48 @@
+{
+  "generatedAtUtc": "2026-12-27T01:03:15.610432+00:00",
+  "tiles": {
+    "swissbuildings3d_3_0_2020_1287-13_2056_5728.gdb": {
+      "rawPlateauWalls": 1157,
+      "addedInTier1Walls": 1157,
+      "addedInTier1Roofs": 1177
+    },
+    "swissbuildings3d_3_0_2020_1286-24_2056_5728.gdb": {
+      "rawPlateauWalls": 570,
+      "addedInTier1Walls": 472,
+      "addedInTier1Roofs": 478
+    },
+    "swissbuildings3d_3_0_2020_1286-42_2056_5728.gdb": {
+      "rawPlateauWalls": 609,
+      "addedInTier1Walls": 603,
+      "addedInTier1Roofs": 608
+    },
+    "swissbuildings3d_3_0_2020_1287-31_2056_5728.gdb": {
+      "rawPlateauWalls": 139,
+      "addedInTier1Walls": 139,
+      "addedInTier1Roofs": 141
+    }
+  },
+  "totalUniqueTier1Walls": 2371,
+  "totalUniqueTier1Roofs": 2404,
+  "osmTotalBuildings": 2529,
+  "osmReplacedByReal": 1909,
+  "osmCoveragePct": 75.5,
+  "matchingConfidenceBreakdown": {
+    "high": 1790,
+    "medium": 123,
+    "low_rejected": 37,
+    "unmatched_added": 388,
+    "unmatched_skipped_overlap": 33
+  },
+  "meanCentroidErrorM": 2.11,
+  "medianCentroidErrorM": 1.61,
+  "meanHeightDeltaRealMinusOsmM": 3.17,
+  "geometry": {
+    "integratedRealBuildings": 2301,
+    "wallTriangles": 161212,
+    "roofTriangles": 75060,
+    "totalTriangles": 236272,
+    "avgTrianglesPerBuilding": 102.7,
+    "binarySizeMB": 8.11
+  }
+}

@@ -1,0 +1,347 @@
+{
+  "generatedAtUtc": "2026-12-27T00:27:07.924793+00:00",
+  "sources": [
+    "data\\raw\\osm\\crans_montana_overpass.json",
+    "data\\processed\\tier1\\features_local.json"
+  ],
+  "summary": {
+    "totalOsmPisteWays": 317,
+    "processedDownhillPistes": 137,
+    "osmAreaPolygonsFound": 19,
+    "explicitWidthTagsFound": 5,
+    "summerTrackWidthTagsFlagged": 5,
+    "downhillWithoutVerifiedWidth": 137
+  },
+  "confidenceModel": {
+    "measured_width": "Field/orthophoto verified winter groomed width (none yet)",
+    "osm_explicit_width": "OSM width tag not tied to summer narrow highway=track",
+    "osm_polygon_area": "Derived from mapped OSM area=yes polygon footprint",
+    "summer_track_width_unreliable_for_winter": "Summer road/track width tag; do NOT apply as winter piste width",
+    "visual_estimate": "Fallback estimate by difficulty until polygon/orthophoto data exists"
+  },
+  "areaPolygons": [
+    {
+      "osmId": "way/29920237",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 27692.2,
+        "mrrShortM": 300.4,
+        "mrrLongM": 910.1,
+        "meanWidthApproxM": 30.4
+      }
+    },
+    {
+      "osmId": "way/31678817",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "advanced",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 17522.4,
+        "mrrShortM": 169.8,
+        "mrrLongM": 432.7,
+        "meanWidthApproxM": 40.5
+      }
+    },
+    {
+      "osmId": "way/31748631",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 46134.4,
+        "mrrShortM": 154.8,
+        "mrrLongM": 824.1,
+        "meanWidthApproxM": 56.0
+      }
+    },
+    {
+      "osmId": "way/31748632",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 15395.5,
+        "mrrShortM": 34.1,
+        "mrrLongM": 614.1,
+        "meanWidthApproxM": 25.1
+      }
+    },
+    {
+      "osmId": "way/31792225",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 5069.1,
+        "mrrShortM": 52.6,
+        "mrrLongM": 173.5,
+        "meanWidthApproxM": 29.2
+      }
+    },
+    {
+      "osmId": "way/31822714",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 6206.7,
+        "mrrShortM": 34.2,
+        "mrrLongM": 221.3,
+        "meanWidthApproxM": 28.0
+      }
+    },
+    {
+      "osmId": "way/31956458",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "advanced",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 10260.5,
+        "mrrShortM": 58.2,
+        "mrrLongM": 582.5,
+        "meanWidthApproxM": 17.6
+      }
+    },
+    {
+      "osmId": "way/31956460",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 14767.5,
+        "mrrShortM": 80.9,
+        "mrrLongM": 445.9,
+        "meanWidthApproxM": 33.1
+      }
+    },
+    {
+      "osmId": "way/96044548",
+      "name": null,
+      "pisteType": "snow_park",
+      "difficulty": null,
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 32064.5,
+        "mrrShortM": 107.7,
+        "mrrLongM": 377.4,
+        "meanWidthApproxM": 85.0
+      }
+    },
+    {
+      "osmId": "way/105070937",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 8175.9,
+        "mrrShortM": 62.1,
+        "mrrLongM": 346.9,
+        "meanWidthApproxM": 23.6
+      }
+    },
+    {
+      "osmId": "way/144266463",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 6432.5,
+        "mrrShortM": 68.6,
+        "mrrLongM": 182.0,
+        "meanWidthApproxM": 35.3
+      }
+    },
+    {
+      "osmId": "way/207101996",
+      "name": "Nationale",
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 116197.1,
+        "mrrShortM": 504.5,
+        "mrrLongM": 2249.3,
+        "meanWidthApproxM": 51.7
+      }
+    },
+    {
+      "osmId": "way/207101998",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 45775.9,
+        "mrrShortM": 83.2,
+        "mrrLongM": 1298.2,
+        "meanWidthApproxM": 35.3
+      }
+    },
+    {
+      "osmId": "way/207103296",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "easy",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 389.0,
+        "mrrShortM": 20.6,
+        "mrrLongM": 25.7,
+        "meanWidthApproxM": 15.1
+      }
+    },
+    {
+      "osmId": "way/207104377",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 23832.7,
+        "mrrShortM": 181.0,
+        "mrrLongM": 582.0,
+        "meanWidthApproxM": 41.0
+      }
+    },
+    {
+      "osmId": "way/207104740",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "easy",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 36769.6,
+        "mrrShortM": 87.9,
+        "mrrLongM": 1258.7,
+        "meanWidthApproxM": 29.2
+      }
+    },
+    {
+      "osmId": "way/254522229",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 7842.7,
+        "mrrShortM": 160.5,
+        "mrrLongM": 491.4,
+        "meanWidthApproxM": 16.0
+      }
+    },
+    {
+      "osmId": "way/255079834",
+      "name": null,
+      "pisteType": "yes",
+      "difficulty": "easy",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 54527.0,
+        "mrrShortM": 376.6,
+        "mrrLongM": 984.1,
+        "meanWidthApproxM": 55.4
+      }
+    },
+    {
+      "osmId": "way/394930676",
+      "name": null,
+      "pisteType": "downhill",
+      "difficulty": "intermediate",
+      "widthSource": "osm_polygon_area",
+      "confidence": "medium_high",
+      "metrics": {
+        "areaM2": 5365.7,
+        "mrrShortM": 39.1,
+        "mrrLongM": 279.2,
+        "meanWidthApproxM": 19.2
+      }
+    }
+  ],
+  "explicitWidthWays": [
+    {
+      "osmId": "way/395871131",
+      "name": "Route de la Combe de Duez",
+      "pisteType": "downhill",
+      "difficulty": "easy",
+      "highwayTag": "track",
+      "rawWidthTag": "3",
+      "parsedWidthM": 3.0,
+      "classification": "summer_track_width_unreliable_for_winter",
+      "confidence": "low_for_winter_ski"
+    },
+    {
+      "osmId": "way/1027700526",
+      "name": "Route de la Combe de Duez",
+      "pisteType": "downhill",
+      "difficulty": "easy",
+      "highwayTag": "track",
+      "rawWidthTag": "3",
+      "parsedWidthM": 3.0,
+      "classification": "summer_track_width_unreliable_for_winter",
+      "confidence": "low_for_winter_ski"
+    },
+    {
+      "osmId": "way/1027700529",
+      "name": "Route de la Combe de Duez",
+      "pisteType": "downhill",
+      "difficulty": "easy",
+      "highwayTag": "track",
+      "rawWidthTag": "3",
+      "parsedWidthM": 3.0,
+      "classification": "summer_track_width_unreliable_for_winter",
+      "confidence": "low_for_winter_ski"
+    },
+    {
+      "osmId": "way/1028107905",
+      "name": "Les Grillesses bleu",
+      "pisteType": "downhill",
+      "difficulty": "easy",
+      "highwayTag": "track",
+      "rawWidthTag": "2.5",
+      "parsedWidthM": 2.5,
+      "classification": "summer_track_width_unreliable_for_winter",
+      "confidence": "low_for_winter_ski"
+    },
+    {
+      "osmId": "way/1028107914",
+      "name": "Les Grillesses bleu",
+      "pisteType": "downhill",
+      "difficulty": "easy",
+      "highwayTag": "track",
+      "rawWidthTag": "2.5",
+      "parsedWidthM": 2.5,
+      "classification": "summer_track_width_unreliable_for_winter",
+      "confidence": "low_for_winter_ski"
+    }
+  ]
+}

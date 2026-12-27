@@ -9,4 +9,5 @@ dependencies = [
     "shapely>=2.0.0",
     "rasterio>=1.4.0",
     "pillow>=11.0.0",
+    "pyogrio>=0.13.0",
 ]
